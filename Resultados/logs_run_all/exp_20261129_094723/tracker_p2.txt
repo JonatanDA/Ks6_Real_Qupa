@@ -1,0 +1,985 @@
+
+===========================================================
+ INICIANDO TERMINAL 2: GESTOR DE TRACKERS (P2)
+===========================================================
+[P2] Lanzando tracker_manager_node.py...
+[P2] Ejecutando 4 trackers.
+[P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).
+[P2] Escuchando red ROS 2 (/ks6/telemetry)...
+
+[Gestor] Lanzando tracker: scripts/tracker_trayectory.py...
+[Gestor] Lanzando tracker: scripts/tracker_paciencia.py...
+[Gestor] Lanzando tracker: scripts/tracker_calidad_imitacion.py...
+[Gestor] Lanzando tracker: scripts/tracker_varianza.py...
+[TRACKER_MANAGER_READY]
+[PYTHON GESTOR] The qupa_D2 is master = 1
+qupa_D2 & Original&triangulo(60,00,20,00),(120,00,20,00),(120,00,20,00),(60,00,0,00)
+[trajectory];[offset];0.0;0.0;0.13262346550708504
+[PYTHON GESTOR] The qupa_48 is Observador= 1
+[PACIENCIA](40.0)&5
+Timer=1
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[PYTHON GESTOR] ===========================================================
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.1882082246715847;-0.2647117929010937
+[PACIENCIA](39.8) segundos.
+Timer=2
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.18859074587158392;-0.26446679774125054
+[trajectory];Master2;-0.36433785899237486;-0.17976021719142193
+[PACIENCIA](39.6) segundos.
+Timer=3
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.1887866126665728;-0.26395046370898184
+[trajectory];Master2;-0.36357526239586113;-0.1745249470366476
+[PACIENCIA](39.4) segundos.
+Timer=4
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.18776398462987015;-0.2646065785807245
+[PACIENCIA](39.2) segundos.
+Timer=5
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19042013334499855;-0.26460193614305233
+[trajectory];Master3;-0.37076690507431315;-0.17438715094926585
+[PACIENCIA](39.0) segundos.
+Timer=6
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19117256359284465;-0.2639820197733815
+[trajectory];Master3;-0.35502344366260613;-0.18876858578462552
+[PACIENCIA](38.8) segundos.
+Timer=7
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.189539659090309;-0.26329562454730193
+[trajectory];Master3;-0.36341419564363237;-0.17349343429703468
+[PACIENCIA](38.6) segundos.
+Timer=8
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19052738037780595;-0.26335758549391985
+[trajectory];Master3;-0.36846866384702087;-0.1791677471398021
+[PACIENCIA](38.4) segundos.
+Timer=9
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19577127114970375;-0.26980258549240244
+[trajectory];Master3;-0.3586222574418329;-0.18104360761853916
+[PACIENCIA](38.2) segundos.
+Timer=10
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19270723951987756;-0.26577333562851946
+[PACIENCIA](38.0) segundos.
+Timer=11
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19144496430182084;-0.26522224997255206
+[PACIENCIA](37.8) segundos.
+Timer=12
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19186540730208232;-0.2607278079960318
+[trajectory];Master4;-0.3620323234397182;-0.196871601786118
+[PACIENCIA](37.6) segundos.
+Timer=13
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.18767131931191014;-0.23280077467451166
+[PACIENCIA](37.4) segundos.
+Timer=14
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.19525363694416317;-0.2175047996854995
+[trajectory];Master5;-0.365650732979226;-0.18095184081216828
+[PACIENCIA](37.2) segundos.
+Timer=15
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.1982125754778882;-0.1832832920349454
+[PACIENCIA](37.0) segundos.
+Timer=16
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2062861880312382;-0.16627558410527474
+[PACIENCIA](36.8) segundos.
+Timer=17
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2038424981792635;-0.15140191040851855
+[PACIENCIA](36.6) segundos.
+Timer=18
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.20547434814412527;-0.1331197177194736
+[PACIENCIA](36.4) segundos.
+Timer=19
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21155731025300947;-0.11649839957019525
+[PACIENCIA](36.2) segundos.
+Timer=20
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21208195343955324;-0.1080593029137668
+[PACIENCIA](36.0) segundos.
+Timer=21
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21103753493630306;-0.10661918097446584
+[PACIENCIA](35.8) segundos.
+Timer=22
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21224473320752182;-0.107368176462615
+[PACIENCIA](35.6) segundos.
+Timer=23
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21238382737381156;-0.10676059617506958
+[PACIENCIA](35.4) segundos.
+Timer=24
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21329967913970507;-0.10682789837088874
+[PACIENCIA](35.2) segundos.
+Timer=25
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21128678156811173;-0.10740761415398233
+[PACIENCIA](35.0) segundos.
+Timer=26
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21243878194960936;-0.10691709679358688
+[PACIENCIA](34.8) segundos.
+Timer=27
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2119172540605545;-0.10713001501766384
+[PACIENCIA](34.6) segundos.
+Timer=28
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21246162223275233;-0.10686109054546146
+[PACIENCIA](34.4) segundos.
+Timer=29
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21242105265915612;-0.10734222755702941
+[PACIENCIA](34.2) segundos.
+Timer=30
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2120687932910301;-0.10699390552994949
+[PACIENCIA](34.0) segundos.
+Timer=31
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21208370537929422;-0.10726487025914729
+[PACIENCIA](33.8) segundos.
+Timer=32
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21211325651254181;-0.1065489512923517
+[PACIENCIA](33.6) segundos.
+Timer=33
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21039713096124257;-0.10655459668253428
+[PACIENCIA](33.4) segundos.
+Timer=34
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21325858318320012;-0.10896460481722345
+[PACIENCIA](33.2) segundos.
+Timer=35
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2120439499755578;-0.10792537262143917
+[PACIENCIA](33.0) segundos.
+Timer=36
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21364241102404946;-0.10940062086369552
+[PACIENCIA](32.8) segundos.
+Timer=37
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2122059919543339;-0.10741374247312559
+[PACIENCIA](32.6) segundos.
+Timer=38
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21250511196601202;-0.1073425076701354
+[PACIENCIA](32.4) segundos.
+Timer=39
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.21433569373735942;-0.10944600417506979
+[PACIENCIA](32.2) segundos.
+Timer=40
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.22901338437817167;-0.12271061878596248
+[PACIENCIA](32.0) segundos.
+Timer=41
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2464069827427797;-0.13601271216088523
+[PACIENCIA](31.8) segundos.
+Timer=42
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2608250222733414;-0.15081188874891227
+[PACIENCIA](31.6) segundos.
+Timer=43
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.27879754496332143;-0.16313116394288577
+[PACIENCIA](31.4) segundos.
+Timer=44
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.2865099359462885;-0.1705475614239364
+[PACIENCIA](31.2) segundos.
+Timer=45
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.29714755322208325;-0.18494846622463856
+[PACIENCIA](31.0) segundos.
+Timer=46
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.33832892827714;-0.21496971237503398
+[PACIENCIA](30.8) segundos.
+Timer=47
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.34549100489517953;-0.22187142669007665
+[PACIENCIA](30.6) segundos.
+Timer=48
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.3477097799073598;-0.221816923153657
+[PACIENCIA](30.4) segundos.
+Timer=49
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.34265177546984765;-0.21141165312152072
+[PACIENCIA](30.2) segundos.
+Timer=50
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.3462440920086026;-0.2114878743926437
+[PACIENCIA](30.0) segundos.
+Timer=51
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.34590501679359886;-0.2142576817396733
+[PACIENCIA](29.8) segundos.
+Timer=52
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.34503007936062857;-0.2216880918713307
+[PACIENCIA](29.6) segundos.
+Timer=53
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;-0.34270671267799485;-0.21268561825284776
+[PACIENCIA](29.4) segundos.
+Timer=54
+[trajectory];Apprentice;0.0;0.0
+Maestro1 & 0.2896766698491476
+Maestro1 & 0.895133303868167
+Maestro1 & 1.4852749591253647
+Maestro1 & 2.4836430697985694
+Maestro1 & 3.3647532777883247
+Maestro1 & 4.124411178490038
+Maestro1 & 4.855305392554721
+Maestro1 & 5.526201993421249
+Maestro1 & 6.009261422420194
+Maestro1 & 6.24072588652399
+Maestro1 & 6.160720176405966
+Maestro1 & 5.869971584168995
+Maestro1 & 5.291289931201723
+Maestro1 & 4.394583451290799
+Maestro1 & 3.5606053016591983
+Maestro1 & 2.589064875099473
+Maestro1 & 1.9339442813348433
+Maestro1 & 1.3405870732342304
+Maestro1 & 0.7411201547218387
+Maestro1 & 0.25828068768395246
+Maestro1 & 0.06615064908656298
+Maestro1 & 0.07679353128766792
+Maestro1 & 0.09335278412310619
+Maestro1 & 0.09556273191730585
+Maestro1 & 0.11778020539771888
+Maestro1 & 0.11274449699046192
+Maestro1 & 0.10998847143636403
+Maestro1 & 0.13288741141365715
+Maestro1 & 0.6102212877931051
+Maestro1 & 1.2803393127753588
+Maestro1 & 2.025588340922055
+Maestro1 & 2.8355189272132346
+Maestro1 & 3.4926133485929585
+Maestro1 & 4.1447605287970815
+Maestro1 & 5.2885723790701675
+Maestro1 & 6.121344875702645
+Maestro1 & 6.59395280408457
+Maestro1 & 6.685286929178638
+Maestro1 & 6.5317653827942435
+Maestro1 & 6.113626130647846
+Maestro1 & 5.426723279032305
+[PACIENCIA](29.2) segundos.
+Timer=55
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.34973404130885055;-0.21110283471192556
+[PACIENCIA](29.0) segundos.
+Timer=56
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.343083553696304;-0.21960081637785323
+[PACIENCIA](28.8) segundos.
+Timer=57
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3463114438767565;-0.20736279561559334
+[PACIENCIA](28.6) segundos.
+Timer=58
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3381359836787179;-0.19910430249691483
+[PACIENCIA](28.4) segundos.
+Timer=59
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3310347973174544;-0.20471560799045335
+[PACIENCIA](28.2) segundos.
+Timer=60
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3426653422412149;-0.2105616886057754
+[PACIENCIA](28.0) segundos.
+Timer=61
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3444478133167893;-0.21143400826502887
+[PACIENCIA](27.8) segundos.
+Timer=62
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.34092584959143046;-0.2112168708556186
+[PACIENCIA](27.6) segundos.
+Timer=63
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3260139137356129;-0.20576113050777042
+[PACIENCIA](27.4) segundos.
+Timer=64
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3296267114887527;-0.20521531292748166
+[PACIENCIA](27.2) segundos.
+Timer=65
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3283764335289349;-0.20193601024526459
+[PACIENCIA](27.0) segundos.
+Timer=66
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3379286590385249;-0.21965040433882596
+[PACIENCIA](26.8) segundos.
+Timer=67
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.3113921448967629;-0.21025668568963618
+[PACIENCIA](26.6) segundos.
+Timer=68
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.27763404606998304;-0.2041624039958168
+[PACIENCIA](26.4) segundos.
+Timer=69
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.25963462728254344;-0.22425690690128464
+[PACIENCIA](26.2) segundos.
+Timer=70
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.23699166441072209;-0.23166760035980527
+[trajectory];Master7;-0.3607354544442659;-0.18782386837640466
+[PACIENCIA](26.0) segundos.
+Timer=71
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.2146887802628403;-0.22937350535176182
+[trajectory];Master7;-0.3706807450313967;-0.17922807804872953
+[PACIENCIA](25.8) segundos.
+Timer=72
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1899491269839705;-0.23210764277862853
+[trajectory];Master7;-0.3703510598300834;-0.18873435041315403
+[PACIENCIA](25.6) segundos.
+Timer=73
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.17360754610103135;-0.23760552387442455
+[trajectory];Master7;-0.37318314752389997;-0.18926671234581727
+[PACIENCIA](25.4) segundos.
+Timer=74
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16546533769648422;-0.23914890785281476
+[trajectory];Master7;-0.37250783405237925;-0.1728463784266035
+[PACIENCIA](25.2) segundos.
+Timer=75
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16594362483655412;-0.23990537725261066
+[trajectory];Master7;-0.37146142834748164;-0.17908929796978917
+[PACIENCIA](25.0) segundos.
+Timer=76
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.163277252751835;-0.23909290423935645
+[PACIENCIA](24.8) segundos.
+Timer=77
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16499311990653215;-0.24002176596263144
+[PACIENCIA](24.6) segundos.
+Timer=78
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16347675497842043;-0.23788879066970306
+[trajectory];Master8;-0.360501179727077;-0.18897777929049542
+[PACIENCIA](24.4) segundos.
+Timer=79
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1647563462829942;-0.24063795152590522
+[trajectory];Master8;-0.38096241400851194;-0.1707931621937608
+[PACIENCIA](24.2) segundos.
+Timer=80
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16468051091015234;-0.23878745264316037
+[trajectory];Master8;-0.3673973025357266;-0.18878673379478117
+[PACIENCIA](24.0) segundos.
+Timer=81
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16575274708619253;-0.23972233957202818
+[trajectory];Master8;-0.37027637133045177;-0.1810849914438001
+[PACIENCIA](23.8) segundos.
+Timer=82
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1628236606722675;-0.23854537397629685
+[trajectory];Master8;-0.3628570994940169;-0.18955752187447383
+[PACIENCIA](23.6) segundos.
+Timer=83
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1654009487969213;-0.24045890794093114
+[trajectory];Master8;-0.36489043404242916;-0.19004430864905233
+[PACIENCIA](23.4) segundos.
+Timer=84
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16401840832490233;-0.23918785835194314
+[trajectory];Master8;-0.36512916803631884;-0.18871727440924935
+[PACIENCIA](23.2) segundos.
+Timer=85
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16374808454754144;-0.23857555498459637
+[trajectory];Master8;-0.3594698156807705;-0.18207530468898955
+[PACIENCIA](23.0) segundos.
+Timer=86
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1660418488465406;-0.24075021774542738
+[trajectory];Master8;-0.37206686174142495;-0.17296905836343737
+[PACIENCIA](22.8) segundos.
+Timer=87
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16518296068959198;-0.23969379630286702
+[trajectory];Master8;-0.36911713982555466;-0.18031516861363472
+[PACIENCIA](22.6) segundos.
+Timer=88
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1657624811445644;-0.23864614295673175
+[trajectory];Master8;-0.36791322169023966;-0.1920896116134832
+[PACIENCIA](22.4) segundos.
+Timer=89
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.1655275319877182;-0.23961283799987748
+[trajectory];Master8;-0.3667196974234425;-0.17580500875940694
+[PACIENCIA](22.2) segundos.
+Timer=90
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.16593482766646683;-0.24112825147271436
+[PACIENCIA](22.0) segundos.
+Timer=91
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](21.8) segundos.
+Timer=92
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](21.6) segundos.
+Timer=93
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master9;-0.37357436761552487;-0.18521353291059137
+[PACIENCIA](21.4) segundos.
+Timer=94
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](21.2) segundos.
+Timer=95
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](21.0) segundos.
+Timer=96
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master10;-0.3773819470996726;-0.17635138006328213
+[PACIENCIA](20.8) segundos.
+Timer=97
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master10;-0.3632357395867285;-0.19310063018572327
+[PACIENCIA](20.6) segundos.
+Timer=98
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](20.4) segundos.
+Timer=99
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master11;-0.3674080119993199;-0.1757569274821395
+[PACIENCIA](20.2) segundos.
+Timer=100
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master11;-0.3649884808658719;-0.18375545988016978
+[PACIENCIA](20.0) segundos.
+Timer=101
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](19.8) segundos.
+Timer=102
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](19.6) segundos.
+Timer=103
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master12;-0.36864632615114235;-0.18324703145891358
+[PACIENCIA](19.4) segundos.
+Timer=104
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master12;-0.3674793200813317;-0.1781821190873796
+[PACIENCIA](19.2) segundos.
+Timer=105
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master12;-0.36841298104903125;-0.18625622451127893
+[PACIENCIA](19.0) segundos.
+Timer=106
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](18.8) segundos.
+Timer=107
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.3747755341598036;-0.16939084185718659
+[trajectory];Master14;-0.1638970246993584;-0.23856779943617884
+[PACIENCIA](18.6) segundos.
+Timer=108
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.37140479545368005;-0.18688029228757855
+[trajectory];Master14;-0.16578387573606457;-0.23990432282480229
+[PACIENCIA](18.4) segundos.
+Timer=109
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.36791851681431376;-0.18944858663119973
+[trajectory];Master14;-0.16649470666965335;-0.24130108278311846
+[PACIENCIA](18.2) segundos.
+Timer=110
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.36902990364159405;-0.1788418389993765
+[trajectory];Master14;-0.1662070888888639;-0.24150667220272287
+[PACIENCIA](18.0) segundos.
+Timer=111
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.37072455174959046;-0.17603266916414984
+[trajectory];Master14;-0.1645824257977711;-0.23889671055750175
+[PACIENCIA](17.8) segundos.
+Timer=112
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.3642223072879396;-0.1922455570471479
+[trajectory];Master14;-0.16329601514299397;-0.23654040106738866
+[PACIENCIA](17.6) segundos.
+Timer=113
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master13;-0.3671115017964189;-0.18009385986589665
+[trajectory];Master14;-0.16549314197370493;-0.23995339679117783
+[PACIENCIA](17.4) segundos.
+Timer=114
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16446850213410852;-0.23800993799963815
+[PACIENCIA](17.2) segundos.
+Timer=115
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16364795475158064;-0.23727577445305553
+[trajectory];Master15;-0.37189583746026694;-0.17555052359552226
+[PACIENCIA](17.0) segundos.
+Timer=116
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.1665643695979075;-0.24113611702949292
+[PACIENCIA](16.8) segundos.
+Timer=117
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16568809009310936;-0.24097460986046432
+[trajectory];Master16;-0.36298106577662137;-0.18432132097031156
+[PACIENCIA](16.6) segundos.
+Timer=118
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16516050874208196;-0.23917313285703926
+[trajectory];Master16;-0.36068289170436935;-0.1829278225256187
+[PACIENCIA](16.4) segundos.
+Timer=119
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16499412754494194;-0.23751443779735826
+[trajectory];Master16;-0.36577995740806124;-0.1837603173436503
+[PACIENCIA](16.2) segundos.
+Timer=120
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16770291818661634;-0.23956093550285526
+[trajectory];Master16;-0.3655235982055807;-0.19166468226072708
+[PACIENCIA](16.0) segundos.
+Timer=121
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16641831089325987;-0.23870518347449127
+[trajectory];Master16;-0.36675081081265326;-0.181176932308819
+[PACIENCIA](15.8) segundos.
+Timer=122
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16739810365076277;-0.23823588137169818
+[trajectory];Master16;-0.3714646444734732;-0.18066649823687228
+[PACIENCIA](15.6) segundos.
+Timer=123
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.16804649580489428;-0.2387148299795642
+[PACIENCIA](15.4) segundos.
+Timer=124
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.17026023741537513;-0.2350731235790241
+[PACIENCIA](15.2) segundos.
+Timer=125
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.17589470322251657;-0.21444276846861615
+[trajectory];Master17;-0.366086081661537;-0.18422667089109887
+[PACIENCIA](15.0) segundos.
+Timer=126
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.19701312942309773;-0.18928679272260532
+[PACIENCIA](14.8) segundos.
+Timer=127
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.20918072916517383;-0.17130448671809223
+[PACIENCIA](14.6) segundos.
+Timer=128
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.21325052346083828;-0.1579782975903113
+[PACIENCIA](14.4) segundos.
+Timer=129
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.22441388339678603;-0.14342701344008305
+[PACIENCIA](14.2) segundos.
+Timer=130
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.23771380480017054;-0.12895374013233055
+[PACIENCIA](14.0) segundos.
+Timer=131
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2475441104469866;-0.11435145446614507
+[PACIENCIA](13.8) segundos.
+Timer=132
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25367069331491826;-0.10823201167539946
+[PACIENCIA](13.6) segundos.
+Timer=133
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2540303617155132;-0.10764749843892708
+[PACIENCIA](13.4) segundos.
+Timer=134
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25387309928156543;-0.10749593213420063
+[PACIENCIA](13.2) segundos.
+Timer=135
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25414404137385416;-0.10758200222584229
+[PACIENCIA](13.0) segundos.
+Timer=136
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25441427661609384;-0.10583212801139677
+[PACIENCIA](12.8) segundos.
+Timer=137
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2549738618706589;-0.10771554683929771
+[PACIENCIA](12.6) segundos.
+Timer=138
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.254654251632164;-0.10718097941265224
+[PACIENCIA](12.4) segundos.
+Timer=139
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2520116809451529;-0.10614191773909706
+[PACIENCIA](12.2) segundos.
+Timer=140
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2520847297384605;-0.10604054877116025
+[PACIENCIA](12.0) segundos.
+Timer=141
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25357371580581295;-0.10705250716471569
+[PACIENCIA](11.8) segundos.
+Timer=142
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2509209619818724;-0.10581300326721355
+[PACIENCIA](11.6) segundos.
+Timer=143
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2523647667067476;-0.10666480185269994
+[PACIENCIA](11.4) segundos.
+Timer=144
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25004815938959246;-0.1048199924478675
+[PACIENCIA](11.2) segundos.
+Timer=145
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2530328860625475;-0.10742748159636081
+[PACIENCIA](11.0) segundos.
+Timer=146
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.255060974724467;-0.10758692389776053
+[PACIENCIA](10.8) segundos.
+Timer=147
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2539152998592123;-0.10707650764742806
+[PACIENCIA](10.6) segundos.
+Timer=148
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25562726853148726;-0.1082125982118385
+[PACIENCIA](10.4) segundos.
+Timer=149
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2545111141913645;-0.10977482017255852
+[PACIENCIA](10.2) segundos.
+Timer=150
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25361112124288426;-0.10911862800875843
+[PACIENCIA](10.0) segundos.
+Timer=151
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.25352677522034217;-0.11051527467354241
+[PACIENCIA](9.8) segundos.
+Timer=152
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2653934345343393;-0.12608291348372405
+[PACIENCIA](9.6) segundos.
+Timer=153
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.272599571518595;-0.1448593123451008
+[PACIENCIA](9.4) segundos.
+Timer=154
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2827476043955794;-0.1636213250902228
+[PACIENCIA](9.2) segundos.
+Timer=155
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.28654244704805776;-0.17322736021862578
+[PACIENCIA](9.0) segundos.
+Timer=156
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.29434366233992326;-0.18819903293958462
+[PACIENCIA](8.8) segundos.
+Timer=157
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3315921962052514;-0.2251814991532342
+[PACIENCIA](8.6) segundos.
+Timer=158
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33068933509237924;-0.2334606001076757
+[PACIENCIA](8.4) segundos.
+Timer=159
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32590337697166016;-0.22374472301160264
+[PACIENCIA](8.2) segundos.
+Timer=160
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3280307252387295;-0.2242758586540267
+[PACIENCIA](8.0) segundos.
+Timer=161
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3312207216061062;-0.2380047349294463
+[PACIENCIA](7.8) segundos.
+Timer=162
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33216876654095484;-0.22777838251165977
+[PACIENCIA](7.6) segundos.
+Timer=163
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32740793358792575;-0.23213404733115262
+[PACIENCIA](7.4) segundos.
+Timer=164
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32759193366028994;-0.23191032424230992
+[PACIENCIA](7.2) segundos.
+Timer=165
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32895573731395805;-0.22919051076555616
+[PACIENCIA](7.0) segundos.
+Timer=166
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3208241730755683;-0.22079826956206788
+[PACIENCIA](6.8) segundos.
+Timer=167
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3319858694187468;-0.24221658696402126
+[PACIENCIA](6.6) segundos.
+Timer=168
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33059910050697977;-0.23096746000073662
+[PACIENCIA](6.4) segundos.
+Timer=169
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32298354153247105;-0.22614974206826627
+[PACIENCIA](6.2) segundos.
+Timer=170
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32658349983996493;-0.23492284672436067
+[PACIENCIA](6.0) segundos.
+Timer=171
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33000638841594926;-0.23389687196720668
+[PACIENCIA](5.8) segundos.
+Timer=172
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33386101560845227;-0.24335628841216095
+[PACIENCIA](5.6) segundos.
+Timer=173
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3333936824786477;-0.22836832059145593
+[PACIENCIA](5.4) segundos.
+Timer=174
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.32998487932009724;-0.2422058108354959
+[PACIENCIA](5.2) segundos.
+Timer=175
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33221330291420625;-0.22873223112073263
+[PACIENCIA](5.0) segundos.
+Timer=176
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33283475116195826;-0.238871774067753
+[PACIENCIA](4.8) segundos.
+Timer=177
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.3321423647180357;-0.24028913437206462
+[PACIENCIA](4.6) segundos.
+Timer=178
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.33130161863212954;-0.22822315861696485
+[PACIENCIA](4.4) segundos.
+Timer=179
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.30236114620774407;-0.2247845968122134
+[PACIENCIA](4.2) segundos.
+Timer=180
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2676893267384532;-0.21390976382271817
+[PACIENCIA](4.0) segundos.
+Timer=181
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2543223070757715;-0.21569860784593944
+[PACIENCIA](3.8) segundos.
+Timer=182
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.2281784458167456;-0.206633186269739
+[PACIENCIA](3.6) segundos.
+Timer=183
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.21028460287797868;-0.22781082496997965
+[PACIENCIA](3.4) segundos.
+Timer=184
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.19556758089127027;-0.22403135860320622
+[trajectory];Master18;-0.361944975068817;-0.19572429510524503
+[PACIENCIA](3.2) segundos.
+Timer=185
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.1673247847878783;-0.21895049803584787
+[trajectory];Master18;-0.364299268980444;-0.1774589779034963
+[PACIENCIA](3.0) segundos.
+Timer=186
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15873315074727026;-0.21743960205438878
+[trajectory];Master18;-0.362326945090492;-0.18675851382867506
+[PACIENCIA](2.8) segundos.
+Timer=187
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15568156174714556;-0.21648268183475913
+[trajectory];Master18;-0.3590515030171386;-0.1942389770602711
+[PACIENCIA](2.6) segundos.
+Timer=188
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15743264964700274;-0.21895135834690901
+[trajectory];Master18;-0.364122730980051;-0.174183560552635
+[PACIENCIA](2.4) segundos.
+Timer=189
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15605246963440164;-0.21754983492055124
+[trajectory];Master18;-0.3834923643083796;-0.16724171613845498
+[PACIENCIA](2.2) segundos.
+Timer=190
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15462357644447608;-0.2173656254843808
+[PACIENCIA](2.0) segundos.
+Timer=191
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15498350724643759;-0.21542436212253618
+[trajectory];Master19;-0.3651294623690029;-0.17116192918095535
+[PACIENCIA](1.8) segundos.
+Timer=192
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15798267902683563;-0.21886795704715234
+[PACIENCIA](1.6) segundos.
+Timer=193
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15567828985684687;-0.21555236901170619
+[trajectory];Master20;-0.36370350924306505;-0.17703264617293807
+[PACIENCIA](1.4) segundos.
+Timer=194
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15506302021696983;-0.21745770408295192
+[trajectory];Master20;-0.3719181698287723;-0.17559643317263643
+[PACIENCIA](1.2) segundos.
+Timer=195
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.1565756177357793;-0.2169419386122358
+[PACIENCIA](1.0) segundos.
+Timer=196
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15647415708245874;-0.21707266350841117
+[PACIENCIA](0.8) segundos.
+Timer=197
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.1560937114670672;-0.21648094560194095
+[PACIENCIA](0.6) segundos.
+Timer=198
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15714973790665204;-0.21544136782291312
+[PACIENCIA](0.4) segundos.
+Timer=199
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15821746345945326;-0.2204087777901729
+[PACIENCIA](0.2) segundos.
+Timer=200
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master14;-0.15901820811437475;-0.21765956986484938
+[PACIENCIA](0.0) segundos.
+[python];patience_timeout
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [FIN FASE DE APRENDIZAJE] INTENTOS AGOTADOS (N=0)
+[PYTHON GESTOR]  -> Intentos restantes N = -1
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  RESUMEN GLOBAL: COMPORTAMIENTOS APRENDIDOS (DICCIONARIO)  
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+Timer=201
+Timer=202
+Timer=203
+[PYTHON GESTOR] No se detectaron comportamientos en la etapa de observación, qupa_48
+Timer=204
+End_simulation
+[+] Esperando a que los trackers finalicen sus tareas (Timeout: 240s)...
+Timer=205
+End_simulation
+Timer=206
+End_simulation
+Timer=207
+End_simulation
+Timer=208
+End_simulation
+Timer=209
+End_simulation
+Timer=210
+End_simulation
+Timer=211
+End_simulation
+Timer=212
+End_simulation
+Timer=213
+End_simulation
+Timer=214
+End_simulation
+Timer=215
+End_simulation
+Timer=216
+End_simulation
+Timer=217
+End_simulation
+Timer=218
+End_simulation
+Timer=219
+End_simulation
+Timer=220
+End_simulation
+Timer=221
+End_simulation
+Timer=222
+End_simulation
+Timer=223
+End_simulation
+Timer=224
+End_simulation
+Timer=225
+End_simulation
+Timer=226
+End_simulation
+Timer=227
+End_simulation
+Timer=228
+End_simulation
+Timer=229
+End_simulation
+Timer=230
+End_simulation
+Timer=231
+End_simulation
+
+[+] Todos los procesos y trackers han finalizado.

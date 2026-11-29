@@ -1,0 +1,46 @@
+[P0-Real] ID normalizado: "48" -> "qupa_48"
+
+===========================================================
+ INICIANDO ROBOT FÍSICO (P0) - ID: qupa_48 | Rol: apprentice
+===========================================================
+[P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_qupa.xml
+[P0] Controlador final:  Controller/Ks6_apprentice_controller.py (Figura: Pentágono_irregular)
+
+[P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+
+[P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'apprentice'.
+
+[P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+
+[P0] Etapa 3/3: Lanzando controlador Controller/Ks6_apprentice_controller.py...
+[P0] Telemetría habilitada: Print_tracker_trayectory_data, Print_tracker_paciencia, Print_tracker_calidad_imitacion_data, Print_tracker_varianza
+[P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
+[INFO] [1796070224.453686173] [ks6_apprentice_controller_node]: [ActiveLearning] Método activo: 'estatico' (Functions.Observer.Active_learning.Estatico)
+[PYTHON GESTOR] The qupa_48 is Observador= 1
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmento ignorado: Estructura insuficiente (2 parametros). Mínimo requerido: 3.
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  TABLA DE FRAGMENTOS RECOLECTADOS
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [FIN FASE DE APRENDIZAJE] INTENTOS AGOTADOS (N=0)
+[PYTHON GESTOR]  -> Intentos restantes N = -1
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  RESUMEN GLOBAL: COMPORTAMIENTOS APRENDIDOS (DICCIONARIO)  
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] No se detectaron comportamientos en la etapa de observación, qupa_48
