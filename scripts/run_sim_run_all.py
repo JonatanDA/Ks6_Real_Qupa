@@ -46,7 +46,7 @@ END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus 
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
-DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
+DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp_1/P_1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
 LOGS_SUBDIR_NAME       = "logs_run_all"             # Subcarpeta de logs dentro de --out-dir
 COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
 SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
