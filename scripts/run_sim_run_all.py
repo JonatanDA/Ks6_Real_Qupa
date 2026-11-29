@@ -2,17 +2,19 @@
 # Archivo: scripts/run_sim_run_all.py
 # Ubicación: ~/sim_ws/Ks6_Real_Qupa/scripts/run_sim_run_all.py (PC Central)
 # Descripción:
-#   Orquestador ligero para lanzar simultáneamente el Gestor de Trackers (P2) en la PC
-#   y los controladores P0 en cada Qupa físico vía SSH (asumiendo hardware.launch.py
-#   —y opcionalmente cámara/IMU— ya activos en cada robot).
-#   Un solo Ctrl+C detiene todos los procesos de forma ordenada (motores, LEDs, IMU y trackers).
+#   Orquestador ligero para:
+#     1) Ejecutar `git pull origin main` en paralelo en cada Qupa habilitado (avisando si alguno falla).
+#     2) Lanzar simultáneamente el Gestor de Trackers (P2) en la PC y los controladores P0 en cada Qupa vía SSH.
+#     3) Detener todos los procesos en simultáneo y de forma ordenada con un solo Ctrl+C.
 #
 # Uso:
 #   python3 scripts/run_sim_run_all.py
 #   python3 scripts/run_sim_run_all.py --dry-run
+#   python3 scripts/run_sim_run_all.py --no-pull
 #   python3 scripts/run_sim_run_all.py --only tracker_p2,master_D2
 
 import argparse
+import concurrent.futures
 import datetime
 import os
 import shlex
@@ -35,6 +37,14 @@ SSH_CONNECT_TIMEOUT  = 5
 SHUTDOWN_TIMEOUT_SEC = 6.0
 SAVE_LOGS            = True
 LOGS_BASE_DIR        = os.path.join(PROJECT_ROOT_DIR, "logs_run_all")
+
+# Sincronización automática con Git antes de lanzar los controladores
+AUTO_GIT_PULL        = True    # True: hace `git pull origin main` en cada robot remoto habilitado antes de lanzar
+GIT_PULL_REMOTE      = "origin"
+GIT_PULL_BRANCH      = "main"
+GIT_PULL_ON_LOCAL    = False   # False: no hace pull en la PC (donde normalmente editas/haces push)
+GIT_PULL_TIMEOUT_SEC = 25
+ABORT_ON_PULL_ERROR  = True    # True: si algún robot da error en git pull, avisa y cancela el lanzamiento
 
 # Entorno cargado automáticamente en cada Qupa al entrar por SSH (incluye sesiones no interactivas).
 # Si existe ~/.qupa_env.sh en el robot, lo carga (ahí va tu CYCLONEDDS_URI propio de ese robot).
@@ -60,14 +70,11 @@ REMOTE_ENV_BOOTSTRAP = (
 #   "enabled" : True para incluirlo en el lanzamiento, False para omitirlo
 #   "user"    : (Opcional) usuario SSH (default: DEFAULT_SSH_USER = "qupa")
 #   "workdir" : (Opcional) carpeta de trabajo (default: DEFAULT_REMOTE_DIR en remoto / PROJECT_ROOT_DIR en local)
-#
-# Nota: si ya dejaste corriendo hardware.launch.py y la IMU en la terminal del robot,
-#       puedes añadir `--no_imu` al comando de run_sim_ros2_p0.py para arrancar al instante.
 LAUNCH_CONFIG = {
     "tracker_p2": {
         "ip": "192.168.0.105",
         "cmd": "python3 scripts/run_sim_ros2_p2.py",
-        "delay_s": 2.0,   # Espera breve para que P2 quede listo escuchando /ks6/telemetry (pon 0 si no lo quieres)
+        "delay_s": 2.0,
         "enabled": True,
     },
     "master_D2": {
@@ -80,7 +87,7 @@ LAUNCH_CONFIG = {
     #     "ip": "192.168.0.117",
     #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera",
     #     "delay_s": 0.0,
-    #     "enabled": True,
+    #     "enabled": False,
     # },
     # --- Ejemplos listos para activar en Etapas 3 y 4 ---
     # "qupa_48": {
@@ -91,13 +98,13 @@ LAUNCH_CONFIG = {
     # },
     # "master_3A": {
     #     "ip": "192.168.0.118",
-    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado --no_imu",
     #     "delay_s": 0.0,
     #     "enabled": False,
     # },
     # "master_F4": {
     #     "ip": "192.168.0.119",
-    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id F4 --role master --figura cuadrado",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id F4 --role master --figura cuadrado --no_imu",
     #     "delay_s": 0.0,
     #     "enabled": False,
     # },
@@ -109,7 +116,7 @@ LAUNCH_CONFIG = {
     # },
 }
 
-# Colores ANSI para distinguir cada robot en la misma terminal
+# Colores ANSI
 _ANSI_COLORS = [
     "\033[1;36m",  # Cyan
     "\033[1;32m",  # Verde
@@ -119,6 +126,8 @@ _ANSI_COLORS = [
     "\033[1;91m",  # Rojo claro
     "\033[1;96m",  # Cyan claro
 ]
+_ANSI_GREEN = "\033[1;32m"
+_ANSI_RED   = "\033[1;91m"
 _ANSI_RESET = "\033[0m"
 
 
@@ -153,6 +162,114 @@ def _build_command(name: str, cfg: dict):
     return False, argv, PROJECT_ROOT_DIR, display_cmd
 
 
+def _run_git_pull_one(label: str, is_local: bool, user: str, ip: str, workdir: str):
+    pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}"
+    if is_local:
+        argv = ["git", "pull", GIT_PULL_REMOTE, GIT_PULL_BRANCH]
+        cwd = os.path.expanduser(workdir)
+    else:
+        argv = [
+            "ssh",
+            "-o", "BatchMode=yes",
+            "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}",
+            f"{user}@{ip}",
+            f"bash -lc {shlex.quote(f'cd {workdir} && {pull_cmd}')}",
+        ]
+        cwd = PROJECT_ROOT_DIR
+
+    try:
+        res = subprocess.run(
+            argv,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=GIT_PULL_TIMEOUT_SEC,
+        )
+        combined = "\n".join(x for x in (res.stdout.strip(), res.stderr.strip()) if x).strip()
+        return {
+            "label": label,
+            "ip": "LOCAL" if is_local else ip,
+            "ok": (res.returncode == 0),
+            "code": res.returncode,
+            "output": combined or "(sin salida)",
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "label": label,
+            "ip": "LOCAL" if is_local else ip,
+            "ok": False,
+            "code": -1,
+            "output": f"Timeout ({GIT_PULL_TIMEOUT_SEC}s) ejecutando `{pull_cmd}`",
+        }
+    except Exception as e:
+        return {
+            "label": label,
+            "ip": "LOCAL" if is_local else ip,
+            "ok": False,
+            "code": -1,
+            "output": str(e),
+        }
+
+
+def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool) -> bool:
+    targets = []
+    seen_keys = set()
+
+    for name, cfg in selected:
+        ip = str(cfg.get("ip", "local")).strip()
+        is_local = _is_local_ip(ip)
+        if is_local and not pull_local:
+            continue
+        user = str(cfg.get("user", DEFAULT_SSH_USER)).strip()
+        workdir = str(cfg.get("workdir", PROJECT_ROOT_DIR if is_local else DEFAULT_REMOTE_DIR)).strip()
+        key = ("LOCAL", workdir) if is_local else (user, ip, workdir)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        targets.append((name, is_local, user, ip, workdir))
+
+    if not targets:
+        return True
+
+    print(f"[GIT PULL] Ejecutando `git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}` en {len(targets)} destino(s)...")
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
+        futs = [pool.submit(_run_git_pull_one, *t) for t in targets]
+        for fut in concurrent.futures.as_completed(futs):
+            results.append(fut.result())
+
+    # Mostrar en el mismo orden de LAUNCH_CONFIG
+    order = {t[0]: i for i, t in enumerate(targets)}
+    results.sort(key=lambda r: order.get(r["label"], 999))
+
+    failed = []
+    for r in results:
+        if r["ok"]:
+            first_line = r["output"].splitlines()[-1] if r["output"] else "OK"
+            tag = f"{_ANSI_GREEN}[OK]{_ANSI_RESET}" if use_ansi else "[OK]"
+            print(f"  {tag} {r['label']} ({r['ip']}): {first_line}")
+        else:
+            failed.append(r)
+            tag = f"{_ANSI_RED}[ERROR]{_ANSI_RESET}" if use_ansi else "[ERROR]"
+            print(f"  {tag} {r['label']} ({r['ip']}) [code={r['code']}]:")
+            for line in r["output"].splitlines():
+                print(f"         {line}")
+
+    if failed:
+        banner = (
+            f"\n[GIT PULL] Falló en {len(failed)} equipo(s): "
+            + ", ".join(f"{r['label']} ({r['ip']})" for r in failed)
+        )
+        if use_ansi:
+            print(f"{_ANSI_RED}{banner}{_ANSI_RESET}\n")
+        else:
+            print(f"{banner}\n")
+        return False
+
+    print("[GIT PULL] Todos los equipos quedaron sincronizados.\n")
+    return True
+
+
 def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, print_lock: threading.Lock, log_fp=None):
     prefix = f"{color}[{name}]{_ANSI_RESET} " if use_ansi else f"[{name}] "
     try:
@@ -184,7 +301,6 @@ def _shutdown_all(running_entries: list, print_lock: threading.Lock):
         sys.stdout.write("\n[RUN_ALL] Deteniendo todos los procesos en simultáneo...\n")
         sys.stdout.flush()
 
-    # 1) Enviar Ctrl+C (SIGINT + \x03 por TTY en SSH) a todos a la vez
     for entry in running_entries:
         p = entry["proc"]
         if p.poll() is not None:
@@ -203,14 +319,12 @@ def _shutdown_all(running_entries: list, print_lock: threading.Lock):
             except Exception:
                 pass
 
-    # 2) Esperar cierre limpio (motores, LEDs, IMU, CSVs)
     deadline = time.time() + SHUTDOWN_TIMEOUT_SEC
     while time.time() < deadline:
         if all(e["proc"].poll() is not None for e in running_entries):
             break
         time.sleep(0.15)
 
-    # 3) Forzar cierre de rezagados si alguno quedó colgado
     for entry in running_entries:
         p = entry["proc"]
         if p.poll() is None:
@@ -243,9 +357,11 @@ def _shutdown_all(running_entries: list, print_lock: threading.Lock):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lanza simultáneamente trackers locales (P2) y Qupas remotos (P0) por SSH.")
+    parser = argparse.ArgumentParser(description="Sincroniza git y lanza simultáneamente P2 local y Qupas remotos (P0) por SSH.")
     parser.add_argument("--dry-run", action="store_true", help="Muestra los comandos que se lanzarían sin ejecutarlos.")
     parser.add_argument("--only", type=str, default=None, help="Lista separada por comas de entradas a lanzar (ej: tracker_p2,master_D2).")
+    parser.add_argument("--no-pull", action="store_true", help="Omitir el `git pull origin main` automático en esta corrida.")
+    parser.add_argument("--pull-local", action="store_true", help="Ejecutar también `git pull origin main` en la PC local.")
     parser.add_argument("--no-logs", action="store_true", help="No guardar archivos .log en logs_run_all/.")
     args = parser.parse_args()
 
@@ -266,9 +382,14 @@ def main():
         print("[RUN_ALL] No hay entradas habilitadas para lanzar.")
         return
 
+    do_pull = AUTO_GIT_PULL and (not args.no_pull)
+    pull_local = GIT_PULL_ON_LOCAL or args.pull_local
+    use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)())
+
     print("\n=================================================================")
     print(" RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)")
     print("=================================================================")
+    print(f" Auto git pull: {'ON' if do_pull else 'OFF'} ({GIT_PULL_REMOTE}/{GIT_PULL_BRANCH} | local={'ON' if pull_local else 'OFF'})")
     for idx, (name, cfg) in enumerate(selected, 1):
         is_local, _, _, display_cmd = _build_command(name, cfg)
         mode = "LOCAL" if is_local else f"SSH ({cfg.get('ip')})"
@@ -277,8 +398,14 @@ def main():
     print("=================================================================\n")
 
     if args.dry_run:
-        print("[RUN_ALL] Modo --dry-run finalizado (no se lanzó ningún proceso).")
+        print("[RUN_ALL] Modo --dry-run finalizado (no se ejecutó git pull ni se lanzó ningún proceso).")
         return
+
+    if do_pull:
+        all_ok = _sync_git_repos(selected, pull_local=pull_local, use_ansi=use_ansi)
+        if not all_ok and ABORT_ON_PULL_ERROR:
+            print("[RUN_ALL] Lanzamiento cancelado porque falló `git pull`. Corrige el error o usa `--no-pull` para omitirlo.")
+            sys.exit(1)
 
     session_log_dir = None
     if SAVE_LOGS and not args.no_logs:
@@ -287,7 +414,6 @@ def main():
         os.makedirs(session_log_dir, exist_ok=True)
         print(f"[RUN_ALL] Guardando logs por proceso en: {session_log_dir}\n")
 
-    use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)())
     print_lock = threading.Lock()
     running_entries = []
     stop_event = threading.Event()
