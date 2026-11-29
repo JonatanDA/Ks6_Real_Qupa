@@ -13,7 +13,7 @@
 # Uso:
 #   python3 scripts/run_sim_run_all.py
 #   python3 scripts/run_sim_run_all.py --exp-name etapa2_prueba1
-#   python3 scripts/run_sim_run_all.py --log-dir ~/mis_logs_experimentos
+#   python3 scripts/run_sim_run_all.py --out-dir Resultados/Case_1/Exp2
 #   python3 scripts/run_sim_run_all.py --dry-run
 #   python3 scripts/run_sim_run_all.py --no-pull
 #   python3 scripts/run_sim_run_all.py --only tracker_p2,master_D2
@@ -46,7 +46,8 @@ END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus 
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
-LOGS_BASE_DIR          = os.path.join(PROJECT_ROOT_DIR, "Resultados", "logs_run_all")  # Cambia esta ruta si deseas otra carpeta
+DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
+LOGS_SUBDIR_NAME       = "logs_run_all"             # Subcarpeta de logs dentro de --out-dir
 COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
 SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
 ADD_TIMESTAMPS_TO_TXT  = True                  # True: antepone [HH:MM:SS.mmm] a cada línea del .txt unificado
@@ -88,7 +89,7 @@ REMOTE_ENV_BOOTSTRAP = (
 #   "git_pull"     : (Opcional) True/False para incluir u omitir en `git pull` (default: True en remoto, False en local)
 #   "use_qupa_env" : (Opcional) True carga entorno ROS/CycloneDDS de Qupa; False usa el entorno propio de esa PC (default: True)
 #   "stop_cmd"     : (Opcional) Comando de cierre explícito al detener (Ctrl+C o End_simulation), ej. `record_experiment.py stop`
-#   Placeholder    : `{exp_name}` en cmd/stop_cmd se reemplaza automáticamente por el ID único de la corrida (ej. exp_YYYYMMDD_HHMMSS)
+#   Placeholders   : `{exp_name}` (ID único de corrida) y `{out_dir}` (carpeta absoluta de salida de --out-dir) en cmd/stop_cmd
 LAUNCH_CONFIG = {
     "tracker_p2": {
         "ip": "192.168.0.105",
@@ -96,9 +97,19 @@ LAUNCH_CONFIG = {
         "delay_s": 2.0,
         "enabled": True,
     },
-    # --- Laptop de cámara global + AprilTags (Byron) ---
+    # --- Cámara global + AprilTags en ESTA PC (Docker qupa_gpu_camara) ---
+    # NO abras camera_node ni tracking.launch.py en otra terminal: record_experiment.py arranca el pipeline calibrado solo.
+    "camara_global_local": {
+        "ip": "192.168.0.105",
+        "workdir": "/root/apriltag_tracking",
+        "cmd": "env -u CYCLONEDDS_URI ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /root/apriltag_tracking/scripts/record_experiment.py start {exp_name}",
+        "stop_cmd": "env -u CYCLONEDDS_URI ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /root/apriltag_tracking/scripts/record_experiment.py stop",
+        "delay_s": 2.0,
+        "enabled": True,
+    },
+    # --- Laptop de cámara global + AprilTags remota (Byron) ---
     # Una sola vez desde esta PC: ssh-copy-id byron@192.168.0.67
-    # Cambia "enabled": True cuando quieras grabar; {exp_name} genera un nombre único por corrida (igual al folder de logs).
+    # Cambia "enabled": True cuando quieras grabar en la laptop de Byron.
     "camara_global": {
         "ip": "192.168.0.67",
         "user": "byron",
@@ -116,18 +127,18 @@ LAUNCH_CONFIG = {
         "delay_s": 0.0,
         "enabled": True,
     },
-    "apprentice_AE": {
+    "apprentice_EA": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id EA --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     # --- Ejemplos listos para activar en Etapas 3 y 4 ---
     "qupa_48": {
         "ip": "192.168.0.114",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role master --figura triangulo_regular --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     # "master_3A": {
     #     "ip": "192.168.0.118",
@@ -204,13 +215,13 @@ def _is_local_ip(ip: str) -> bool:
     return clean in ("", "local", "localhost", "127.0.0.1", LOCAL_PC_IP.lower())
 
 
-def _format_cmd(template: str, exp_id: str) -> str:
-    return str(template or "").strip().replace("{exp_name}", exp_id)
+def _format_cmd(template: str, exp_id: str, out_dir: str = "") -> str:
+    return str(template or "").strip().replace("{exp_name}", exp_id).replace("{out_dir}", out_dir)
 
 
-def _build_command(name: str, cfg: dict, exp_id: str = "", raw_cmd_override: str = None, allocate_tty: bool = True):
+def _build_command(name: str, cfg: dict, exp_id: str = "", out_dir: str = "", raw_cmd_override: str = None, allocate_tty: bool = True):
     ip = str(cfg.get("ip", "local")).strip()
-    raw_cmd = _format_cmd(cfg.get("cmd", "") if raw_cmd_override is None else raw_cmd_override, exp_id)
+    raw_cmd = _format_cmd(cfg.get("cmd", "") if raw_cmd_override is None else raw_cmd_override, exp_id, out_dir)
     is_local = _is_local_ip(ip)
 
     if is_local:
@@ -418,7 +429,7 @@ def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool
                 pass
 
 
-def _shutdown_all(running_entries: list, logger: _ConsoleLogger, exp_id: str = ""):
+def _shutdown_all(running_entries: list, logger: _ConsoleLogger, exp_id: str = "", out_dir: str = ""):
     logger.log("\n[RUN_ALL] Deteniendo todos los procesos en simultáneo...")
 
     # Ejecutar stop_cmd explícito en entradas que lo definan (ej. cámara global start/stop)
@@ -428,7 +439,7 @@ def _shutdown_all(running_entries: list, logger: _ConsoleLogger, exp_id: str = "
         if not stop_cmd:
             continue
         is_local, argv, workdir, display_cmd = _build_command(
-            entry["name"], cfg, exp_id=exp_id, raw_cmd_override=stop_cmd, allocate_tty=False
+            entry["name"], cfg, exp_id=exp_id, out_dir=out_dir, raw_cmd_override=stop_cmd, allocate_tty=False
         )
         logger.log(f"[RUN_ALL] Ejecutando stop_cmd de '{entry['name']}': {display_cmd}")
         try:
@@ -506,7 +517,7 @@ def main():
     parser.add_argument("--no-pull", action="store_true", help="Omitir el `git pull origin main` automático en esta corrida.")
     parser.add_argument("--pull-local", action="store_true", help="Ejecutar también `git pull origin main` en la PC local.")
     parser.add_argument("--no-logs", action="store_true", help="No guardar archivos de log en disco.")
-    parser.add_argument("--log-dir", type=str, default=None, help="Carpeta base donde guardar los logs (reemplaza LOGS_BASE_DIR).")
+    parser.add_argument("--out-dir", "--log-dir", dest="out_dir", type=str, default=None, help=f"Carpeta de salida del experimento (ej. Resultados/Case_1/Exp1; se crea si no existe; default: {DEFAULT_OUT_DIR}).")
     parser.add_argument("--exp-name", type=str, default=None, help="Etiqueta opcional para la subcarpeta de la corrida (ej: etapa2_p1).")
     args = parser.parse_args()
 
@@ -534,11 +545,16 @@ def main():
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     exp_id = f"{ts}_{args.exp_name.strip()}" if args.exp_name and args.exp_name.strip() else f"exp_{ts}"
 
+    raw_out_dir = args.out_dir if args.out_dir else DEFAULT_OUT_DIR
+    expanded_out = os.path.expanduser(raw_out_dir)
+    out_dir = expanded_out if os.path.isabs(expanded_out) else os.path.join(PROJECT_ROOT_DIR, expanded_out)
+    if not args.dry_run:
+        os.makedirs(out_dir, exist_ok=True)
+
     session_log_dir = None
     combined_log_path = None
     if SAVE_LOGS and (not args.no_logs) and (not args.dry_run):
-        base_dir = os.path.expanduser(args.log_dir) if args.log_dir else os.path.expanduser(LOGS_BASE_DIR)
-        session_log_dir = os.path.join(base_dir, exp_id)
+        session_log_dir = os.path.join(out_dir, LOGS_SUBDIR_NAME, exp_id)
         os.makedirs(session_log_dir, exist_ok=True)
         combined_log_path = os.path.join(session_log_dir, COMBINED_LOG_FILENAME)
 
@@ -549,11 +565,12 @@ def main():
         logger.log(" RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)")
         logger.log("=================================================================")
         logger.log(f" Experimento:   {exp_id}")
+        logger.log(f" Carpeta base:  {out_dir}")
         logger.log(f" Auto git pull: {'ON' if do_pull else 'OFF'} ({GIT_PULL_REMOTE}/{GIT_PULL_BRANCH} | local={'ON' if pull_local else 'OFF'})")
         if combined_log_path:
             logger.log(f" Log completo:  {combined_log_path}")
         for idx, (name, cfg) in enumerate(selected, 1):
-            is_local, _, _, display_cmd = _build_command(name, cfg, exp_id=exp_id)
+            is_local, _, _, display_cmd = _build_command(name, cfg, exp_id=exp_id, out_dir=out_dir)
             mode = "LOCAL" if is_local else f"SSH ({cfg.get('ip')})"
             delay_s = float(cfg.get("delay_s", 0.0))
             flags = []
@@ -589,7 +606,7 @@ def main():
                 if stop_event.is_set():
                     break
 
-                is_local, argv, workdir, _ = _build_command(name, cfg, exp_id=exp_id)
+                is_local, argv, workdir, _ = _build_command(name, cfg, exp_id=exp_id, out_dir=out_dir)
                 color = _ANSI_COLORS[idx % len(_ANSI_COLORS)]
                 env = os.environ.copy()
                 env["PYTHONUNBUFFERED"] = "1"
@@ -664,7 +681,7 @@ def main():
             pass
         finally:
             if running_entries:
-                _shutdown_all(running_entries, logger, exp_id=exp_id)
+                _shutdown_all(running_entries, logger, exp_id=exp_id, out_dir=out_dir)
     finally:
         if combined_log_path:
             logger.log(f"[RUN_ALL] Salida completa guardada en: {combined_log_path}")
