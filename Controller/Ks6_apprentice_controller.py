@@ -50,8 +50,8 @@ factor_vel                          = 0.6
 speed_dem                           = 10.0 * factor_vel
 speed_dem_g                         = 40.0
 
-d_speed                             = 0.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
-g_speed                             = 0
+d_speed                             = 7.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
+g_speed                             = 44
 
 # Métricas del modelo de observación y paciencia
 # Límites físicos de saturación del robot Qupa (Gazebo y Hardware Real) y configuración IMU (MPU6050)
@@ -73,7 +73,7 @@ DECAY_RATES = {
 }
 ENABLE_RANDOM_WALK                  = False                   # False: espera quieto TIEMPO_RW_SEG s; True: ejecuta RandomWalking
 TIEMPO_RW_SEG                       = 30                      # Duración de espera / Random Walk en segundos (antes 60s)
-N_MAX_INTENTOS                      = 3                       # 0 = 1 solo ciclo (aprenda o no); >=1 = intentos extra de exploración
+N_MAX_INTENTOS                      = 0                       # 0 = 1 solo ciclo (aprenda o no); >=1 = intentos extra de exploración
 
 # Métricas del modelo de ActiveLearning
 # Selector del método de Active Learning:
@@ -82,7 +82,7 @@ N_MAX_INTENTOS                      = 3                       # 0 = 1 solo ciclo
 #   "centroide_threshold" (o 2) -> Centroide_threshold.py (centroide con umbral)
 #   "centroide_pid"       (o 3) -> Centroide_PID.py (centroide con PID)
 #   "campos_vectoriales"  (o 4) -> CamposVectoriales.py (campos vectoriales / fuerzas físicas)
-ACTIVE_LEARNING_METHOD              = "centroide_threshold"
+ACTIVE_LEARNING_METHOD              = "estatico"
 back_threshold                      = 10
 front_threshold                     = 15
 max_tracking_distance               = 25

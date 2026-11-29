@@ -1,0 +1,137 @@
+[P0-Real] ID normalizado: "AE" -> "qupa_AE"
+
+===========================================================
+ INICIANDO ROBOT FÍSICO (P0) - ID: qupa_AE | Rol: apprentice
+===========================================================
+[P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_qupa.xml
+[P0] Controlador final:  Controller/Ks6_apprentice_controller.py (Figura: Pentágono_irregular)
+
+[P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+
+[P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'apprentice'.
+
+[P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+
+[P0] Etapa 3/3: Lanzando controlador Controller/Ks6_apprentice_controller.py...
+[P0] Telemetría habilitada: Print_tracker_calidad_imitacion_data, Print_tracker_paciencia, Print_tracker_varianza, Print_tracker_trayectory_data
+[P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
+[INFO] [1796062281.012418217] [ks6_apprentice_controller_node]: [ActiveLearning] Método activo: 'centroide_threshold' (Functions.Observer.Active_learning.Centroide_threshold)
+[PYTHON GESTOR] The qupa_AE is Observador= 1
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmentos empaquetados y enviados al ParameterStorage. (Total values: 4)
+[PYTHON GESTOR] [INFO] Fragmento Añadido (Totalmente Nuevo) [NIVEL 3]: (Ang) {111,84, 19,35, 108,20, 17,00}
+[PYTHON GESTOR] [PACIENCIA] Restaurada (NIVEL 3). Eficacia 100%. +60,00 seg. Actual: 60,00 seg.
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmentos empaquetados y enviados al ParameterStorage. (Total values: 5)
+[PYTHON GESTOR] [INFO] Fragmento Añadido (Totalmente Nuevo) [NIVEL 3]: (Dist) {15,25, 122,84, 20,18, 131,77, 17,19}
+[PYTHON GESTOR] [PACIENCIA] Restaurada (NIVEL 3). Eficacia 100%. +60,00 seg. Actual: 60,00 seg.
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmentos empaquetados y enviados al ParameterStorage. (Total values: 5)
+[PYTHON GESTOR] [INFO] Fragmento Refinado (Promedio Local [Similares] de 2) [NIVEL 1]: (Dist) [x2] {15,18, 116,35, 19,45, 118,42, 16,87}
+[PYTHON GESTOR] [PACIENCIA] Rest. Parcial (NIVEL 1). Eficacia 100%. +12,00 seg. Actual: 49,60 seg.
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmentos empaquetados y enviados al ParameterStorage. (Total values: 5)
+[PYTHON GESTOR] [INFO] Fragmento Refinado (Promedio Local [Iguales] de 3) [NIVEL 2]: (Dist) [x3] {15,19, 120,86, 19,55, 128,65, 16,74}
+[PYTHON GESTOR] [PACIENCIA] Rest. Parcial (NIVEL 2). Eficacia 100%. +24,00 seg. Actual: 50,80 seg.
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmentos empaquetados y enviados al ParameterStorage. (Total values: 3)
+[PYTHON GESTOR] [INFO] Fragmento Refinado (Promedio Local [Similares] de 4) [NIVEL 1]: (Dist) [x4] {15,19, 120,86, 19,45, 129,40, 16,82}
+[PYTHON GESTOR] [PACIENCIA] Rest. Parcial (NIVEL 1). Eficacia 70%. +8,40 seg. Actual: 37,20 seg.
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  TABLA DE FRAGMENTOS RECOLECTADOS
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [1] (Dist) [x4] {15,19, 120,86, 19,45, 129,40, 16,82}
+[PYTHON GESTOR]  [2] (Dist) {15,25, 122,84, 20,18, 131,77, 17,19}
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [REDUCCIÓN DE FRAGMENTOS (PRE-PROCESAMIENTO)]
+[PYTHON GESTOR]  promedio 1 = fragmentos: 1, 2 = (Dist) [x5] {15,20, 121,85, 19,55, 130,16, 16,91}
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [TERMOSTATO] AUTO-CALIBRACIÓN DEL ENJAMBRE
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]   [1] Extracción de Métricas Base:
+[PYTHON GESTOR] Frecuencia Máxima Dominante: 10
+[PYTHON GESTOR]         -> Corresponde al N-Grama: (Dist: 17,38, Ang: 126,01, Dist: 18,23)
+[PYTHON GESTOR] Frecuencia Promedio Global: 7,50
+[PYTHON GESTOR] Volumen Total (Cantidad de N-Gramas): 15
+[PYTHON GESTOR] N-Gramas Únicos: 2
+[PYTHON GESTOR] N-Gramas con Simetría (Periodicos): 15
+[PYTHON GESTOR] 
+[PYTHON GESTOR]   [2] Diagnóstico del Entorno (Fórmulas):
+[PYTHON GESTOR] Índice de Orden: Mide qué tan repetitivos son los datos (1.0 = patrón dominante claro, 0 = caos).
+[PYTHON GESTOR]         -> 1.0 - (Únicos [2] / Volumen [15]) = 0,87
+[PYTHON GESTOR] Ratio de Pureza: Mide la proporción de geometrías perfectas (como polígonos cerrados).
+[PYTHON GESTOR]         -> Periodicos [15] / Volumen [15] = 1,00
+[PYTHON GESTOR] 
+[PYTHON GESTOR]   [3] Fórmulas y Resultados Aplicados:
+[PYTHON GESTOR] Umbral de Ruido: Porcentaje mínimo de repetición para que un dato NO sea descartado.
+[PYTHON GESTOR]         > FÓRMULA UMBRAL : Base(0,10) + [Caos(0,13) * Max_Pen(0,15)] = 12,0%.
+[PYTHON GESTOR]         > LÍMITE ABSOLUTO: 12,0% de 10 repeticiones (frecuencia dominante).
+[PYTHON GESTOR]         > RESULTADO      : Cualquier fragmento con MENOS de 1,20 repeticiones es RUIDO.
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [FILTRO RUIDO]
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Ningún fragmento fue eliminado. Todos superaron el umbral de ruido mínimo (1,20).
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [POOL FINAL POST-REDUCCIÓN Y FILTRO]
+[PYTHON GESTOR]  [1] (Dist) [x5] {15,20, 121,85, 19,55, 130,16, 16,91}
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  [ÁRBITRO] >>> ¡Gana Único Fragmento (Cierre Natural)! -> (Dist) [x5] {15,20, 121,85, 19,55, 130,16, 16,91}
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  [MAPEO DE IDs AL FINALIZAR ÁRBITRO]
+[PYTHON GESTOR]    >> Comportamiento 1 absorbió los fragmentos locales con ID: {1, 2, 3, 4, 5, }
+[PYTHON GESTOR] 
+[PYTHON GESTOR] [VECTOR RECONSTRUIDO - COMPORTAMIENTO 1]
+[PYTHON GESTOR]    >> CADENA VECTORIAL: (Dist) [x5] {15,20, 121,85, 19,55, 130,16, 16,91}
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  -> COMPORTAMIENTO [1]: NUEVO, AÑADIDO AL DICCIONARIO <<<
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  [FIN CICLO DE APRENDIZAJE] NUEVO COMPORTAMIENTO GUARDADO
+[PYTHON GESTOR]  -> Intentos restantes N = 3
+[PYTHON GESTOR]  Iniciando Random Walk para explorar nuevas áreas.
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [DEPURACIÓN] INICIANDO TRANSFERENCIA A MEMORIA GLOBAL
+[PYTHON GESTOR]  IDs Ganadores recibidos de forma nativa: {1, 2, 3, 4, 5, }
+[PYTHON GESTOR]  Evaluando fragmento local ID [1] con sub-IDs: {1, 3, 4, 5, }
+[PYTHON GESTOR]  -> Fragmento ACEPTADO (ID ganador referencial: 1).
+[PYTHON GESTOR]     - Guardado como NUEVO en memoria global.
+[PYTHON GESTOR]  Evaluando fragmento local ID [2] con sub-IDs: {2, }
+[PYTHON GESTOR]  -> Fragmento ACEPTADO (ID ganador referencial: 2).
+[PYTHON GESTOR]     - Fusionado con éxito (Nivel 2) con fragmento global ID [1].
+[PYTHON GESTOR] 
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  TABLA DEL BUFFER GLOBAL (HISTORIAL DE APRENDIZAJE)
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR]  [1] (Dist) [x5] {15,20, 121,85, 19,55, 130,16, 16,91}
+[PYTHON GESTOR] =========================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR] 
+[PYTHON GESTOR]  >> Fragmento ignorado: Distancia 2,29 cm < umbral mínimo TOL_DIST/2 (7,50 cm).
