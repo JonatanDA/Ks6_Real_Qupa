@@ -40,7 +40,9 @@ LOCAL_PC_IP          = "192.168.0.105"
 DEFAULT_SSH_USER     = "qupa"
 DEFAULT_REMOTE_DIR   = "~/sim_ws_qupa/Ks6_Real_Qupa"
 SSH_CONNECT_TIMEOUT  = 5
-SHUTDOWN_TIMEOUT_SEC = 15.0   # Margen amplio para que la PC de cámara cierre MP4/CSV tras Ctrl+C
+SHUTDOWN_TIMEOUT_SEC        = 15.0   # Margen amplio para que la PC de cámara cierre MP4/CSV tras Ctrl+C
+AUTO_STOP_ON_END_SIMULATION = True   # True: al recibir "End_simulation", cierra todo automáticamente (como Ctrl+C)
+END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus gráficas/CSVs antes de cerrar todo (0 = inmediato)
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
@@ -238,7 +240,7 @@ def _build_command(name: str, cfg: dict):
 
 
 def _build_remote_pull_cmd(workdir: str) -> str:
-    pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}"
+    pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH} && echo COMMIT=$(git rev-parse --short HEAD)"
     excludes = [p.strip().strip("/") for p in (GIT_PULL_EXCLUDE_PATHS or []) if p and p.strip()]
     if not excludes:
         return f"cd {workdir} && {pull_cmd}"
@@ -254,7 +256,7 @@ def _build_remote_pull_cmd(workdir: str) -> str:
 def _run_git_pull_one(label: str, is_local: bool, user: str, ip: str, workdir: str):
     pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}"
     if is_local:
-        argv = ["git", "pull", GIT_PULL_REMOTE, GIT_PULL_BRANCH]
+        argv = ["bash", "-lc", f"{pull_cmd} && echo COMMIT=$(git rev-parse --short HEAD)"]
         cwd = os.path.expanduser(workdir)
     else:
         remote_cmd = _build_remote_pull_cmd(workdir)
@@ -275,12 +277,24 @@ def _run_git_pull_one(label: str, is_local: bool, user: str, ip: str, workdir: s
             text=True,
             timeout=GIT_PULL_TIMEOUT_SEC,
         )
+        stdout_lines = [l.strip() for l in res.stdout.splitlines() if l.strip()]
+        commit_tag = ""
+        summary_lines = []
+        for l in stdout_lines:
+            if l.startswith("COMMIT="):
+                commit_tag = l.split("=", 1)[1].strip()
+            else:
+                summary_lines.append(l)
+        summary = summary_lines[0] if summary_lines else "OK"
+        if commit_tag:
+            summary = f"{summary} [commit {commit_tag}]"
         combined = "\n".join(x for x in (res.stdout.strip(), res.stderr.strip()) if x).strip()
         return {
             "label": label,
             "ip": "LOCAL" if is_local else ip,
             "ok": (res.returncode == 0),
             "code": res.returncode,
+            "summary": summary,
             "output": combined or "(sin salida)",
         }
     except subprocess.TimeoutExpired:
@@ -340,7 +354,7 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool, logger: _C
     failed = []
     for r in results:
         if r["ok"]:
-            first_line = r["output"].splitlines()[-1] if r["output"] else "OK"
+            first_line = r.get("summary") or (r["output"].splitlines()[-1] if r["output"] else "OK")
             tag = f"{_ANSI_GREEN}[OK]{_ANSI_RESET}" if use_ansi else "[OK]"
             logger.log(f"  {tag} {r['label']} ({r['ip']}): {first_line}")
         else:
@@ -365,7 +379,7 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool, logger: _C
     return True
 
 
-def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, logger: _ConsoleLogger, log_fp=None):
+def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, logger: _ConsoleLogger, log_fp=None, end_sim_event: threading.Event = None):
     prefix = f"{color}[{name}]{_ANSI_RESET} " if use_ansi else f"[{name}] "
     try:
         for line in iter(proc.stdout.readline, ""):
@@ -373,6 +387,9 @@ def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool
                 break
             clean = line.rstrip("\r\n")
             logger.log(f"{prefix}{clean}")
+            if end_sim_event is not None and not end_sim_event.is_set():
+                if "End_simulation" in clean:
+                    end_sim_event.set()
             if log_fp is not None:
                 try:
                     log_fp.write(f"{_strip_ansi(clean)}\n")
@@ -519,6 +536,7 @@ def main():
 
         running_entries = []
         stop_event = threading.Event()
+        end_sim_event = threading.Event()
 
         def _sigterm_handler(signum, frame):
             stop_event.set()
@@ -555,7 +573,7 @@ def main():
 
                 t = threading.Thread(
                     target=_stream_output,
-                    args=(name, proc, color, use_ansi, logger, log_fp),
+                    args=(name, proc, color, use_ansi, logger, log_fp, end_sim_event if AUTO_STOP_ON_END_SIMULATION else None),
                     daemon=True,
                 )
                 t.start()
@@ -575,12 +593,30 @@ def main():
 
             logger.log("\n[RUN_ALL] Todos los procesos lanzados. Presiona Ctrl+C para detener todo a la vez.\n")
 
+            end_sim_deadline = None
             while not stop_event.is_set():
                 alive = [e for e in running_entries if e["proc"].poll() is None]
                 if not alive:
                     logger.log("\n[RUN_ALL] Todos los procesos finalizaron por sí solos.")
                     break
-                time.sleep(0.3)
+                if AUTO_STOP_ON_END_SIMULATION and end_sim_event.is_set():
+                    if end_sim_deadline is None:
+                        tracker_entries = [e for e in running_entries if "tracker" in e["name"].lower() and e["proc"].poll() is None]
+                        if tracker_entries and END_SIM_TRACKER_GRACE_SEC > 0.0:
+                            logger.log(f"\n[RUN_ALL] 'End_simulation' detectado. Esperando cierre de trackers (máx {END_SIM_TRACKER_GRACE_SEC:.0f}s) antes de detener todo...")
+                            end_sim_deadline = time.time() + END_SIM_TRACKER_GRACE_SEC
+                        else:
+                            logger.log("\n[RUN_ALL] 'End_simulation' detectado. Deteniendo todos los procesos...")
+                            break
+                    else:
+                        tracker_alive = [e for e in running_entries if "tracker" in e["name"].lower() and e["proc"].poll() is None]
+                        if not tracker_alive:
+                            logger.log("\n[RUN_ALL] Trackers finalizados. Deteniendo el resto de procesos...")
+                            break
+                        if time.time() >= end_sim_deadline:
+                            logger.log("\n[RUN_ALL] Tiempo de espera de trackers cumplido. Deteniendo todos los procesos...")
+                            break
+                time.sleep(0.2)
 
         except KeyboardInterrupt:
             pass

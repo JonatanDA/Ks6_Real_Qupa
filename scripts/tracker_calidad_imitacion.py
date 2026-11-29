@@ -39,8 +39,8 @@ PLOT_SUPERPUESTAS       = True                                    # (Aplica para
 # =============================================================================
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
-SAVE_IMAGES             = False                                    # True: Guarda capturas de las gráficas de comparación automáticamente
-IMAGE_DIR               = "Resultados/Robots/Qupa/Ks3/CamposVectoriales/octagono/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
+SAVE_IMAGES             = True                                    # True: Guarda capturas de las gráficas de comparación automáticamente
+IMAGE_DIR               = "Resultados/Case_1/Exp1/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
 
 # =============================================================================
 # ---------- CONFIGURACIÓN DEL TRACKER Y SISTEMA ----------
