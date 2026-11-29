@@ -79,15 +79,15 @@ TRANSPARENCIA_MAPA      = 1.0       # 0.0 = Invisible, 1.0 = Estándar, 2.0 = S�
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
 # --- Rutas de Directorios ---
-VIDEO_DIR       = "Resultados/Robots/Qupa/Ks3/CamposVectoriales/octagono/Trajectory"       # Carpeta donde se guarda el video
-CSV_DIR         = "Resultados/Robots/Qupa/Ks3/CamposVectoriales/octagono/Trajectory/Data"  # Carpeta donde se guardan los CSV
+VIDEO_DIR       = "Resultados/Case_1/Exp1/Trajectory"       # Carpeta donde se guarda el video
+CSV_DIR         = "Resultados/Case_1/Exp1/Data"             # Carpeta donde se guardan los CSV
 
 # --- Video ---
-SAVE_VIDEO      = False                                            # Guarda el video: True/False
-DEFAULT_OUTFILE = "Ks3.mp4"                                     # Nombre del archivo de video de salida
+SAVE_VIDEO      = False                                     # Guarda el video: True/False
+DEFAULT_OUTFILE = "Ks3.mp4"                                 # Nombre del archivo de video de salida
 
 # --- CSV ---
-SAVE_CSV        = False                                            # Guarda los datos en CSV: True/False
+SAVE_CSV        = True                                      # Guarda los datos en CSV: True/False
 
 # =============================================================================
 # ---------- CONFIGURACIÓN DEL TRACKER Y SISTEMA ----------

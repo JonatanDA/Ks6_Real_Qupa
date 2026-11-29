@@ -4,11 +4,16 @@
 # Descripción:
 #   Orquestador ligero para:
 #     1) Ejecutar `git pull origin main` en paralelo en cada Qupa habilitado (avisando si alguno falla).
-#     2) Lanzar simultáneamente el Gestor de Trackers (P2) en la PC y los controladores P0 en cada Qupa vía SSH.
-#     3) Detener todos los procesos en simultáneo y de forma ordenada con un solo Ctrl+C.
+#     2) Lanzar simultáneamente el Gestor de Trackers (P2) en la PC, la PC de cámara global (opcional)
+#        y los controladores P0 en cada Qupa vía SSH.
+#     3) Guardar toda la salida completa de la terminal en un archivo `.txt` unificado (y opcionalmente
+#        un log individual por proceso) dentro de la carpeta configurada.
+#     4) Detener todos los procesos en simultáneo y de forma ordenada con un solo Ctrl+C.
 #
 # Uso:
 #   python3 scripts/run_sim_run_all.py
+#   python3 scripts/run_sim_run_all.py --exp-name etapa2_prueba1
+#   python3 scripts/run_sim_run_all.py --log-dir ~/mis_logs_experimentos
 #   python3 scripts/run_sim_run_all.py --dry-run
 #   python3 scripts/run_sim_run_all.py --no-pull
 #   python3 scripts/run_sim_run_all.py --only tracker_p2,master_D2
@@ -17,6 +22,7 @@ import argparse
 import concurrent.futures
 import datetime
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -34,9 +40,14 @@ LOCAL_PC_IP          = "192.168.0.105"
 DEFAULT_SSH_USER     = "qupa"
 DEFAULT_REMOTE_DIR   = "~/sim_ws_qupa/Ks6_Real_Qupa"
 SSH_CONNECT_TIMEOUT  = 5
-SHUTDOWN_TIMEOUT_SEC = 6.0
-SAVE_LOGS            = True
-LOGS_BASE_DIR        = os.path.join(PROJECT_ROOT_DIR, "logs_run_all")
+SHUTDOWN_TIMEOUT_SEC = 15.0   # Margen amplio para que la PC de cámara cierre MP4/CSV tras Ctrl+C
+
+# Guardado automático de toda la salida de esta terminal
+SAVE_LOGS              = True
+LOGS_BASE_DIR          = os.path.join(PROJECT_ROOT_DIR, "logs_run_all")  # Cambia esta ruta si deseas otra carpeta
+COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
+SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
+ADD_TIMESTAMPS_TO_TXT  = True                  # True: antepone [HH:MM:SS.mmm] a cada línea del .txt unificado
 
 # Sincronización automática con Git antes de lanzar los controladores
 AUTO_GIT_PULL        = True    # True: hace `git pull origin main` en cada robot remoto habilitado antes de lanzar
@@ -64,12 +75,14 @@ REMOTE_ENV_BOOTSTRAP = (
 # 2. DICCIONARIO DE PROCESOS A LANZAR (EDITAR AQUÍ)
 # =============================================================================
 # Campos por entrada:
-#   "ip"      : IP del dispositivo ("192.168.0.105" o "local" -> corre en esta PC; otra IP -> vía SSH)
-#   "cmd"     : Comando a ejecutar dentro del repositorio Ks6_Real_Qupa
-#   "delay_s" : Segundos de espera DESPUÉS de lanzar esta entrada antes de pasar a la siguiente (0 = inmediato)
-#   "enabled" : True para incluirlo en el lanzamiento, False para omitirlo
-#   "user"    : (Opcional) usuario SSH (default: DEFAULT_SSH_USER = "qupa")
-#   "workdir" : (Opcional) carpeta de trabajo (default: DEFAULT_REMOTE_DIR en remoto / PROJECT_ROOT_DIR en local)
+#   "ip"           : IP del dispositivo ("192.168.0.105" o "local" -> corre en esta PC; otra IP -> vía SSH)
+#   "cmd"          : Comando a ejecutar
+#   "delay_s"      : Segundos de espera DESPUÉS de lanzar esta entrada antes de pasar a la siguiente (0 = inmediato)
+#   "enabled"      : True para incluirlo en el lanzamiento, False para omitirlo
+#   "user"         : (Opcional) usuario SSH (default: DEFAULT_SSH_USER = "qupa")
+#   "workdir"      : (Opcional) carpeta de trabajo (default: DEFAULT_REMOTE_DIR en remoto / PROJECT_ROOT_DIR en local)
+#   "git_pull"     : (Opcional) True/False para incluir u omitir en `git pull` (default: True en remoto, False en local)
+#   "use_qupa_env" : (Opcional) True carga entorno ROS/CycloneDDS de Qupa; False usa el entorno propio de esa PC (default: True)
 LAUNCH_CONFIG = {
     "tracker_p2": {
         "ip": "192.168.0.105",
@@ -77,18 +90,30 @@ LAUNCH_CONFIG = {
         "delay_s": 2.0,
         "enabled": True,
     },
+    # --- Plantilla para la PC de la cámara global (video + tracking AprilTags) ---
+    # Recuerda hacer una sola vez desde esta PC: ssh-copy-id usuario_camara@192.168.0.XXX
+    # "camara_global": {
+    #     "ip": "192.168.0.XXX",          # IP de la PC de la cámara
+    #     "user": "usuario_camara",       # Usuario SSH de esa PC
+    #     "workdir": "~/ruta/del/script", # Carpeta desde donde se ejecuta (o "" si no requiere cd)
+    #     "cmd": "comando_de_la_camara",  # Comando que inicia grabación + AprilTags
+    #     "delay_s": 2.0,                 # Para que empiece a grabar antes de mover los robots
+    #     "enabled": False,
+    #     "git_pull": False,              # No hacer git pull de Ks6_Real_Qupa en esa PC
+    #     "use_qupa_env": False,          # Usar el entorno ROS propio de esa PC
+    # },
     "master_D2": {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
-    # "apprentice_AE": {
-    #     "ip": "192.168.0.117",
-    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera",
-    #     "delay_s": 0.0,
-    #     "enabled": False,
-    # },
+    "apprentice_AE": {
+        "ip": "192.168.0.117",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
+        "delay_s": 0.0,
+        "enabled": True,
+    },
     # --- Ejemplos listos para activar en Etapas 3 y 4 ---
     # "qupa_48": {
     #     "ip": "192.168.0.114",
@@ -108,12 +133,6 @@ LAUNCH_CONFIG = {
     #     "delay_s": 0.0,
     #     "enabled": False,
     # },
-    # "global_tracking": {
-    #     "ip": "192.168.0.105",
-    #     "cmd": "python3 scripts/global_tracking_node.py",
-    #     "delay_s": 0.0,
-    #     "enabled": False,
-    # },
 }
 
 # Colores ANSI
@@ -129,6 +148,47 @@ _ANSI_COLORS = [
 _ANSI_GREEN = "\033[1;32m"
 _ANSI_RED   = "\033[1;91m"
 _ANSI_RESET = "\033[0m"
+_ANSI_RE    = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def _strip_ansi(text: str) -> str:
+    return _ANSI_RE.sub("", text)
+
+
+class _ConsoleLogger:
+    """Imprime a la terminal y refleja en tiempo real toda la salida limpia al .txt unificado."""
+
+    def __init__(self, combined_log_path: str = None, add_timestamps: bool = True):
+        self.lock = threading.Lock()
+        self.add_timestamps = add_timestamps
+        self.combined_log_path = combined_log_path
+        self._fp = None
+        if combined_log_path:
+            os.makedirs(os.path.dirname(combined_log_path), exist_ok=True)
+            self._fp = open(combined_log_path, "w", encoding="utf-8")
+
+    def log(self, text: str = ""):
+        with self.lock:
+            sys.stdout.write(f"{text}\n")
+            sys.stdout.flush()
+            if self._fp is not None:
+                try:
+                    clean_block = _strip_ansi(text)
+                    ts_prefix = f"[{datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3]}] " if self.add_timestamps else ""
+                    for subline in clean_block.split("\n"):
+                        self._fp.write(f"{ts_prefix}{subline}\n")
+                    self._fp.flush()
+                except Exception:
+                    pass
+
+    def close(self):
+        with self.lock:
+            if self._fp is not None:
+                try:
+                    self._fp.close()
+                except Exception:
+                    pass
+                self._fp = None
 
 
 def _is_local_ip(ip: str) -> bool:
@@ -147,8 +207,20 @@ def _build_command(name: str, cfg: dict):
         return True, argv, workdir, raw_cmd
 
     user = str(cfg.get("user", DEFAULT_SSH_USER)).strip()
-    remote_dir = str(cfg.get("workdir", DEFAULT_REMOTE_DIR)).strip()
-    remote_script = f"{REMOTE_ENV_BOOTSTRAP} && cd {remote_dir} && {raw_cmd}"
+    use_qupa_env = bool(cfg.get("use_qupa_env", True))
+    default_dir = DEFAULT_REMOTE_DIR if use_qupa_env else ""
+    remote_dir = str(cfg.get("workdir", default_dir)).strip()
+
+    parts = []
+    if use_qupa_env:
+        parts.append(REMOTE_ENV_BOOTSTRAP)
+    if remote_dir:
+        parts.append(f"cd {remote_dir}")
+    parts.append(raw_cmd)
+    remote_script = " && ".join(parts)
+
+    # En PCs externas (use_qupa_env=False) usamos `bash -lic` para que cargue su propio ~/.bashrc (ROS/AprilTags)
+    bash_flags = "-lc" if use_qupa_env else "-lic"
     argv = [
         "ssh",
         "-tt",
@@ -156,9 +228,10 @@ def _build_command(name: str, cfg: dict):
         "-o", "ServerAliveInterval=5",
         "-o", "ServerAliveCountMax=3",
         f"{user}@{ip}",
-        f"bash -lc {shlex.quote(remote_script)}",
+        f"bash {bash_flags} {shlex.quote(remote_script)}",
     ]
-    display_cmd = f"ssh -tt {user}@{ip} 'cd {remote_dir} && {raw_cmd}'"
+    display_inner = f"cd {remote_dir} && {raw_cmd}" if remote_dir else raw_cmd
+    display_cmd = f"ssh -tt {user}@{ip} '{display_inner}'"
     return False, argv, PROJECT_ROOT_DIR, display_cmd
 
 
@@ -211,17 +284,22 @@ def _run_git_pull_one(label: str, is_local: bool, user: str, ip: str, workdir: s
         }
 
 
-def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool) -> bool:
+def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool, logger: _ConsoleLogger) -> bool:
     targets = []
     seen_keys = set()
 
     for name, cfg in selected:
         ip = str(cfg.get("ip", "local")).strip()
         is_local = _is_local_ip(ip)
-        if is_local and not pull_local:
+        entry_pull = cfg.get("git_pull", None)
+        if entry_pull is False:
+            continue
+        if is_local and not pull_local and entry_pull is not True:
             continue
         user = str(cfg.get("user", DEFAULT_SSH_USER)).strip()
         workdir = str(cfg.get("workdir", PROJECT_ROOT_DIR if is_local else DEFAULT_REMOTE_DIR)).strip()
+        if not workdir:
+            continue
         key = ("LOCAL", workdir) if is_local else (user, ip, workdir)
         if key in seen_keys:
             continue
@@ -231,7 +309,7 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool) -> bool:
     if not targets:
         return True
 
-    print(f"[GIT PULL] Ejecutando `git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}` en {len(targets)} destino(s)...")
+    logger.log(f"[GIT PULL] Ejecutando `git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}` en {len(targets)} destino(s)...")
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
         futs = [pool.submit(_run_git_pull_one, *t) for t in targets]
@@ -247,13 +325,13 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool) -> bool:
         if r["ok"]:
             first_line = r["output"].splitlines()[-1] if r["output"] else "OK"
             tag = f"{_ANSI_GREEN}[OK]{_ANSI_RESET}" if use_ansi else "[OK]"
-            print(f"  {tag} {r['label']} ({r['ip']}): {first_line}")
+            logger.log(f"  {tag} {r['label']} ({r['ip']}): {first_line}")
         else:
             failed.append(r)
             tag = f"{_ANSI_RED}[ERROR]{_ANSI_RESET}" if use_ansi else "[ERROR]"
-            print(f"  {tag} {r['label']} ({r['ip']}) [code={r['code']}]:")
+            logger.log(f"  {tag} {r['label']} ({r['ip']}) [code={r['code']}]:")
             for line in r["output"].splitlines():
-                print(f"         {line}")
+                logger.log(f"         {line}")
 
     if failed:
         banner = (
@@ -261,28 +339,26 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool) -> bool:
             + ", ".join(f"{r['label']} ({r['ip']})" for r in failed)
         )
         if use_ansi:
-            print(f"{_ANSI_RED}{banner}{_ANSI_RESET}\n")
+            logger.log(f"{_ANSI_RED}{banner}{_ANSI_RESET}\n")
         else:
-            print(f"{banner}\n")
+            logger.log(f"{banner}\n")
         return False
 
-    print("[GIT PULL] Todos los equipos quedaron sincronizados.\n")
+    logger.log("[GIT PULL] Todos los equipos quedaron sincronizados.\n")
     return True
 
 
-def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, print_lock: threading.Lock, log_fp=None):
+def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, logger: _ConsoleLogger, log_fp=None):
     prefix = f"{color}[{name}]{_ANSI_RESET} " if use_ansi else f"[{name}] "
     try:
         for line in iter(proc.stdout.readline, ""):
             if not line:
                 break
             clean = line.rstrip("\r\n")
-            with print_lock:
-                sys.stdout.write(f"{prefix}{clean}\n")
-                sys.stdout.flush()
+            logger.log(f"{prefix}{clean}")
             if log_fp is not None:
                 try:
-                    log_fp.write(f"{clean}\n")
+                    log_fp.write(f"{_strip_ansi(clean)}\n")
                     log_fp.flush()
                 except Exception:
                     pass
@@ -296,10 +372,8 @@ def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool
                 pass
 
 
-def _shutdown_all(running_entries: list, print_lock: threading.Lock):
-    with print_lock:
-        sys.stdout.write("\n[RUN_ALL] Deteniendo todos los procesos en simultáneo...\n")
-        sys.stdout.flush()
+def _shutdown_all(running_entries: list, logger: _ConsoleLogger):
+    logger.log("\n[RUN_ALL] Deteniendo todos los procesos en simultáneo...")
 
     for entry in running_entries:
         p = entry["proc"]
@@ -328,9 +402,7 @@ def _shutdown_all(running_entries: list, print_lock: threading.Lock):
     for entry in running_entries:
         p = entry["proc"]
         if p.poll() is None:
-            with print_lock:
-                sys.stdout.write(f"[RUN_ALL] Forzando cierre de '{entry['name']}' (PID {p.pid})...\n")
-                sys.stdout.flush()
+            logger.log(f"[RUN_ALL] Forzando cierre de '{entry['name']}' (PID {p.pid})...")
             try:
                 os.killpg(os.getpgid(p.pid), signal.SIGTERM)
             except Exception:
@@ -351,18 +423,18 @@ def _shutdown_all(running_entries: list, print_lock: threading.Lock):
                 except Exception:
                     pass
 
-    with print_lock:
-        sys.stdout.write("[RUN_ALL] Apagado completo.\n")
-        sys.stdout.flush()
+    logger.log("[RUN_ALL] Apagado completo.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sincroniza git y lanza simultáneamente P2 local y Qupas remotos (P0) por SSH.")
+    parser = argparse.ArgumentParser(description="Sincroniza git y lanza simultáneamente P2 local, cámara global y Qupas remotos (P0) por SSH.")
     parser.add_argument("--dry-run", action="store_true", help="Muestra los comandos que se lanzarían sin ejecutarlos.")
     parser.add_argument("--only", type=str, default=None, help="Lista separada por comas de entradas a lanzar (ej: tracker_p2,master_D2).")
     parser.add_argument("--no-pull", action="store_true", help="Omitir el `git pull origin main` automático en esta corrida.")
     parser.add_argument("--pull-local", action="store_true", help="Ejecutar también `git pull origin main` en la PC local.")
-    parser.add_argument("--no-logs", action="store_true", help="No guardar archivos .log en logs_run_all/.")
+    parser.add_argument("--no-logs", action="store_true", help="No guardar archivos de log en disco.")
+    parser.add_argument("--log-dir", type=str, default=None, help="Carpeta base donde guardar los logs (reemplaza LOGS_BASE_DIR).")
+    parser.add_argument("--exp-name", type=str, default=None, help="Etiqueta opcional para la subcarpeta de la corrida (ej: etapa2_p1).")
     args = parser.parse_args()
 
     only_set = None
@@ -386,107 +458,122 @@ def main():
     pull_local = GIT_PULL_ON_LOCAL or args.pull_local
     use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)())
 
-    print("\n=================================================================")
-    print(" RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)")
-    print("=================================================================")
-    print(f" Auto git pull: {'ON' if do_pull else 'OFF'} ({GIT_PULL_REMOTE}/{GIT_PULL_BRANCH} | local={'ON' if pull_local else 'OFF'})")
-    for idx, (name, cfg) in enumerate(selected, 1):
-        is_local, _, _, display_cmd = _build_command(name, cfg)
-        mode = "LOCAL" if is_local else f"SSH ({cfg.get('ip')})"
-        delay_s = float(cfg.get("delay_s", 0.0))
-        print(f" {idx}. {name:15s} | {mode:20s} | delay={delay_s:.1f}s | {display_cmd}")
-    print("=================================================================\n")
-
-    if args.dry_run:
-        print("[RUN_ALL] Modo --dry-run finalizado (no se ejecutó git pull ni se lanzó ningún proceso).")
-        return
-
-    if do_pull:
-        all_ok = _sync_git_repos(selected, pull_local=pull_local, use_ansi=use_ansi)
-        if not all_ok and ABORT_ON_PULL_ERROR:
-            print("[RUN_ALL] Lanzamiento cancelado porque falló `git pull`. Corrige el error o usa `--no-pull` para omitirlo.")
-            sys.exit(1)
-
     session_log_dir = None
-    if SAVE_LOGS and not args.no_logs:
+    combined_log_path = None
+    if SAVE_LOGS and (not args.no_logs) and (not args.dry_run):
+        base_dir = os.path.expanduser(args.log_dir) if args.log_dir else os.path.expanduser(LOGS_BASE_DIR)
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        session_log_dir = os.path.join(LOGS_BASE_DIR, ts)
+        folder_name = f"{ts}_{args.exp_name.strip()}" if args.exp_name and args.exp_name.strip() else ts
+        session_log_dir = os.path.join(base_dir, folder_name)
         os.makedirs(session_log_dir, exist_ok=True)
-        print(f"[RUN_ALL] Guardando logs por proceso en: {session_log_dir}\n")
+        combined_log_path = os.path.join(session_log_dir, COMBINED_LOG_FILENAME)
 
-    print_lock = threading.Lock()
-    running_entries = []
-    stop_event = threading.Event()
-
-    def _sigterm_handler(signum, frame):
-        stop_event.set()
-
-    signal.signal(signal.SIGTERM, _sigterm_handler)
+    logger = _ConsoleLogger(combined_log_path=combined_log_path, add_timestamps=ADD_TIMESTAMPS_TO_TXT)
 
     try:
-        for idx, (name, cfg) in enumerate(selected):
-            if stop_event.is_set():
-                break
-
-            is_local, argv, workdir, _ = _build_command(name, cfg)
-            color = _ANSI_COLORS[idx % len(_ANSI_COLORS)]
-            env = os.environ.copy()
-            env["PYTHONUNBUFFERED"] = "1"
-
-            log_fp = None
-            if session_log_dir is not None:
-                log_fp = open(os.path.join(session_log_dir, f"{name}.log"), "w", encoding="utf-8")
-
-            with print_lock:
-                sys.stdout.write(f"[RUN_ALL] Lanzando '{name}' ({'LOCAL' if is_local else cfg.get('ip')})...\n")
-                sys.stdout.flush()
-
-            proc = subprocess.Popen(
-                argv,
-                cwd=workdir if is_local else PROJECT_ROOT_DIR,
-                env=env,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                bufsize=1,
-                preexec_fn=os.setsid,
-            )
-
-            t = threading.Thread(
-                target=_stream_output,
-                args=(name, proc, color, use_ansi, print_lock, log_fp),
-                daemon=True,
-            )
-            t.start()
-
-            running_entries.append({
-                "name": name,
-                "proc": proc,
-                "thread": t,
-                "is_local": is_local,
-            })
-
+        logger.log("\n=================================================================")
+        logger.log(" RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)")
+        logger.log("=================================================================")
+        logger.log(f" Auto git pull: {'ON' if do_pull else 'OFF'} ({GIT_PULL_REMOTE}/{GIT_PULL_BRANCH} | local={'ON' if pull_local else 'OFF'})")
+        if combined_log_path:
+            logger.log(f" Log completo:  {combined_log_path}")
+        for idx, (name, cfg) in enumerate(selected, 1):
+            is_local, _, _, display_cmd = _build_command(name, cfg)
+            mode = "LOCAL" if is_local else f"SSH ({cfg.get('ip')})"
             delay_s = float(cfg.get("delay_s", 0.0))
-            if delay_s > 0.0 and idx < len(selected) - 1:
-                deadline = time.time() + delay_s
-                while time.time() < deadline and not stop_event.is_set():
-                    time.sleep(0.05)
+            flags = []
+            if not is_local and cfg.get("git_pull", True) is False:
+                flags.append("no-pull")
+            if not is_local and cfg.get("use_qupa_env", True) is False:
+                flags.append("env-propio")
+            flag_str = f" [{', '.join(flags)}]" if flags else ""
+            logger.log(f" {idx}. {name:15s} | {mode:20s} | delay={delay_s:.1f}s{flag_str} | {display_cmd}")
+        logger.log("=================================================================\n")
 
-        print("\n[RUN_ALL] Todos los procesos lanzados. Presiona Ctrl+C para detener todo a la vez.\n")
+        if args.dry_run:
+            logger.log("[RUN_ALL] Modo --dry-run finalizado (no se ejecutó git pull ni se lanzó ningún proceso).")
+            return
 
-        while not stop_event.is_set():
-            alive = [e for e in running_entries if e["proc"].poll() is None]
-            if not alive:
-                print("\n[RUN_ALL] Todos los procesos finalizaron por sí solos.")
-                break
-            time.sleep(0.3)
+        if do_pull:
+            all_ok = _sync_git_repos(selected, pull_local=pull_local, use_ansi=use_ansi, logger=logger)
+            if not all_ok and ABORT_ON_PULL_ERROR:
+                logger.log("[RUN_ALL] Lanzamiento cancelado porque falló `git pull`. Corrige el error o usa `--no-pull` para omitirlo.")
+                sys.exit(1)
 
-    except KeyboardInterrupt:
-        pass
+        running_entries = []
+        stop_event = threading.Event()
+
+        def _sigterm_handler(signum, frame):
+            stop_event.set()
+
+        signal.signal(signal.SIGTERM, _sigterm_handler)
+
+        try:
+            for idx, (name, cfg) in enumerate(selected):
+                if stop_event.is_set():
+                    break
+
+                is_local, argv, workdir, _ = _build_command(name, cfg)
+                color = _ANSI_COLORS[idx % len(_ANSI_COLORS)]
+                env = os.environ.copy()
+                env["PYTHONUNBUFFERED"] = "1"
+
+                log_fp = None
+                if session_log_dir is not None and SAVE_PER_PROCESS_LOGS:
+                    log_fp = open(os.path.join(session_log_dir, f"{name}.txt"), "w", encoding="utf-8")
+
+                logger.log(f"[RUN_ALL] Lanzando '{name}' ({'LOCAL' if is_local else cfg.get('ip')})...")
+
+                proc = subprocess.Popen(
+                    argv,
+                    cwd=workdir if is_local else PROJECT_ROOT_DIR,
+                    env=env,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                    preexec_fn=os.setsid,
+                )
+
+                t = threading.Thread(
+                    target=_stream_output,
+                    args=(name, proc, color, use_ansi, logger, log_fp),
+                    daemon=True,
+                )
+                t.start()
+
+                running_entries.append({
+                    "name": name,
+                    "proc": proc,
+                    "thread": t,
+                    "is_local": is_local,
+                })
+
+                delay_s = float(cfg.get("delay_s", 0.0))
+                if delay_s > 0.0 and idx < len(selected) - 1:
+                    deadline = time.time() + delay_s
+                    while time.time() < deadline and not stop_event.is_set():
+                        time.sleep(0.05)
+
+            logger.log("\n[RUN_ALL] Todos los procesos lanzados. Presiona Ctrl+C para detener todo a la vez.\n")
+
+            while not stop_event.is_set():
+                alive = [e for e in running_entries if e["proc"].poll() is None]
+                if not alive:
+                    logger.log("\n[RUN_ALL] Todos los procesos finalizaron por sí solos.")
+                    break
+                time.sleep(0.3)
+
+        except KeyboardInterrupt:
+            pass
+        finally:
+            if running_entries:
+                _shutdown_all(running_entries, logger)
     finally:
-        if running_entries:
-            _shutdown_all(running_entries, print_lock)
+        if combined_log_path:
+            logger.log(f"[RUN_ALL] Salida completa guardada en: {combined_log_path}")
+        logger.close()
 
 
 if __name__ == "__main__":

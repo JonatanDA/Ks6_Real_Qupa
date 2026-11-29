@@ -1,0 +1,18 @@
+[P0-Real] ID normalizado: "D2" -> "qupa_D2"
+
+===========================================================
+ INICIANDO ROBOT FÍSICO (P0) - ID: qupa_D2 | Rol: master
+===========================================================
+[P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_pc.xml
+[P0] Controlador final:  Controller/Ks6_master_controller.py (Figura: triangulo_regular)
+
+[P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+
+[P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'master'.
+
+[P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+
+[P0] Etapa 3/3: Lanzando controlador Controller/Ks6_master_controller.py...
+[P0] Telemetría habilitada: Print_tracker_trayectory_data, Print_tracker_calidad_imitacion_data, Print_tracker_varianza, Print_tracker_paciencia
+[P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)

@@ -1,0 +1,20 @@
+[05:32:35.823] 
+[05:32:35.823] =================================================================
+[05:32:35.823]  RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)
+[05:32:35.823] =================================================================
+[05:32:35.823]  Auto git pull: ON (origin/main | local=OFF)
+[05:32:35.823]  Log completo:  /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053235/run_all_output.txt
+[05:32:35.823]  1. tracker_p2      | LOCAL                | delay=2.0s | python3 scripts/run_sim_ros2_p2.py
+[05:32:35.823]  2. master_D2       | SSH (192.168.0.116)  | delay=0.0s | ssh -tt qupa@192.168.0.116 'cd ~/sim_ws_qupa/Ks6_Real_Qupa && python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu'
+[05:32:35.823]  3. apprentice_AE   | SSH (192.168.0.117)  | delay=0.0s | ssh -tt qupa@192.168.0.117 'cd ~/sim_ws_qupa/Ks6_Real_Qupa && python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu'
+[05:32:35.823] =================================================================
+[05:32:35.823] 
+[05:32:35.823] [GIT PULL] Ejecutando `git pull origin main` en 2 destino(s)...
+[05:32:41.385]   [OK] master_D2 (192.168.0.116):  * branch            main       -> FETCH_HEAD
+[05:32:41.386]   [ERROR] apprentice_AE (192.168.0.117) [code=255]:
+[05:32:41.386]          Host key verification failed.
+[05:32:41.386] 
+[05:32:41.386] [GIT PULL] Falló en 1 equipo(s): apprentice_AE (192.168.0.117)
+[05:32:41.386] 
+[05:32:41.386] [RUN_ALL] Lanzamiento cancelado porque falló `git pull`. Corrige el error o usa `--no-pull` para omitirlo.
+[05:32:41.386] [RUN_ALL] Salida completa guardada en: /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053235/run_all_output.txt

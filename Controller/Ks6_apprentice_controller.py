@@ -50,8 +50,8 @@ factor_vel                          = 0.6
 speed_dem                           = 10.0 * factor_vel
 speed_dem_g                         = 40.0
 
-d_speed                             = 7.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
-g_speed                             = 44
+d_speed                             = 0.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
+g_speed                             = 0
 
 # Métricas del modelo de observación y paciencia
 # Límites físicos de saturación del robot Qupa (Gazebo y Hardware Real) y configuración IMU (MPU6050)

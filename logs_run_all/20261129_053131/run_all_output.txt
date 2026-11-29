@@ -1,0 +1,57 @@
+[05:31:31.601] 
+[05:31:31.601] =================================================================
+[05:31:31.601]  RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)
+[05:31:31.601] =================================================================
+[05:31:31.601]  Auto git pull: ON (origin/main | local=OFF)
+[05:31:31.601]  Log completo:  /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053131/run_all_output.txt
+[05:31:31.601]  1. tracker_p2      | LOCAL                | delay=2.0s | python3 scripts/run_sim_ros2_p2.py
+[05:31:31.601]  2. master_D2       | SSH (192.168.0.116)  | delay=0.0s | ssh -tt qupa@192.168.0.116 'cd ~/sim_ws_qupa/Ks6_Real_Qupa && python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu'
+[05:31:31.601] =================================================================
+[05:31:31.601] 
+[05:31:31.601] [GIT PULL] Ejecutando `git pull origin main` en 1 destino(s)...
+[05:31:51.730]   [OK] master_D2 (192.168.0.116):  * branch            main       -> FETCH_HEAD
+[05:31:51.730] [GIT PULL] Todos los equipos quedaron sincronizados.
+[05:31:51.730] 
+[05:31:51.731] [RUN_ALL] Lanzando 'tracker_p2' (LOCAL)...
+[05:31:51.754] [tracker_p2] 
+[05:31:51.755] [tracker_p2] ===========================================================
+[05:31:51.755] [tracker_p2]  INICIANDO TERMINAL 2: GESTOR DE TRACKERS (P2)
+[05:31:51.755] [tracker_p2] ===========================================================
+[05:31:51.755] [tracker_p2] [P2] Lanzando tracker_manager_node.py...
+[05:31:51.755] [tracker_p2] [P2] Ejecutando 4 trackers.
+[05:31:51.755] [tracker_p2] [P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).
+[05:31:51.755] [tracker_p2] [P2] Escuchando red ROS 2 (/ks6/telemetry)...
+[05:31:51.755] [tracker_p2] 
+[05:31:51.912] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_trayectory.py...
+[05:31:51.912] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_paciencia.py...
+[05:31:51.913] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_calidad_imitacion.py...
+[05:31:51.913] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_varianza.py...
+[05:31:51.915] [tracker_p2] [TRACKER_MANAGER_READY]
+[05:31:53.739] [RUN_ALL] Lanzando 'master_D2' (192.168.0.116)...
+[05:31:53.741] 
+[05:31:53.741] [RUN_ALL] Todos los procesos lanzados. Presiona Ctrl+C para detener todo a la vez.
+[05:31:53.741] 
+[05:32:08.884] [master_D2] [P0-Real] ID normalizado: "D2" -> "qupa_D2"
+[05:32:09.033] [master_D2] 
+[05:32:09.033] [master_D2] ===========================================================
+[05:32:09.033] [master_D2]  INICIANDO ROBOT FÍSICO (P0) - ID: qupa_D2 | Rol: master
+[05:32:09.033] [master_D2] ===========================================================
+[05:32:09.033] [master_D2] [P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[05:32:09.033] [master_D2] [P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_pc.xml
+[05:32:09.033] [master_D2] [P0] Controlador final:  Controller/Ks6_master_controller.py (Figura: triangulo_regular)
+[05:32:09.033] [master_D2] 
+[05:32:09.033] [master_D2] [P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+[05:32:09.033] [master_D2] 
+[05:32:09.033] [master_D2] [P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'master'.
+[05:32:09.033] [master_D2] 
+[05:32:09.033] [master_D2] [P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+[05:32:09.033] [master_D2] 
+[05:32:09.033] [master_D2] [P0] Etapa 3/3: Lanzando controlador Controller/Ks6_master_controller.py...
+[05:32:09.033] [master_D2] [P0] Telemetría habilitada: Print_tracker_trayectory_data, Print_tracker_calidad_imitacion_data, Print_tracker_varianza, Print_tracker_paciencia
+[05:32:09.033] [master_D2] [P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
+[05:32:11.618] 
+[05:32:11.618] [RUN_ALL] Deteniendo todos los procesos en simultáneo...
+[05:32:11.618] [tracker_p2] 
+[05:32:11.618] [tracker_p2] [P2] Interrumpido (Ctrl+C). Cerrando P2...
+[05:32:13.320] [RUN_ALL] Apagado completo.
+[05:32:13.320] [RUN_ALL] Salida completa guardada en: /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053131/run_all_output.txt

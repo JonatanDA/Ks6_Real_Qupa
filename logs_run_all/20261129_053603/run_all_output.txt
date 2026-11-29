@@ -1,0 +1,975 @@
+[05:36:03.434] 
+[05:36:03.434] =================================================================
+[05:36:03.434]  RUN_ALL - ORQUESTADOR MULTIRROBOT (Ks6_Real_Qupa)
+[05:36:03.434] =================================================================
+[05:36:03.435]  Auto git pull: ON (origin/main | local=OFF)
+[05:36:03.435]  Log completo:  /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053603/run_all_output.txt
+[05:36:03.435]  1. tracker_p2      | LOCAL                | delay=2.0s | python3 scripts/run_sim_ros2_p2.py
+[05:36:03.435]  2. master_D2       | SSH (192.168.0.116)  | delay=0.0s | ssh -tt qupa@192.168.0.116 'cd ~/sim_ws_qupa/Ks6_Real_Qupa && python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu'
+[05:36:03.435]  3. apprentice_AE   | SSH (192.168.0.117)  | delay=0.0s | ssh -tt qupa@192.168.0.117 'cd ~/sim_ws_qupa/Ks6_Real_Qupa && python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu'
+[05:36:03.435] =================================================================
+[05:36:03.435] 
+[05:36:03.435] [GIT PULL] Ejecutando `git pull origin main` en 2 destino(s)...
+[05:36:15.335]   [OK] master_D2 (192.168.0.116):  * branch            main       -> FETCH_HEAD
+[05:36:15.335]   [OK] apprentice_AE (192.168.0.117):  * branch            main       -> FETCH_HEAD
+[05:36:15.335] [GIT PULL] Todos los equipos quedaron sincronizados.
+[05:36:15.335] 
+[05:36:15.336] [RUN_ALL] Lanzando 'tracker_p2' (LOCAL)...
+[05:36:15.359] [tracker_p2] 
+[05:36:15.359] [tracker_p2] ===========================================================
+[05:36:15.359] [tracker_p2]  INICIANDO TERMINAL 2: GESTOR DE TRACKERS (P2)
+[05:36:15.359] [tracker_p2] ===========================================================
+[05:36:15.359] [tracker_p2] [P2] Lanzando tracker_manager_node.py...
+[05:36:15.359] [tracker_p2] [P2] Ejecutando 4 trackers.
+[05:36:15.359] [tracker_p2] [P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).
+[05:36:15.359] [tracker_p2] [P2] Escuchando red ROS 2 (/ks6/telemetry)...
+[05:36:15.359] [tracker_p2] 
+[05:36:15.502] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_trayectory.py...
+[05:36:15.503] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_paciencia.py...
+[05:36:15.503] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_calidad_imitacion.py...
+[05:36:15.504] [tracker_p2] [Gestor] Lanzando tracker: scripts/tracker_varianza.py...
+[05:36:15.505] [tracker_p2] [TRACKER_MANAGER_READY]
+[05:36:17.343] [RUN_ALL] Lanzando 'master_D2' (192.168.0.116)...
+[05:36:17.345] [RUN_ALL] Lanzando 'apprentice_AE' (192.168.0.117)...
+[05:36:17.347] 
+[05:36:17.347] [RUN_ALL] Todos los procesos lanzados. Presiona Ctrl+C para detener todo a la vez.
+[05:36:17.347] 
+[05:36:25.287] [apprentice_AE] [P0-Real] ID normalizado: "AE" -> "qupa_AE"
+[05:36:25.294] [apprentice_AE] 
+[05:36:25.294] [apprentice_AE] ===========================================================
+[05:36:25.294] [apprentice_AE]  INICIANDO ROBOT FÍSICO (P0) - ID: qupa_AE | Rol: apprentice
+[05:36:25.294] [apprentice_AE] ===========================================================
+[05:36:25.294] [apprentice_AE] [P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[05:36:25.294] [apprentice_AE] [P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_qupa.xml
+[05:36:25.294] [apprentice_AE] [P0] Controlador final:  Controller/Ks6_apprentice_controller.py (Figura: Pentágono_irregular)
+[05:36:25.294] [apprentice_AE] 
+[05:36:25.294] [apprentice_AE] [P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+[05:36:25.294] [apprentice_AE] 
+[05:36:25.294] [apprentice_AE] [P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'apprentice'.
+[05:36:25.294] [apprentice_AE] 
+[05:36:25.294] [apprentice_AE] [P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+[05:36:25.294] [apprentice_AE] 
+[05:36:25.294] [apprentice_AE] [P0] Etapa 3/3: Lanzando controlador Controller/Ks6_apprentice_controller.py...
+[05:36:25.294] [apprentice_AE] [P0] Telemetría habilitada: Print_tracker_varianza, Print_tracker_calidad_imitacion_data, Print_tracker_paciencia, Print_tracker_trayectory_data
+[05:36:25.294] [apprentice_AE] [P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
+[05:36:27.954] [master_D2] [P0-Real] ID normalizado: "D2" -> "qupa_D2"
+[05:36:27.958] [master_D2] 
+[05:36:27.958] [master_D2] ===========================================================
+[05:36:27.958] [master_D2]  INICIANDO ROBOT FÍSICO (P0) - ID: qupa_D2 | Rol: master
+[05:36:27.959] [master_D2] ===========================================================
+[05:36:27.959] [master_D2] [P0] RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+[05:36:27.959] [master_D2] [P0] CYCLONEDDS_URI:     file:///home/qupa/cyclonedds_pc.xml
+[05:36:27.959] [master_D2] [P0] Controlador final:  Controller/Ks6_master_controller.py (Figura: triangulo_regular)
+[05:36:27.959] [master_D2] 
+[05:36:27.959] [master_D2] [P0] Etapa 1/3: (Omitida) Se asume que hardware.launch.py ya está activo.
+[05:36:27.959] [master_D2] 
+[05:36:27.959] [master_D2] [P0] Etapa 2/3: (Omitida) Cámara desactivada para rol 'master'.
+[05:36:27.959] [master_D2] 
+[05:36:27.959] [master_D2] [P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
+[05:36:27.959] [master_D2] 
+[05:36:27.959] [master_D2] [P0] Etapa 3/3: Lanzando controlador Controller/Ks6_master_controller.py...
+[05:36:27.959] [master_D2] [P0] Telemetría habilitada: Print_tracker_calidad_imitacion_data, Print_tracker_varianza, Print_tracker_paciencia, Print_tracker_trayectory_data
+[05:36:27.959] [master_D2] [P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
+[05:36:32.603] [apprentice_AE] [INFO] [1796055149.170793978] [ks6_apprentice_controller_node]: [ActiveLearning] Método activo: 'centroide_threshold' (Functions.Observer.Active_learning.Centroide_threshold)
+[05:36:32.806] [apprentice_AE] [PYTHON GESTOR] The qupa_AE is Observador= 1
+[05:36:32.808] [tracker_p2] [PYTHON GESTOR] The qupa_AE is Observador= 1
+[05:36:32.809] [tracker_p2] [trajectory];[offset];0.0;0.0;0.005867771119562002
+[05:36:32.809] [tracker_p2] Timer=1
+[05:36:32.809] [tracker_p2] [PACIENCIA](60.0)&5
+[05:36:32.809] [apprentice_AE] [PYTHON GESTOR] 
+[05:36:32.809] [tracker_p2] [PYTHON GESTOR] 
+[05:36:32.809] [tracker_p2] [PYTHON GESTOR] 
+[05:36:32.818] [apprentice_AE] [PYTHON GESTOR] 
+[05:36:32.818] [apprentice_AE] [PYTHON GESTOR] 
+[05:36:32.818] [apprentice_AE] [PYTHON GESTOR] ===========================================================
+[05:36:32.818] [apprentice_AE] [PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[05:36:32.818] [apprentice_AE] [PYTHON GESTOR] ===========================================================
+[05:36:32.820] [tracker_p2] [PYTHON GESTOR] 
+[05:36:32.821] [tracker_p2] [PYTHON GESTOR] ===========================================================
+[05:36:32.821] [tracker_p2] [PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[05:36:32.821] [tracker_p2] [PYTHON GESTOR] ===========================================================
+[05:36:32.821] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:32.821] [tracker_p2] [PACIENCIA](59.8) segundos.
+[05:36:33.010] [tracker_p2] Timer=2
+[05:36:33.011] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:33.011] [tracker_p2] [PACIENCIA](59.6) segundos.
+[05:36:33.204] [tracker_p2] Timer=3
+[05:36:33.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:33.205] [tracker_p2] [PACIENCIA](59.4) segundos.
+[05:36:33.404] [tracker_p2] Timer=4
+[05:36:33.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:33.405] [tracker_p2] [PACIENCIA](59.2) segundos.
+[05:36:33.605] [tracker_p2] Timer=5
+[05:36:33.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:33.606] [tracker_p2] [PACIENCIA](59.0) segundos.
+[05:36:33.824] [tracker_p2] Timer=6
+[05:36:33.824] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:33.825] [tracker_p2] [PACIENCIA](58.8) segundos.
+[05:36:34.024] [tracker_p2] Timer=7
+[05:36:34.024] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:34.024] [tracker_p2] [PACIENCIA](58.6) segundos.
+[05:36:34.225] [tracker_p2] Timer=8
+[05:36:34.225] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:34.226] [tracker_p2] [PACIENCIA](58.4) segundos.
+[05:36:34.404] [tracker_p2] Timer=9
+[05:36:34.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:34.404] [tracker_p2] [PACIENCIA](58.2) segundos.
+[05:36:34.604] [tracker_p2] Timer=10
+[05:36:34.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:34.606] [tracker_p2] [PACIENCIA](58.0) segundos.
+[05:36:34.804] [tracker_p2] Timer=11
+[05:36:34.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:34.805] [tracker_p2] [PACIENCIA](57.8) segundos.
+[05:36:35.022] [tracker_p2] Timer=12
+[05:36:35.026] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:35.031] [tracker_p2] [PACIENCIA](57.6) segundos.
+[05:36:35.206] [tracker_p2] Timer=13
+[05:36:35.207] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:35.209] [tracker_p2] [PACIENCIA](57.4) segundos.
+[05:36:35.412] [tracker_p2] Timer=14
+[05:36:35.412] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:35.412] [tracker_p2] [PACIENCIA](57.2) segundos.
+[05:36:35.605] [tracker_p2] Timer=15
+[05:36:35.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:35.607] [tracker_p2] [PACIENCIA](57.0) segundos.
+[05:36:35.805] [tracker_p2] Timer=16
+[05:36:35.806] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:35.813] [tracker_p2] [PACIENCIA](56.8) segundos.
+[05:36:36.015] [tracker_p2] Timer=17
+[05:36:36.016] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:36.020] [tracker_p2] [PACIENCIA](56.6) segundos.
+[05:36:36.208] [tracker_p2] Timer=18
+[05:36:36.208] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:36.208] [tracker_p2] [PACIENCIA](56.4) segundos.
+[05:36:36.405] [tracker_p2] Timer=19
+[05:36:36.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:36.409] [tracker_p2] [PACIENCIA](56.2) segundos.
+[05:36:36.611] [tracker_p2] Timer=20
+[05:36:36.611] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:36.611] [tracker_p2] [PACIENCIA](56.0) segundos.
+[05:36:36.810] [tracker_p2] Timer=21
+[05:36:36.810] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:36.810] [tracker_p2] [PACIENCIA](55.8) segundos.
+[05:36:37.005] [tracker_p2] Timer=22
+[05:36:37.006] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:37.006] [tracker_p2] [PACIENCIA](55.6) segundos.
+[05:36:37.135] [master_D2] [PYTHON GESTOR] The qupa_D2 is master = 2
+[05:36:37.136] [master_D2] [MASTER_READY] qupa_D2
+[05:36:37.219] [tracker_p2] Timer=23
+[05:36:37.219] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:37.220] [tracker_p2] [PACIENCIA](55.4) segundos.
+[05:36:37.340] [master_D2] [PYTHON GESTOR] [MOVE_IMU] Esperando mensajes del MPU6050 en /qupa_D2/mpu6050/imu/data_raw...
+[05:36:37.404] [tracker_p2] Timer=24
+[05:36:37.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:37.405] [tracker_p2] [PACIENCIA](55.2) segundos.
+[05:36:37.608] [tracker_p2] Timer=25
+[05:36:37.608] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:37.609] [tracker_p2] [PACIENCIA](55.0) segundos.
+[05:36:37.804] [tracker_p2] Timer=26
+[05:36:37.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:37.806] [tracker_p2] [PACIENCIA](54.8) segundos.
+[05:36:38.004] [tracker_p2] Timer=27
+[05:36:38.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:38.005] [tracker_p2] [PACIENCIA](54.6) segundos.
+[05:36:38.204] [tracker_p2] Timer=28
+[05:36:38.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:38.207] [tracker_p2] [PACIENCIA](54.4) segundos.
+[05:36:38.404] [tracker_p2] Timer=29
+[05:36:38.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:38.405] [tracker_p2] [PACIENCIA](54.2) segundos.
+[05:36:38.604] [tracker_p2] Timer=30
+[05:36:38.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:38.605] [tracker_p2] [PACIENCIA](54.0) segundos.
+[05:36:38.804] [tracker_p2] Timer=31
+[05:36:38.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:38.805] [tracker_p2] [PACIENCIA](53.8) segundos.
+[05:36:39.004] [tracker_p2] Timer=32
+[05:36:39.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:39.005] [tracker_p2] [PACIENCIA](53.6) segundos.
+[05:36:39.208] [tracker_p2] Timer=33
+[05:36:39.209] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:39.218] [tracker_p2] [PACIENCIA](53.4) segundos.
+[05:36:39.406] [tracker_p2] Timer=34
+[05:36:39.406] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:39.406] [tracker_p2] [PACIENCIA](53.2) segundos.
+[05:36:39.608] [tracker_p2] Timer=35
+[05:36:39.609] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:39.610] [tracker_p2] [PACIENCIA](53.0) segundos.
+[05:36:39.807] [tracker_p2] Timer=36
+[05:36:39.808] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:39.809] [tracker_p2] [PACIENCIA](52.8) segundos.
+[05:36:40.004] [tracker_p2] Timer=37
+[05:36:40.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:40.005] [tracker_p2] [PACIENCIA](52.6) segundos.
+[05:36:40.205] [tracker_p2] Timer=38
+[05:36:40.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:40.206] [tracker_p2] [PACIENCIA](52.4) segundos.
+[05:36:40.405] [tracker_p2] Timer=39
+[05:36:40.406] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:40.406] [tracker_p2] [PACIENCIA](52.2) segundos.
+[05:36:40.605] [tracker_p2] Timer=40
+[05:36:40.608] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:40.608] [tracker_p2] [PACIENCIA](52.0) segundos.
+[05:36:40.816] [tracker_p2] Timer=41
+[05:36:40.816] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:40.818] [tracker_p2] [PACIENCIA](51.8) segundos.
+[05:36:41.021] [tracker_p2] Timer=42
+[05:36:41.021] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:41.021] [tracker_p2] [PACIENCIA](51.6) segundos.
+[05:36:41.054] [tracker_p2] qupa_D2 & Original&triangulo(60,00,50,00),(120,00,50,00),(120,00,50,00),(60,00,0,00)
+[05:36:41.204] [tracker_p2] Timer=43
+[05:36:41.213] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:41.214] [tracker_p2] [PACIENCIA](51.4) segundos.
+[05:36:41.411] [tracker_p2] Timer=44
+[05:36:41.412] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:41.412] [tracker_p2] [PACIENCIA](51.2) segundos.
+[05:36:41.657] [tracker_p2] Timer=45
+[05:36:41.658] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:41.658] [tracker_p2] [PACIENCIA](51.0) segundos.
+[05:36:41.819] [tracker_p2] Timer=46
+[05:36:41.819] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:41.820] [tracker_p2] [PACIENCIA](50.8) segundos.
+[05:36:42.006] [tracker_p2] Timer=47
+[05:36:42.006] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:42.007] [tracker_p2] [PACIENCIA](50.6) segundos.
+[05:36:42.206] [tracker_p2] Timer=48
+[05:36:42.207] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:42.209] [tracker_p2] [PACIENCIA](50.4) segundos.
+[05:36:42.426] [tracker_p2] Timer=49
+[05:36:42.426] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:42.426] [tracker_p2] [PACIENCIA](50.2) segundos.
+[05:36:42.604] [tracker_p2] Timer=50
+[05:36:42.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:42.605] [tracker_p2] [PACIENCIA](50.0) segundos.
+[05:36:42.824] [tracker_p2] Timer=51
+[05:36:42.824] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:42.825] [tracker_p2] [PACIENCIA](49.8) segundos.
+[05:36:43.005] [tracker_p2] Timer=52
+[05:36:43.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:43.005] [tracker_p2] [PACIENCIA](49.6) segundos.
+[05:36:43.204] [tracker_p2] Timer=53
+[05:36:43.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:43.207] [tracker_p2] [PACIENCIA](49.4) segundos.
+[05:36:43.404] [tracker_p2] Timer=54
+[05:36:43.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:43.405] [tracker_p2] [PACIENCIA](49.2) segundos.
+[05:36:43.604] [tracker_p2] Timer=55
+[05:36:43.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:43.605] [tracker_p2] [PACIENCIA](49.0) segundos.
+[05:36:43.804] [tracker_p2] Timer=56
+[05:36:43.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:43.805] [tracker_p2] [PACIENCIA](48.8) segundos.
+[05:36:44.004] [tracker_p2] Timer=57
+[05:36:44.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:44.006] [tracker_p2] [PACIENCIA](48.6) segundos.
+[05:36:44.204] [tracker_p2] Timer=58
+[05:36:44.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:44.205] [tracker_p2] [PACIENCIA](48.4) segundos.
+[05:36:44.404] [tracker_p2] Timer=59
+[05:36:44.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:44.405] [tracker_p2] [PACIENCIA](48.2) segundos.
+[05:36:44.604] [tracker_p2] Timer=60
+[05:36:44.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:44.605] [tracker_p2] [PACIENCIA](48.0) segundos.
+[05:36:44.824] [tracker_p2] Timer=61
+[05:36:44.824] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:44.824] [tracker_p2] [PACIENCIA](47.8) segundos.
+[05:36:45.005] [tracker_p2] Timer=62
+[05:36:45.006] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:45.007] [tracker_p2] [PACIENCIA](47.6) segundos.
+[05:36:45.206] [tracker_p2] Timer=63
+[05:36:45.208] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:45.209] [tracker_p2] [PACIENCIA](47.4) segundos.
+[05:36:45.405] [tracker_p2] Timer=64
+[05:36:45.412] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:45.415] [tracker_p2] [PACIENCIA](47.2) segundos.
+[05:36:45.606] [tracker_p2] Timer=65
+[05:36:45.606] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:45.606] [tracker_p2] [PACIENCIA](47.0) segundos.
+[05:36:45.811] [tracker_p2] Timer=66
+[05:36:45.811] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:45.811] [tracker_p2] [PACIENCIA](46.8) segundos.
+[05:36:46.024] [tracker_p2] Timer=67
+[05:36:46.024] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:46.024] [tracker_p2] [PACIENCIA](46.6) segundos.
+[05:36:46.204] [tracker_p2] Timer=68
+[05:36:46.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:46.205] [tracker_p2] [PACIENCIA](46.4) segundos.
+[05:36:46.420] [tracker_p2] Timer=69
+[05:36:46.420] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:46.421] [tracker_p2] [PACIENCIA](46.2) segundos.
+[05:36:46.624] [tracker_p2] Timer=70
+[05:36:46.624] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:46.624] [tracker_p2] [PACIENCIA](46.0) segundos.
+[05:36:46.824] [tracker_p2] Timer=71
+[05:36:46.824] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:46.824] [tracker_p2] [PACIENCIA](45.8) segundos.
+[05:36:47.024] [tracker_p2] Timer=72
+[05:36:47.024] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:47.025] [tracker_p2] [PACIENCIA](45.6) segundos.
+[05:36:47.205] [tracker_p2] Timer=73
+[05:36:47.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:47.206] [tracker_p2] [PACIENCIA](45.4) segundos.
+[05:36:47.404] [tracker_p2] Timer=74
+[05:36:47.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:47.406] [tracker_p2] [PACIENCIA](45.2) segundos.
+[05:36:47.604] [tracker_p2] Timer=75
+[05:36:47.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:47.605] [tracker_p2] [PACIENCIA](45.0) segundos.
+[05:36:47.804] [tracker_p2] Timer=76
+[05:36:47.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:47.804] [tracker_p2] [PACIENCIA](44.8) segundos.
+[05:36:48.004] [tracker_p2] Timer=77
+[05:36:48.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:48.005] [tracker_p2] [PACIENCIA](44.6) segundos.
+[05:36:48.204] [tracker_p2] Timer=78
+[05:36:48.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:48.204] [tracker_p2] [PACIENCIA](44.4) segundos.
+[05:36:48.405] [tracker_p2] Timer=79
+[05:36:48.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:48.405] [tracker_p2] [PACIENCIA](44.2) segundos.
+[05:36:48.606] [tracker_p2] Timer=80
+[05:36:48.606] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:48.606] [tracker_p2] [PACIENCIA](44.0) segundos.
+[05:36:48.804] [tracker_p2] Timer=81
+[05:36:48.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:48.805] [tracker_p2] [PACIENCIA](43.8) segundos.
+[05:36:49.004] [tracker_p2] Timer=82
+[05:36:49.007] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:49.007] [tracker_p2] [PACIENCIA](43.6) segundos.
+[05:36:49.225] [tracker_p2] Timer=83
+[05:36:49.225] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:49.225] [tracker_p2] [PACIENCIA](43.4) segundos.
+[05:36:49.405] [tracker_p2] Timer=84
+[05:36:49.406] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:49.406] [tracker_p2] [PACIENCIA](43.2) segundos.
+[05:36:49.611] [tracker_p2] Timer=85
+[05:36:49.612] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:49.612] [tracker_p2] [PACIENCIA](43.0) segundos.
+[05:36:49.804] [tracker_p2] Timer=86
+[05:36:49.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:49.805] [tracker_p2] [PACIENCIA](42.8) segundos.
+[05:36:50.009] [tracker_p2] Timer=87
+[05:36:50.009] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:50.009] [tracker_p2] [PACIENCIA](42.6) segundos.
+[05:36:50.225] [tracker_p2] Timer=88
+[05:36:50.226] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:50.226] [tracker_p2] [PACIENCIA](42.4) segundos.
+[05:36:50.424] [tracker_p2] Timer=89
+[05:36:50.424] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:50.424] [tracker_p2] [PACIENCIA](42.2) segundos.
+[05:36:50.605] [tracker_p2] Timer=90
+[05:36:50.606] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:50.606] [tracker_p2] [PACIENCIA](42.0) segundos.
+[05:36:50.821] [tracker_p2] Timer=91
+[05:36:50.821] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:50.822] [tracker_p2] [PACIENCIA](41.8) segundos.
+[05:36:51.004] [tracker_p2] Timer=92
+[05:36:51.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:51.007] [tracker_p2] [PACIENCIA](41.6) segundos.
+[05:36:51.204] [tracker_p2] Timer=93
+[05:36:51.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:51.205] [tracker_p2] [PACIENCIA](41.4) segundos.
+[05:36:51.404] [tracker_p2] Timer=94
+[05:36:51.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:51.405] [tracker_p2] [PACIENCIA](41.2) segundos.
+[05:36:51.604] [tracker_p2] Timer=95
+[05:36:51.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:51.608] [tracker_p2] [PACIENCIA](41.0) segundos.
+[05:36:51.804] [tracker_p2] Timer=96
+[05:36:51.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:51.805] [tracker_p2] [PACIENCIA](40.8) segundos.
+[05:36:52.004] [tracker_p2] Timer=97
+[05:36:52.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:52.005] [tracker_p2] [PACIENCIA](40.6) segundos.
+[05:36:52.224] [tracker_p2] Timer=98
+[05:36:52.224] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:52.224] [tracker_p2] [PACIENCIA](40.4) segundos.
+[05:36:52.404] [tracker_p2] Timer=99
+[05:36:52.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:52.405] [tracker_p2] [PACIENCIA](40.2) segundos.
+[05:36:52.604] [tracker_p2] Timer=100
+[05:36:52.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:52.605] [tracker_p2] [PACIENCIA](40.0) segundos.
+[05:36:52.804] [tracker_p2] Timer=101
+[05:36:52.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:52.805] [tracker_p2] [PACIENCIA](39.8) segundos.
+[05:36:53.004] [tracker_p2] Timer=102
+[05:36:53.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:53.005] [tracker_p2] [PACIENCIA](39.6) segundos.
+[05:36:53.205] [tracker_p2] Timer=103
+[05:36:53.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:53.205] [tracker_p2] [PACIENCIA](39.4) segundos.
+[05:36:53.416] [tracker_p2] Timer=104
+[05:36:53.416] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:53.416] [tracker_p2] [PACIENCIA](39.2) segundos.
+[05:36:53.604] [tracker_p2] Timer=105
+[05:36:53.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:53.605] [tracker_p2] [PACIENCIA](39.0) segundos.
+[05:36:53.808] [tracker_p2] Timer=106
+[05:36:53.808] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:53.809] [tracker_p2] [PACIENCIA](38.8) segundos.
+[05:36:54.005] [tracker_p2] Timer=107
+[05:36:54.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:54.013] [tracker_p2] [PACIENCIA](38.6) segundos.
+[05:36:54.228] [tracker_p2] Timer=108
+[05:36:54.228] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:54.228] [tracker_p2] [PACIENCIA](38.4) segundos.
+[05:36:54.406] [tracker_p2] Timer=109
+[05:36:54.406] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:54.413] [tracker_p2] [PACIENCIA](38.2) segundos.
+[05:36:54.605] [tracker_p2] Timer=110
+[05:36:54.606] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:54.606] [tracker_p2] [PACIENCIA](38.0) segundos.
+[05:36:54.804] [tracker_p2] Timer=111
+[05:36:54.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:54.805] [tracker_p2] [PACIENCIA](37.8) segundos.
+[05:36:55.023] [tracker_p2] Timer=112
+[05:36:55.024] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:55.024] [tracker_p2] [PACIENCIA](37.6) segundos.
+[05:36:55.206] [tracker_p2] Timer=113
+[05:36:55.208] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:55.209] [tracker_p2] [PACIENCIA](37.4) segundos.
+[05:36:55.404] [tracker_p2] Timer=114
+[05:36:55.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:55.405] [tracker_p2] [PACIENCIA](37.2) segundos.
+[05:36:55.604] [tracker_p2] Timer=115
+[05:36:55.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:55.605] [tracker_p2] [PACIENCIA](37.0) segundos.
+[05:36:55.804] [tracker_p2] Timer=116
+[05:36:55.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:55.805] [tracker_p2] [PACIENCIA](36.8) segundos.
+[05:36:56.004] [tracker_p2] Timer=117
+[05:36:56.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:56.006] [tracker_p2] [PACIENCIA](36.6) segundos.
+[05:36:56.204] [tracker_p2] Timer=118
+[05:36:56.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:56.205] [tracker_p2] [PACIENCIA](36.4) segundos.
+[05:36:56.404] [tracker_p2] Timer=119
+[05:36:56.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:56.405] [tracker_p2] [PACIENCIA](36.2) segundos.
+[05:36:56.604] [tracker_p2] Timer=120
+[05:36:56.605] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:56.605] [tracker_p2] [PACIENCIA](36.0) segundos.
+[05:36:56.804] [tracker_p2] Timer=121
+[05:36:56.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:56.805] [tracker_p2] [PACIENCIA](35.8) segundos.
+[05:36:57.004] [tracker_p2] Timer=122
+[05:36:57.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:57.006] [tracker_p2] [PACIENCIA](35.6) segundos.
+[05:36:57.204] [tracker_p2] Timer=123
+[05:36:57.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:57.205] [tracker_p2] [PACIENCIA](35.4) segundos.
+[05:36:57.404] [tracker_p2] Timer=124
+[05:36:57.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:57.406] [tracker_p2] [PACIENCIA](35.2) segundos.
+[05:36:57.605] [tracker_p2] Timer=125
+[05:36:57.608] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:57.609] [tracker_p2] [PACIENCIA](35.0) segundos.
+[05:36:57.804] [tracker_p2] Timer=126
+[05:36:57.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:57.805] [tracker_p2] [PACIENCIA](34.8) segundos.
+[05:36:58.007] [tracker_p2] Timer=127
+[05:36:58.007] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:58.007] [tracker_p2] [PACIENCIA](34.6) segundos.
+[05:36:58.225] [tracker_p2] Timer=128
+[05:36:58.225] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:58.225] [tracker_p2] [PACIENCIA](34.4) segundos.
+[05:36:58.427] [tracker_p2] Timer=129
+[05:36:58.427] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:58.428] [tracker_p2] [PACIENCIA](34.2) segundos.
+[05:36:58.610] [tracker_p2] Timer=130
+[05:36:58.610] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:58.611] [tracker_p2] [PACIENCIA](34.0) segundos.
+[05:36:58.807] [tracker_p2] Timer=131
+[05:36:58.808] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:58.808] [tracker_p2] [PACIENCIA](33.8) segundos.
+[05:36:59.005] [tracker_p2] Timer=132
+[05:36:59.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:59.006] [tracker_p2] [PACIENCIA](33.6) segundos.
+[05:36:59.204] [tracker_p2] Timer=133
+[05:36:59.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:59.205] [tracker_p2] [PACIENCIA](33.4) segundos.
+[05:36:59.409] [tracker_p2] Timer=134
+[05:36:59.410] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:59.410] [tracker_p2] [PACIENCIA](33.2) segundos.
+[05:36:59.604] [tracker_p2] Timer=135
+[05:36:59.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:59.605] [tracker_p2] [PACIENCIA](33.0) segundos.
+[05:36:59.804] [tracker_p2] Timer=136
+[05:36:59.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:36:59.805] [tracker_p2] [PACIENCIA](32.8) segundos.
+[05:37:00.004] [tracker_p2] Timer=137
+[05:37:00.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:00.006] [tracker_p2] [PACIENCIA](32.6) segundos.
+[05:37:00.225] [tracker_p2] Timer=138
+[05:37:00.226] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:00.227] [tracker_p2] [PACIENCIA](32.4) segundos.
+[05:37:00.404] [tracker_p2] Timer=139
+[05:37:00.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:00.405] [tracker_p2] [PACIENCIA](32.2) segundos.
+[05:37:00.624] [tracker_p2] Timer=140
+[05:37:00.625] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:00.625] [tracker_p2] [PACIENCIA](32.0) segundos.
+[05:37:00.804] [tracker_p2] Timer=141
+[05:37:00.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:00.805] [tracker_p2] [PACIENCIA](31.8) segundos.
+[05:37:01.023] [tracker_p2] Timer=142
+[05:37:01.024] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:01.024] [tracker_p2] [PACIENCIA](31.6) segundos.
+[05:37:01.225] [tracker_p2] Timer=143
+[05:37:01.225] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:01.225] [tracker_p2] [PACIENCIA](31.4) segundos.
+[05:37:01.405] [tracker_p2] Timer=144
+[05:37:01.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:01.407] [tracker_p2] [PACIENCIA](31.2) segundos.
+[05:37:01.604] [tracker_p2] Timer=145
+[05:37:01.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:01.605] [tracker_p2] [PACIENCIA](31.0) segundos.
+[05:37:01.805] [tracker_p2] Timer=146
+[05:37:01.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:01.806] [tracker_p2] [PACIENCIA](30.8) segundos.
+[05:37:02.005] [tracker_p2] Timer=147
+[05:37:02.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:02.006] [tracker_p2] [trajectory];Master1;0.11791949579558865;-0.2172222171702077
+[05:37:02.010] [tracker_p2] [PACIENCIA](30.6) segundos.
+[05:37:02.010] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.058959747897794325;-0.10861110858510385
+[05:37:02.205] [tracker_p2] Timer=148
+[05:37:02.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:02.206] [tracker_p2] [trajectory];Master1;0.11753811006043925;-0.2180054314630696
+[05:37:02.207] [tracker_p2] [PACIENCIA](30.4) segundos.
+[05:37:02.210] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05886440146400699;-0.10880691215831932
+[05:37:02.411] [tracker_p2] Timer=149
+[05:37:02.412] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:02.412] [tracker_p2] [trajectory];Master1;0.11567211115998458;-0.2151509202471631
+[05:37:02.413] [tracker_p2] [PACIENCIA](30.2) segundos.
+[05:37:02.413] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05876905503021962;-0.10861110858510385
+[05:37:02.604] [tracker_p2] Timer=150
+[05:37:02.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:02.606] [tracker_p2] [trajectory];Master1;0.11639538765536984;-0.21551760986113586
+[05:37:02.606] [tracker_p2] [PACIENCIA](30.0) segundos.
+[05:37:02.606] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05819769382768492;-0.10775880493056793
+[05:37:02.809] [tracker_p2] Timer=151
+[05:37:02.809] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:02.809] [tracker_p2] [trajectory];Master1;0.1163235990388544;-0.21587245210801445
+[05:37:02.810] [tracker_p2] [PACIENCIA](29.8) segundos.
+[05:37:02.810] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.058161799519427196;-0.10775880493056791
+[05:37:03.005] [tracker_p2] Timer=152
+[05:37:03.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:03.006] [tracker_p2] [trajectory];Master1;0.11462992359243172;-0.21491801193751717
+[05:37:03.007] [tracker_p2] [PACIENCIA](29.6) segundos.
+[05:37:03.007] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.058161799519427196;-0.10775880493056791
+[05:37:03.207] [tracker_p2] Timer=153
+[05:37:03.208] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:03.208] [tracker_p2] [trajectory];Master1;0.11551399707269933;-0.21699256668638015
+[05:37:03.208] [tracker_p2] [PACIENCIA](29.4) segundos.
+[05:37:03.211] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05775699853634966;-0.10793622605400724
+[05:37:03.404] [tracker_p2] Timer=154
+[05:37:03.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:03.405] [tracker_p2] [trajectory];Master1;0.11692058790335288;-0.21802916292333316
+[05:37:03.405] [tracker_p2] [PACIENCIA](29.2) segundos.
+[05:37:03.407] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05775699853634966;-0.10849628334319007
+[05:37:03.603] [tracker_p2] Timer=155
+[05:37:03.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:03.605] [tracker_p2] [trajectory];Master1;0.11733525387538453;-0.21869032404959168
+[05:37:03.606] [tracker_p2] [PACIENCIA](29.0) segundos.
+[05:37:03.606] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05846029395167644;-0.10901458146166658
+[05:37:03.804] [tracker_p2] Timer=156
+[05:37:03.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:03.807] [tracker_p2] [trajectory];Master1;0.11576021787190602;-0.2161749166200048
+[05:37:03.807] [tracker_p2] [PACIENCIA](28.8) segundos.
+[05:37:03.811] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.05846029395167644;-0.10901458146166658
+[05:37:04.004] [tracker_p2] Timer=157
+[05:37:04.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:04.005] [tracker_p2] [trajectory];Master1;0.11691524670482434;-0.21764751023717394
+[05:37:04.006] [tracker_p2] [PACIENCIA](28.6) segundos.
+[05:37:04.006] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.058457623352412176;-0.10882375511858697
+[05:37:04.204] [tracker_p2] Timer=158
+[05:37:04.204] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:04.205] [tracker_p2] [trajectory];Master1;0.14334729642256466;-0.2487373422751232
+[05:37:04.205] [tracker_p2] [PACIENCIA](28.4) segundos.
+[05:37:04.206] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.058457623352412176;-0.10882375511858697
+[05:37:04.404] [tracker_p2] Timer=159
+[05:37:04.404] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:04.405] [tracker_p2] [trajectory];Master1;0.17022863341603273;-0.2776189103278821
+[05:37:04.408] [tracker_p2] [PACIENCIA](28.2) segundos.
+[05:37:04.408] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.07167364821128233;-0.1243686711375616
+[05:37:04.624] [tracker_p2] Timer=160
+[05:37:04.625] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:04.625] [tracker_p2] [trajectory];Master1;0.2008333371976744;-0.31369857088170744
+[05:37:04.625] [tracker_p2] [PACIENCIA](28.0) segundos.
+[05:37:04.625] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.08511431670801636;-0.13880945516394105
+[05:37:04.804] [tracker_p2] Timer=161
+[05:37:04.804] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:04.805] [tracker_p2] [trajectory];Master1;0.22964793953064144;-0.34424889686767196
+[05:37:04.805] [tracker_p2] [PACIENCIA](27.8) segundos.
+[05:37:04.806] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.1004166685988372;-0.15684928544085372
+[05:37:05.004] [tracker_p2] Timer=162
+[05:37:05.004] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:05.005] [tracker_p2] [trajectory];Master1;0.2611559700094559;-0.37815892387313815
+[05:37:05.008] [tracker_p2] [PACIENCIA](27.6) segundos.
+[05:37:05.008] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.11482396976532072;-0.17212444843383598
+[05:37:05.204] [tracker_p2] Timer=163
+[05:37:05.205] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:05.206] [tracker_p2] [trajectory];Master1;0.29503761806156825;-0.41399439395564763
+[05:37:05.206] [tracker_p2] [PACIENCIA](27.4) segundos.
+[05:37:05.207] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.13057798500472795;-0.18907946193656908
+[05:37:05.405] [tracker_p2] Timer=164
+[05:37:05.406] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:05.406] [tracker_p2] [trajectory];Master1;0.315219983477888;-0.431625146093894
+[05:37:05.407] [tracker_p2] [PACIENCIA](27.2) segundos.
+[05:37:05.408] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.14751880903078413;-0.20699719697782382
+[05:37:05.604] [tracker_p2] Timer=165
+[05:37:05.604] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:05.606] [tracker_p2] [trajectory];Master1;0.38346187531831766;-0.5143998071227281
+[05:37:05.607] [tracker_p2] [PACIENCIA](27.0) segundos.
+[05:37:05.607] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.157609991738944;-0.215812573046947
+[05:37:05.805] [tracker_p2] Timer=166
+[05:37:05.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:05.806] [tracker_p2] [trajectory];Master1;0.40345435752818753;-0.5272193391286113
+[05:37:05.807] [tracker_p2] [PACIENCIA](26.8) segundos.
+[05:37:05.807] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.19173093765915883;-0.2571999035613641
+[05:37:06.005] [tracker_p2] Timer=167
+[05:37:06.005] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:06.014] [tracker_p2] [PACIENCIA](26.6) segundos.
+[05:37:06.204] [tracker_p2] Timer=168
+[05:37:06.209] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:06.210] [tracker_p2] [PACIENCIA](26.4) segundos.
+[05:37:06.404] [tracker_p2] Timer=169
+[05:37:06.405] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:06.405] [tracker_p2] [PACIENCIA](26.2) segundos.
+[05:37:06.608] [tracker_p2] Timer=170
+[05:37:06.608] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:06.608] [tracker_p2] [PACIENCIA](26.0) segundos.
+[05:37:06.804] [tracker_p2] Timer=171
+[05:37:06.805] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:06.807] [tracker_p2] [trajectory];Master2;0.31040334566061634;-0.6272135728399814
+[05:37:06.814] [tracker_p2] [PACIENCIA](25.8) segundos.
+[05:37:06.814] [tracker_p2] [active_learning];2;Apprentice;0.0;0.0;0.15520167283030817;-0.3136067864199907
+[05:37:07.010] [tracker_p2] Timer=172
+[05:37:07.010] [tracker_p2] [trajectory];Apprentice;0.0;0.0
+[05:37:07.011] [tracker_p2] [PACIENCIA](25.6) segundos.
+[05:37:07.204] [tracker_p2] Timer=173
+[05:37:07.205] [tracker_p2] [trajectory];Apprentice;0.011194958767949733;-0.014602496299739488
+[05:37:07.213] [tracker_p2] [trajectory];Master3;0.5056918801300747;-0.48415130482453483
+[05:37:07.214] [tracker_p2] [PACIENCIA](25.4) segundos.
+[05:37:07.214] [tracker_p2] [active_learning];2;Apprentice;0.02241077811336471;-0.029188976218178182;0.24047682889770314;-0.22845342466016588
+[05:37:07.404] [tracker_p2] Timer=174
+[05:37:07.404] [tracker_p2] [trajectory];Apprentice;0.02241077811336471;-0.029188976218178182
+[05:37:07.406] [tracker_p2] [trajectory];Master3;0.5133004852869983;-0.48824818385320234
+[05:37:07.406] [tracker_p2] [PACIENCIA](25.2) segundos.
+[05:37:07.409] [tracker_p2] [active_learning];2;Apprentice;0.03379868273601798;-0.043641506387852705;0.23928670239510036;-0.22607208747930738
+[05:37:07.604] [tracker_p2] Timer=175
+[05:37:07.604] [tracker_p2] [trajectory];Apprentice;0.03379868273601798;-0.043641506387852705
+[05:37:07.606] [tracker_p2] [trajectory];Master3;0.528334790716034;-0.5122782865910006
+[05:37:07.606] [tracker_p2] [PACIENCIA](25.0) segundos.
+[05:37:07.607] [tracker_p2] [active_learning];2;Apprentice;0.04536258352786463;-0.05795360611068612;0.24022300253753806;-0.22817388311179762
+[05:37:07.805] [tracker_p2] Timer=176
+[05:37:07.806] [tracker_p2] [trajectory];Apprentice;0.04536258352786463;-0.05795360611068612
+[05:37:07.806] [tracker_p2] [trajectory];Master3;0.5372438753773775;-0.5404179089639688
+[05:37:07.806] [tracker_p2] [PACIENCIA](24.8) segundos.
+[05:37:07.808] [tracker_p2] [active_learning];2;Apprentice;0.05714823731462745;-0.0720836579442274;0.23942917302334837;-0.2288946877912971
+[05:37:08.004] [tracker_p2] Timer=177
+[05:37:08.004] [tracker_p2] [trajectory];Apprentice;0.05714823731462745;-0.0720836579442274
+[05:37:08.007] [tracker_p2] [trajectory];Master3;0.5465715481877303;-0.5498161149774257
+[05:37:08.007] [tracker_p2] [PACIENCIA](24.6) segundos.
+[05:37:08.007] [tracker_p2] [active_learning];2;Apprentice;0.06902206915924108;-0.08613969285190458;0.2361784405918623;-0.23404137423240812
+[05:37:08.204] [tracker_p2] Timer=178
+[05:37:08.204] [tracker_p2] [trajectory];Apprentice;0.06902206915924108;-0.08613969285190458
+[05:37:08.206] [tracker_p2] [trajectory];Master3;0.5444905965412802;-0.5509362058766317
+[05:37:08.206] [tracker_p2] [PACIENCIA](24.4) segundos.
+[05:37:08.206] [tracker_p2] [active_learning];2;Apprentice;0.08091605628021764;-0.10017867680253446;0.23596084086422275;-0.2342389568356457
+[05:37:08.404] [tracker_p2] Timer=179
+[05:37:08.404] [tracker_p2] [trajectory];Apprentice;0.08091605628021764;-0.10017867680253446
+[05:37:08.407] [tracker_p2] [trajectory];Master3;0.5538757533441148;-0.562796287887678
+[05:37:08.407] [tracker_p2] [PACIENCIA](24.2) segundos.
+[05:37:08.407] [tracker_p2] [active_learning];2;Apprentice;0.09287268257204262;-0.11416435117732382;0.22895340918497006;-0.22779030580596038
+[05:37:08.604] [tracker_p2] Timer=180
+[05:37:08.604] [tracker_p2] [trajectory];Apprentice;0.09287268257204262;-0.11416435117732382
+[05:37:08.606] [tracker_p2] [trajectory];Master3;0.5451220345611163;-0.5549958623169651
+[05:37:08.606] [tracker_p2] [PACIENCIA](24.0) segundos.
+[05:37:08.608] [tracker_p2] [active_learning];2;Apprentice;0.10140435570633377;-0.12423651850934717;0.22746143200272023;-0.22690923293543275
+[05:37:08.804] [tracker_p2] Timer=181
+[05:37:08.805] [tracker_p2] [trajectory];Apprentice;0.10140435570633377;-0.12423651850934717
+[05:37:08.807] [tracker_p2] [trajectory];Master3;0.5348216095305266;-0.5398281029308184
+[05:37:08.808] [tracker_p2] [PACIENCIA](23.8) segundos.
+[05:37:08.808] [tracker_p2] [active_learning];2;Apprentice;0.10140435570633377;-0.12423651850934717;0.21910575140289823;-0.21770703702864944
+[05:37:09.024] [tracker_p2] Timer=182
+[05:37:09.024] [tracker_p2] [trajectory];Apprentice;0.10140435570633377;-0.12423651850934717
+[05:37:09.024] [tracker_p2] [trajectory];Master3;0.49420381228135524;-0.5013082275689458
+[05:37:09.024] [tracker_p2] [PACIENCIA](23.6) segundos.
+[05:37:09.024] [tracker_p2] [active_learning];2;Apprentice;0.10140435570633377;-0.12423651850934717;0.2125461238364751;-0.21140291948355736
+[05:37:09.204] [tracker_p2] Timer=183
+[05:37:09.204] [tracker_p2] [trajectory];Apprentice;0.10140435570633377;-0.12423651850934717
+[05:37:09.206] [tracker_p2] [trajectory];Master3;0.49481109494394315;-0.47891582329571464
+[05:37:09.206] [tracker_p2] [PACIENCIA](23.4) segundos.
+[05:37:09.208] [tracker_p2] [active_learning];2;Apprentice;0.10140435570633377;-0.12423651850934717;0.19918423259879117;-0.18502752664610106
+[05:37:09.406] [tracker_p2] Timer=184
+[05:37:09.406] [tracker_p2] [trajectory];Apprentice;0.10140435570633377;-0.12423651850934717
+[05:37:09.407] [tracker_p2] [trajectory];Master3;0.5104146611101451;-0.5337983542202004
+[05:37:09.408] [tracker_p2] [PACIENCIA](23.2) segundos.
+[05:37:09.410] [tracker_p2] [active_learning];2;Apprentice;0.1142593934220781;-0.13740116834619398;0.19871652092949155;-0.1854802221009291
+[05:37:09.604] [tracker_p2] Timer=185
+[05:37:09.604] [tracker_p2] [trajectory];Apprentice;0.1142593934220781;-0.13740116834619398
+[05:37:09.609] [tracker_p2] [trajectory];Master3;0.49881211179458373;-0.5311508165275426
+[05:37:09.609] [tracker_p2] [PACIENCIA](23.0) segundos.
+[05:37:09.609] [tracker_p2] [active_learning];2;Apprentice;0.12711760651256943;-0.15056271673988678;0.18502982220417588;-0.19072021827685856
+[05:37:09.804] [tracker_p2] Timer=186
+[05:37:09.804] [tracker_p2] [trajectory];Apprentice;0.12711760651256943;-0.15056271673988678
+[05:37:09.806] [tracker_p2] [trajectory];Master3;0.5226026163009156;-0.5569464760491869
+[05:37:09.806] [tracker_p2] [PACIENCIA](22.8) segundos.
+[05:37:09.808] [tracker_p2] [active_learning];2;Apprentice;0.13998944560508866;-0.1637109393717216;0.18849679109766732;-0.19897212689008537
+[05:37:10.004] [tracker_p2] Timer=187
+[05:37:10.005] [tracker_p2] [trajectory];Apprentice;0.13998944560508866;-0.1637109393717216
+[05:37:10.007] [tracker_p2] [trajectory];Master3;0.5279681953501296;-0.560619111416909
+[05:37:10.008] [tracker_p2] [PACIENCIA](22.6) segundos.
+[05:37:10.008] [tracker_p2] [active_learning];2;Apprentice;0.15289780248317564;-0.17682331225796705;0.18431370145156412;-0.19465028133068654
+[05:37:10.224] [tracker_p2] Timer=188
+[05:37:10.224] [tracker_p2] [trajectory];Apprentice;0.15289780248317564;-0.17682331225796705
+[05:37:10.224] [tracker_p2] [trajectory];Master3;0.5621509158347324;-0.6022567371456392
+[05:37:10.225] [tracker_p2] [PACIENCIA](22.4) segundos.
+[05:37:10.225] [tracker_p2] [active_learning];2;Apprentice;0.16588781471015904;-0.18985479653040593;0.1881929509158936;-0.19926621206758177
+[05:37:10.405] [tracker_p2] Timer=189
+[05:37:10.410] [tracker_p2] [trajectory];Apprentice;0.16588781471015904;-0.18985479653040593
+[05:37:10.410] [tracker_p2] [trajectory];Master3;0.5748093525395437;-0.6270430086292607
+[05:37:10.410] [tracker_p2] [PACIENCIA](22.2) segundos.
+[05:37:10.411] [tracker_p2] [active_learning];2;Apprentice;0.1789886088506398;-0.2027749046138836;0.1951703062721203;-0.20870006987787743
+[05:37:10.623] [tracker_p2] Timer=190
+[05:37:10.624] [tracker_p2] [trajectory];Apprentice;0.1789886088506398;-0.2027749046138836
+[05:37:10.624] [tracker_p2] [trajectory];Master3;0.5908877912471261;-0.6571331552623616
+[05:37:10.624] [tracker_p2] [PACIENCIA](22.0) segundos.
+[05:37:10.624] [tracker_p2] [active_learning];2;Apprentice;0.19223851673522813;-0.21554204764002394;0.19510112741918512;-0.21448256925072287
+[05:37:10.807] [tracker_p2] Timer=191
+[05:37:10.807] [tracker_p2] [trajectory];Apprentice;0.19223851673522813;-0.21554204764002394
+[05:37:10.807] [tracker_p2] [trajectory];Master3;0.5974675019897312;-0.7005272591672954
+[05:37:10.808] [tracker_p2] [PACIENCIA](21.8) segundos.
+[05:37:10.808] [tracker_p2] [active_learning];2;Apprentice;0.20566223926302302;-0.22812631057023847;0.19674194956763547;-0.2229170061983081
+[05:37:11.023] [tracker_p2] Timer=192
+[05:37:11.024] [tracker_p2] [trajectory];Apprentice;0.20566223926302302;-0.22812631057023847
+[05:37:11.024] [tracker_p2] [trajectory];Master3;0.6167799169896955;-0.7387154389663086
+[05:37:11.024] [tracker_p2] [PACIENCIA](21.6) segundos.
+[05:37:11.024] [tracker_p2] [active_learning];2;Apprentice;0.21094698072545381;-0.23307120296315903;0.19363340773359716;-0.23800342178180978
+[05:37:11.206] [tracker_p2] Timer=193
+[05:37:11.209] [tracker_p2] [trajectory];Apprentice;0.21094698072545381;-0.23307120296315903
+[05:37:11.217] [tracker_p2] [trajectory];Master3;0.617493130530813;-0.7539985423498285
+[05:37:11.218] [tracker_p2] [PACIENCIA](21.4) segundos.
+[05:37:11.218] [tracker_p2] [active_learning];2;Apprentice;0.21094698072545381;-0.23307120296315903;0.20077287727428547;-0.25449729182141523
+[05:37:11.411] [tracker_p2] Timer=194
+[05:37:11.411] [tracker_p2] [trajectory];Apprentice;0.21094698072545381;-0.23307120296315903
+[05:37:11.412] [tracker_p2] [trajectory];Master3;0.6227001722939247;-0.7653076553365965
+[05:37:11.412] [tracker_p2] [PACIENCIA](21.2) segundos.
+[05:37:11.412] [tracker_p2] [active_learning];2;Apprentice;0.21094698072545381;-0.23307120296315903;0.20112948404484426;-0.2621388435131751
+[05:37:11.603] [tracker_p2] Timer=195
+[05:37:11.603] [tracker_p2] [trajectory];Apprentice;0.21094698072545381;-0.23307120296315903
+[05:37:11.608] [tracker_p2] [trajectory];Master3;0.5465788234590444;-0.8072178860656988
+[05:37:11.608] [tracker_p2] [PACIENCIA](21.0) segundos.
+[05:37:11.608] [tracker_p2] [active_learning];2;Apprentice;0.21094698072545381;-0.23307120296315903;0.1681208134323737;-0.2868863353636391
+[05:37:11.805] [tracker_p2] Timer=196
+[05:37:11.806] [tracker_p2] [trajectory];Apprentice;0.21094698072545381;-0.23307120296315903
+[05:37:11.806] [tracker_p2] [trajectory];Master3;0.6299241787240235;-0.7784696268032648
+[05:37:11.806] [tracker_p2] [PACIENCIA](20.8) segundos.
+[05:37:11.807] [tracker_p2] [active_learning];2;Apprentice;0.22127634933129126;-0.24829828883684937;0.1705378004424177;-0.2900643049457753
+[05:37:12.004] [tracker_p2] Timer=197
+[05:37:12.005] [tracker_p2] [trajectory];Apprentice;0.22127634933129126;-0.24829828883684937
+[05:37:12.006] [tracker_p2] [trajectory];Master3;0.6735364802071453;-0.7466129779547902
+[05:37:12.006] [tracker_p2] [PACIENCIA](20.6) segundos.
+[05:37:12.008] [tracker_p2] [active_learning];2;Apprentice;0.23141652493287942;-0.26365201277500055;0.19899969681668883;-0.2634015731292609
+[05:37:12.225] [tracker_p2] Timer=198
+[05:37:12.225] [tracker_p2] [trajectory];Apprentice;0.23141652493287942;-0.26365201277500055
+[05:37:12.225] [tracker_p2] [trajectory];Master3;0.7198390545222051;-0.7904542223192866
+[05:37:12.226] [tracker_p2] [PACIENCIA](20.4) segundos.
+[05:37:12.226] [tracker_p2] [active_learning];2;Apprentice;0.2416449312005836;-0.27894710039236287;0.22326567446286727;-0.2507075462199499
+[05:37:12.404] [tracker_p2] Timer=199
+[05:37:12.404] [tracker_p2] [trajectory];Apprentice;0.2416449312005836;-0.27894710039236287
+[05:37:12.406] [tracker_p2] [trajectory];Master3;0.7068365083343431;-0.7980639651279631
+[05:37:12.406] [tracker_p2] [PACIENCIA](20.2) segundos.
+[05:37:12.409] [tracker_p2] [active_learning];2;Apprentice;0.2519944838803187;-0.2941604747494668;0.2253710084475611;-0.2534757395680278
+[05:37:12.625] [tracker_p2] Timer=200
+[05:37:12.625] [tracker_p2] [trajectory];Apprentice;0.2519944838803187;-0.2941604747494668
+[05:37:12.625] [tracker_p2] [PACIENCIA](20.0) segundos.
+[05:37:12.804] [tracker_p2] Timer=201
+[05:37:12.805] [tracker_p2] [trajectory];Apprentice;0.2624869985067922;-0.30927560415060795
+[05:37:12.805] [tracker_p2] [PACIENCIA](19.8) segundos.
+[05:37:13.025] [tracker_p2] Timer=202
+[05:37:13.025] [tracker_p2] [trajectory];Apprentice;0.2730587059492528;-0.3243354514855255
+[05:37:13.025] [tracker_p2] [PACIENCIA](19.6) segundos.
+[05:37:13.224] [tracker_p2] Timer=203
+[05:37:13.224] [tracker_p2] [trajectory];Apprentice;0.2837469524026749;-0.3393128139953572
+[05:37:13.224] [tracker_p2] [PACIENCIA](19.4) segundos.
+[05:37:13.405] [tracker_p2] Timer=204
+[05:37:13.405] [tracker_p2] [trajectory];Apprentice;0.29450915957680746;-0.3542371195651668
+[05:37:13.405] [tracker_p2] [PACIENCIA](19.2) segundos.
+[05:37:13.605] [tracker_p2] Timer=205
+[05:37:13.606] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:13.606] [tracker_p2] [PACIENCIA](19.0) segundos.
+[05:37:13.804] [tracker_p2] Timer=206
+[05:37:13.805] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:13.805] [tracker_p2] [PACIENCIA](18.8) segundos.
+[05:37:14.025] [tracker_p2] Timer=207
+[05:37:14.025] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:14.025] [tracker_p2] [PACIENCIA](18.6) segundos.
+[05:37:14.224] [tracker_p2] Timer=208
+[05:37:14.224] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:14.225] [tracker_p2] [PACIENCIA](18.4) segundos.
+[05:37:14.404] [tracker_p2] Timer=209
+[05:37:14.404] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:14.405] [tracker_p2] [PACIENCIA](18.2) segundos.
+[05:37:14.606] [tracker_p2] Timer=210
+[05:37:14.606] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:14.606] [tracker_p2] [PACIENCIA](18.0) segundos.
+[05:37:14.806] [tracker_p2] Timer=211
+[05:37:14.807] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:14.811] [tracker_p2] [PACIENCIA](17.8) segundos.
+[05:37:15.017] [tracker_p2] Timer=212
+[05:37:15.017] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:15.017] [tracker_p2] [PACIENCIA](17.6) segundos.
+[05:37:15.213] [tracker_p2] Timer=213
+[05:37:15.213] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:15.214] [tracker_p2] [PACIENCIA](17.4) segundos.
+[05:37:15.404] [tracker_p2] Timer=214
+[05:37:15.404] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:15.405] [tracker_p2] [PACIENCIA](17.2) segundos.
+[05:37:15.608] [tracker_p2] Timer=215
+[05:37:15.609] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:15.609] [tracker_p2] [trajectory];Master4;0.7735022026469562;-0.8362842232843619
+[05:37:15.610] [tracker_p2] [PACIENCIA](17.0) segundos.
+[05:37:15.610] [tracker_p2] [active_learning];2;Apprentice;0.30328392171664587;-0.36625348461441315;0.23007606882170759;-0.2387779542186679
+[05:37:15.804] [tracker_p2] Timer=216
+[05:37:15.804] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:15.806] [tracker_p2] [trajectory];Master4;0.8111664930192479;-0.8162308263505128
+[05:37:15.807] [tracker_p2] [PACIENCIA](16.8) segundos.
+[05:37:15.814] [tracker_p2] [active_learning];2;Apprentice;0.30328392171664587;-0.36625348461441315;0.23949214141478045;-0.23376460498520557
+[05:37:16.004] [tracker_p2] Timer=217
+[05:37:16.005] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:16.006] [tracker_p2] [trajectory];Master4;0.8542645163835523;-0.7374438520369386
+[05:37:16.006] [tracker_p2] [PACIENCIA](16.6) segundos.
+[05:37:16.007] [tracker_p2] [active_learning];2;Apprentice;0.30328392171664587;-0.36625348461441315;0.2680489740627955;-0.20042014943296294
+[05:37:16.204] [tracker_p2] Timer=218
+[05:37:16.205] [tracker_p2] [trajectory];Apprentice;0.30328392171664587;-0.36625348461441315
+[05:37:16.206] [tracker_p2] [trajectory];Master4;0.8346698632126948;-0.8190003932642942
+[05:37:16.206] [tracker_p2] [PACIENCIA](16.4) segundos.
+[05:37:16.207] [tracker_p2] [active_learning];2;Apprentice;0.31696197368671225;-0.3785608358446399;0.2703787944214431;-0.20292299903112482
+[05:37:16.404] [tracker_p2] Timer=219
+[05:37:16.405] [tracker_p2] [trajectory];Apprentice;0.31696197368671225;-0.3785608358446399
+[05:37:16.405] [tracker_p2] [trajectory];Master4;0.8353484836436723;-0.8366182943088066
+[05:37:16.406] [tracker_p2] [PACIENCIA](16.2) segundos.
+[05:37:16.407] [tracker_p2] [active_learning];2;Apprentice;0.330794507572114;-0.3906943022211216;0.2526737249957658;-0.22155675429299712
+[05:37:16.624] [tracker_p2] Timer=220
+[05:37:16.624] [tracker_p2] [trajectory];Apprentice;0.330794507572114;-0.3906943022211216
+[05:37:16.624] [tracker_p2] [trajectory];Master4;0.8483699956321832;-0.8249414883791953
+[05:37:16.624] [tracker_p2] [PACIENCIA](16.0) segundos.
+[05:37:16.624] [tracker_p2] [active_learning];2;Apprentice;0.34458354820359904;-0.40287717374072873;0.2526737249957658;-0.22155675429299712
+[05:37:16.804] [tracker_p2] Timer=221
+[05:37:16.807] [tracker_p2] [trajectory];Apprentice;0.34458354820359904;-0.40287717374072873
+[05:37:16.807] [tracker_p2] [trajectory];Master4;0.878210780499648;-0.8139818118431298
+[05:37:16.807] [tracker_p2] [PACIENCIA](15.8) segundos.
+[05:37:16.807] [tracker_p2] [active_learning];2;Apprentice;0.35825126936395496;-0.4151959966667537;0.24870462531224732;-0.21290462677685584
+[05:37:17.004] [tracker_p2] Timer=222
+[05:37:17.004] [tracker_p2] [trajectory];Apprentice;0.35825126936395496;-0.4151959966667537
+[05:37:17.008] [tracker_p2] [PACIENCIA](15.6) segundos.
+[05:37:17.204] [tracker_p2] Timer=223
+[05:37:17.204] [tracker_p2] [trajectory];Apprentice;0.3719712273790125;-0.4274566145983695
+[05:37:17.205] [tracker_p2] [PACIENCIA](15.4) segundos.
+[05:37:17.405] [tracker_p2] Timer=224
+[05:37:17.407] [tracker_p2] [trajectory];Apprentice;0.3857773547645283;-0.43962011929952005
+[05:37:17.407] [tracker_p2] [PACIENCIA](15.2) segundos.
+[05:37:17.605] [tracker_p2] Timer=225
+[05:37:17.606] [tracker_p2] [trajectory];Apprentice;0.3996896435651283;-0.4516620552040455
+[05:37:17.608] [tracker_p2] [PACIENCIA](15.0) segundos.
+[05:37:17.815] [tracker_p2] Timer=226
+[05:37:17.816] [tracker_p2] [trajectory];Apprentice;0.41373770189395737;-0.46354532315481634
+[05:37:17.816] [tracker_p2] [PACIENCIA](14.8) segundos.
+[05:37:18.024] [tracker_p2] Timer=227
+[05:37:18.024] [tracker_p2] [trajectory];Apprentice;0.4278067253153872;-0.4754037623424691
+[05:37:18.024] [tracker_p2] [PACIENCIA](14.6) segundos.
+[05:37:18.224] [tracker_p2] Timer=228
+[05:37:18.225] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:18.225] [tracker_p2] [PACIENCIA](14.4) segundos.
+[05:37:18.424] [tracker_p2] Timer=229
+[05:37:18.424] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:18.424] [tracker_p2] [PACIENCIA](14.2) segundos.
+[05:37:18.624] [tracker_p2] Timer=230
+[05:37:18.625] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:18.625] [tracker_p2] [PACIENCIA](14.0) segundos.
+[05:37:18.824] [tracker_p2] Timer=231
+[05:37:18.824] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:18.824] [tracker_p2] [PACIENCIA](13.8) segundos.
+[05:37:19.027] [tracker_p2] Timer=232
+[05:37:19.028] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:19.028] [tracker_p2] [PACIENCIA](13.6) segundos.
+[05:37:19.232] [tracker_p2] Timer=233
+[05:37:19.233] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:19.233] [tracker_p2] [PACIENCIA](13.4) segundos.
+[05:37:19.412] [tracker_p2] Timer=234
+[05:37:19.420] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:19.420] [tracker_p2] [PACIENCIA](13.2) segundos.
+[05:37:19.604] [tracker_p2] Timer=235
+[05:37:19.605] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:19.605] [tracker_p2] [PACIENCIA](13.0) segundos.
+[05:37:19.807] [tracker_p2] Timer=236
+[05:37:19.808] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:19.808] [tracker_p2] [PACIENCIA](12.8) segundos.
+[05:37:20.013] [tracker_p2] Timer=237
+[05:37:20.013] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:20.013] [tracker_p2] [PACIENCIA](12.6) segundos.
+[05:37:20.213] [tracker_p2] Timer=238
+[05:37:20.213] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:20.213] [tracker_p2] [PACIENCIA](12.4) segundos.
+[05:37:20.404] [tracker_p2] Timer=239
+[05:37:20.404] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:20.406] [tracker_p2] [PACIENCIA](12.2) segundos.
+[05:37:20.620] [tracker_p2] Timer=240
+[05:37:20.620] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:20.620] [tracker_p2] [PACIENCIA](12.0) segundos.
+[05:37:20.823] [tracker_p2] Timer=241
+[05:37:20.824] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:20.824] [tracker_p2] [PACIENCIA](11.8) segundos.
+[05:37:21.023] [tracker_p2] Timer=242
+[05:37:21.024] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:21.024] [tracker_p2] [PACIENCIA](11.6) segundos.
+[05:37:21.223] [tracker_p2] Timer=243
+[05:37:21.224] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:21.224] [tracker_p2] [PACIENCIA](11.4) segundos.
+[05:37:21.404] [tracker_p2] Timer=244
+[05:37:21.405] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:21.405] [tracker_p2] [PACIENCIA](11.2) segundos.
+[05:37:21.604] [tracker_p2] Timer=245
+[05:37:21.604] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:21.604] [tracker_p2] [PACIENCIA](11.0) segundos.
+[05:37:21.804] [tracker_p2] Timer=246
+[05:37:21.805] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:21.805] [tracker_p2] [PACIENCIA](10.8) segundos.
+[05:37:22.004] [tracker_p2] Timer=247
+[05:37:22.004] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:22.004] [tracker_p2] [PACIENCIA](10.6) segundos.
+[05:37:22.224] [tracker_p2] Timer=248
+[05:37:22.224] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:22.224] [tracker_p2] [PACIENCIA](10.4) segundos.
+[05:37:22.424] [tracker_p2] Timer=249
+[05:37:22.424] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:22.424] [tracker_p2] [PACIENCIA](10.2) segundos.
+[05:37:22.605] [tracker_p2] Timer=250
+[05:37:22.605] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:22.606] [tracker_p2] [PACIENCIA](10.0) segundos.
+[05:37:22.804] [tracker_p2] Timer=251
+[05:37:22.804] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:22.806] [tracker_p2] [PACIENCIA](9.8) segundos.
+[05:37:23.013] [tracker_p2] Timer=252
+[05:37:23.013] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:23.014] [tracker_p2] [PACIENCIA](9.6) segundos.
+[05:37:23.215] [tracker_p2] Timer=253
+[05:37:23.215] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:23.216] [tracker_p2] [trajectory];Master5;0.5789299010372055;-0.8133861943989396
+[05:37:23.216] [tracker_p2] [PACIENCIA](9.4) segundos.
+[05:37:23.216] [tracker_p2] [active_learning];2;Apprentice;0.4279523732852207;-0.4755311210974902;0.07630798474715263;-0.16665225135115136
+[05:37:23.404] [tracker_p2] Timer=254
+[05:37:23.404] [tracker_p2] [trajectory];Apprentice;0.4279523732852207;-0.4755311210974902
+[05:37:23.406] [tracker_p2] [trajectory];Master5;0.5784854492383437;-0.8124772745049207
+[05:37:23.421] [tracker_p2] [PACIENCIA](9.2) segundos.
+[05:37:23.421] [tracker_p2] [active_learning];2;Apprentice;0.4279523732852207;-0.4755311210974902;0.07619687179743714;-0.16642502137764661
+[05:37:23.467] 
+[05:37:23.467] [RUN_ALL] Deteniendo todos los procesos en simultáneo...
+[05:37:23.468] [tracker_p2] 
+[05:37:23.468] [tracker_p2] [P2] Interrumpido (Ctrl+C). Cerrando P2...
+[05:37:25.169] [RUN_ALL] Apagado completo.
+[05:37:25.169] [RUN_ALL] Salida completa guardada en: /root/sim_ws/Ks6_Real_Qupa/logs_run_all/20261129_053603/run_all_output.txt

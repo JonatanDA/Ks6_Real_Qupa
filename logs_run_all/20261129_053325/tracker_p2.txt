@@ -1,0 +1,1051 @@
+
+===========================================================
+ INICIANDO TERMINAL 2: GESTOR DE TRACKERS (P2)
+===========================================================
+[P2] Lanzando tracker_manager_node.py...
+[P2] Ejecutando 4 trackers.
+[P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).
+[P2] Escuchando red ROS 2 (/ks6/telemetry)...
+
+[Gestor] Lanzando tracker: scripts/tracker_trayectory.py...
+[Gestor] Lanzando tracker: scripts/tracker_paciencia.py...
+[Gestor] Lanzando tracker: scripts/tracker_calidad_imitacion.py...
+[Gestor] Lanzando tracker: scripts/tracker_varianza.py...
+[TRACKER_MANAGER_READY]
+[PYTHON GESTOR] The qupa_AE is Observador= 0
+[trajectory];[offset];0.0;0.0;0.002605964027288498
+[PACIENCIA](60.0)&5
+Timer=1
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] 
+[PYTHON GESTOR] ===========================================================
+[PYTHON GESTOR]  [INICIO CICLO DE APRENDIZAJE] 
+[PYTHON GESTOR] ===========================================================
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](59.8) segundos.
+Timer=2
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](59.6) segundos.
+Timer=3
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](59.4) segundos.
+Timer=4
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](59.2) segundos.
+Timer=5
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](59.0) segundos.
+Timer=6
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](58.8) segundos.
+Timer=7
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](58.6) segundos.
+Timer=8
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](58.4) segundos.
+Timer=9
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](58.2) segundos.
+Timer=10
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](58.0) segundos.
+Timer=11
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](57.8) segundos.
+Timer=12
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](57.6) segundos.
+Timer=13
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](57.4) segundos.
+Timer=14
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](57.2) segundos.
+Timer=15
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](57.0) segundos.
+Timer=16
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](56.8) segundos.
+Timer=17
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](56.6) segundos.
+Timer=18
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](56.4) segundos.
+Timer=19
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](56.2) segundos.
+Timer=20
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](56.0) segundos.
+Timer=21
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](55.8) segundos.
+Timer=22
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](55.6) segundos.
+Timer=23
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](55.4) segundos.
+Timer=24
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](55.2) segundos.
+Timer=25
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](55.0) segundos.
+Timer=26
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](54.8) segundos.
+Timer=27
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](54.6) segundos.
+Timer=28
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](54.4) segundos.
+Timer=29
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](54.2) segundos.
+Timer=30
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](54.0) segundos.
+Timer=31
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](53.8) segundos.
+Timer=32
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](53.6) segundos.
+Timer=33
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](53.4) segundos.
+Timer=34
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](53.2) segundos.
+Timer=35
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](53.0) segundos.
+Timer=36
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](52.8) segundos.
+Timer=37
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](52.6) segundos.
+Timer=38
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](52.4) segundos.
+Timer=39
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](52.2) segundos.
+qupa_D2 & Original&triangulo(60,00,50,00),(120,00,50,00),(120,00,50,00),(60,00,0,00)
+Timer=40
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](52.0) segundos.
+Timer=41
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](51.8) segundos.
+Timer=42
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](51.6) segundos.
+Timer=43
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](51.4) segundos.
+Timer=44
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](51.2) segundos.
+Timer=45
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](51.0) segundos.
+Timer=46
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](50.8) segundos.
+Timer=47
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](50.6) segundos.
+Timer=48
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](50.4) segundos.
+Timer=49
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](50.2) segundos.
+Timer=50
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](50.0) segundos.
+Timer=51
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](49.8) segundos.
+Timer=52
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](49.6) segundos.
+Timer=53
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](49.4) segundos.
+Timer=54
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](49.2) segundos.
+Timer=55
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](49.0) segundos.
+Timer=56
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](48.8) segundos.
+Timer=57
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](48.6) segundos.
+Timer=58
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](48.4) segundos.
+Timer=59
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](48.2) segundos.
+Timer=60
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](48.0) segundos.
+Timer=61
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](47.8) segundos.
+Timer=62
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](47.6) segundos.
+Timer=63
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](47.4) segundos.
+Timer=64
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](47.2) segundos.
+Timer=65
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](47.0) segundos.
+Timer=66
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](46.8) segundos.
+Timer=67
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](46.6) segundos.
+Timer=68
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](46.4) segundos.
+Timer=69
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](46.2) segundos.
+Timer=70
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](46.0) segundos.
+Timer=71
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](45.8) segundos.
+Timer=72
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](45.6) segundos.
+Timer=73
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](45.4) segundos.
+Timer=74
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](45.2) segundos.
+Timer=75
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](45.0) segundos.
+Timer=76
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](44.8) segundos.
+Timer=77
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](44.6) segundos.
+Timer=78
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](44.4) segundos.
+Timer=79
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](44.2) segundos.
+Timer=80
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](44.0) segundos.
+Timer=81
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](43.8) segundos.
+Timer=82
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](43.6) segundos.
+Timer=83
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](43.4) segundos.
+Timer=84
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](43.2) segundos.
+Timer=85
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](43.0) segundos.
+Timer=86
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](42.8) segundos.
+Timer=87
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](42.6) segundos.
+Timer=88
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](42.4) segundos.
+Timer=89
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](42.2) segundos.
+Timer=90
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](42.0) segundos.
+Timer=91
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](41.8) segundos.
+Timer=92
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](41.6) segundos.
+Timer=93
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](41.4) segundos.
+Timer=94
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](41.2) segundos.
+Timer=95
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](41.0) segundos.
+Timer=96
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](40.8) segundos.
+Timer=97
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](40.6) segundos.
+Timer=98
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](40.4) segundos.
+Timer=99
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](40.2) segundos.
+Timer=100
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](40.0) segundos.
+Timer=101
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](39.8) segundos.
+Timer=102
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](39.6) segundos.
+Timer=103
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](39.4) segundos.
+Timer=104
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](39.2) segundos.
+Timer=105
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](39.0) segundos.
+Timer=106
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](38.8) segundos.
+Timer=107
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](38.6) segundos.
+Timer=108
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](38.4) segundos.
+Timer=109
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](38.2) segundos.
+Timer=110
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](38.0) segundos.
+Timer=111
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](37.8) segundos.
+Timer=112
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](37.6) segundos.
+Timer=113
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](37.4) segundos.
+Timer=114
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](37.2) segundos.
+Timer=115
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](37.0) segundos.
+Timer=116
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](36.8) segundos.
+Timer=117
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](36.6) segundos.
+Timer=118
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](36.4) segundos.
+Timer=119
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](36.2) segundos.
+Timer=120
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](36.0) segundos.
+Timer=121
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](35.8) segundos.
+Timer=122
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](35.6) segundos.
+Timer=123
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](35.4) segundos.
+Timer=124
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](35.2) segundos.
+Timer=125
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](35.0) segundos.
+Timer=126
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](34.8) segundos.
+Timer=127
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](34.6) segundos.
+Timer=128
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](34.4) segundos.
+Timer=129
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](34.2) segundos.
+Timer=130
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](34.0) segundos.
+Timer=131
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](33.8) segundos.
+Timer=132
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](33.6) segundos.
+Timer=133
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](33.4) segundos.
+Timer=134
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](33.2) segundos.
+Timer=135
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](33.0) segundos.
+Timer=136
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](32.8) segundos.
+Timer=137
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](32.6) segundos.
+Timer=138
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](32.4) segundos.
+Timer=139
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](32.2) segundos.
+Timer=140
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](32.0) segundos.
+Timer=141
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](31.8) segundos.
+Timer=142
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](31.6) segundos.
+Timer=143
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](31.4) segundos.
+Timer=144
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](31.2) segundos.
+Timer=145
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](31.0) segundos.
+Timer=146
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](30.8) segundos.
+Timer=147
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](30.6) segundos.
+Timer=148
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](30.4) segundos.
+Timer=149
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](30.2) segundos.
+Timer=150
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](30.0) segundos.
+Timer=151
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](29.8) segundos.
+Timer=152
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](29.6) segundos.
+Timer=153
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](29.4) segundos.
+Timer=154
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](29.2) segundos.
+Timer=155
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](29.0) segundos.
+Timer=156
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](28.8) segundos.
+Timer=157
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](28.6) segundos.
+Timer=158
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](28.4) segundos.
+Timer=159
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](28.2) segundos.
+Timer=160
+[trajectory];Apprentice;0.0;0.0
+[PACIENCIA](28.0) segundos.
+Timer=161
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;0.08640511613570911;-0.168693708790614
+[trajectory];Master2;0.10332391733559022;-0.1083493541392631
+[PACIENCIA](27.8) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.0948645167356497;-0.13852153146493854
+Timer=162
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;0.09963775566230405;-0.15261931760143183
+[trajectory];Master2;0.07828562225771737;-0.20272777344505652
+[PACIENCIA](27.6) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.0919131028478302;-0.15809753849409136
+Timer=163
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;0.0984738643388685;-0.1721850559631011
+[trajectory];Master2;0.06639526327314954;-0.21795711187831077
+[trajectory];Master3;0.09572275282807721;-0.11879214147932435
+[PACIENCIA](27.4) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.07794851615148411;-0.16872427636414916
+Timer=164
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master1;0.1645773070414451;-0.22570582838419584
+[PACIENCIA](27.2) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.052935858129133206;-0.18309148098158481
+Timer=165
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master4;0.5678719132616403;-0.1314140983338725
+[PACIENCIA](27.0) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.06806795907269315;-0.12195882783784333
+Timer=166
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master5;0.4029154467966844;0.2780011547593123
+[PACIENCIA](26.8) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.1357765971198264;-0.0027934941937814897
+Timer=167
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;0.047076346257446125;0.2705682255347089
+[PACIENCIA](26.6) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.16959192535854814;0.06413145062530695
+Timer=168
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.044390138689393066;0.2828798338684986
+[PACIENCIA](26.4) segundos.
+[active_learning];2;Apprentice;0.0;0.0;0.04524570268818334;0.12964822848670368
+Timer=169
+[trajectory];Apprentice;0.0;0.0
+[trajectory];Master6;-0.09104426465041941;0.21122713788711892
+[trajectory];Master7;-0.19967569588931627;0.2713136072123436
+[PACIENCIA](26.2) segundos.
+[active_learning];2;Apprentice;0.007494177182880942;0.01680468114400231;-0.016302131225639633;0.14974985602886565
+Timer=170
+[trajectory];Apprentice;0.007494177182880942;0.01680468114400231
+[trajectory];Master6;-0.10809585577621719;0.17618735378387868
+[trajectory];Master7;-0.1914696785220346;0.20370169006536984
+[PACIENCIA](26.0) segundos.
+[active_learning];2;Apprentice;0.015199017690300094;0.0335138233348879;-0.09995920140077437;0.19658583471666982
+Timer=171
+[trajectory];Apprentice;0.015199017690300094;0.0335138233348879
+[trajectory];Master6;-0.11837263094589165;0.17815833919238702
+[trajectory];Master7;-0.20162900797389793;0.20744352786787362
+[PACIENCIA](25.8) segundos.
+[active_learning];2;Apprentice;0.02310038917519855;0.05013093285061396;-0.11976453966509297;0.16865729526832043
+Timer=172
+[trajectory];Apprentice;0.02310038917519855;0.05013093285061396
+[trajectory];Master7;-0.192731268448983;0.20195689719272536
+[PACIENCIA](25.6) segundos.
+[active_learning];2;Apprentice;0.03118625922360599;0.06665905148402979;-0.11497347823384542;0.16087009354567453
+Timer=173
+[trajectory];Apprentice;0.03118625922360599;0.06665905148402979
+[trajectory];Master7;-0.20026478194193256;0.2045164418848479
+[PACIENCIA](25.4) segundos.
+[active_learning];2;Apprentice;0.03940529214951283;0.0831213568439379;-0.06634740674045862;0.07969122194005884
+Timer=174
+[trajectory];Apprentice;0.03940529214951283;0.0831213568439379
+[trajectory];Master7;-0.23401143546735834;0.19587094536755728
+[trajectory];Master8;-0.15194747885617152;0.17286783898751804
+[PACIENCIA](25.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;-0.06634740674045862;0.07969122194005884
+Timer=175
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master7;-0.22090602896353714;0.21366839641049817
+[PACIENCIA](25.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;-0.0683731641351398;0.07973637615852339
+Timer=176
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](24.8) segundos.
+Timer=177
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](24.6) segundos.
+Timer=178
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.0696353724784901;0.14163567994504928
+[PACIENCIA](24.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.07560332140776799;0.04189497766776398
+Timer=179
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.08094098973009142;0.13339284044304706
+[PACIENCIA](24.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.07842972572066832;0.03983426779226342
+Timer=180
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.09784240669615193;0.12277275282196844
+[PACIENCIA](24.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.0813093401964181;0.03784859233992501
+Timer=181
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1139562926179385;0.1123423009883766
+[PACIENCIA](23.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.0897068385165989;0.03246351410622356
+Timer=182
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.13060982004355653;0.10027597608645672
+[PACIENCIA](23.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.09770324566837905;0.027162923490764535
+Timer=183
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1468450229574187;0.08790139296637267
+[PACIENCIA](23.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1060905451903012;0.021215125738467688
+Timer=184
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1693427568779359;0.06898002797830545
+[PACIENCIA](23.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.11420814664723228;0.01502783417842568
+Timer=185
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18418240685297418;0.05987003472533933
+[PACIENCIA](23.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.12579048432793904;0.006037396122866762
+Timer=186
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18894770737086575;0.05621267212663367
+[PACIENCIA](22.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1328112315596512;0.0009196391588794374
+Timer=187
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18805798758811892;0.056785670781527846
+[PACIENCIA](22.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1348282986516412;-0.0005107505731925697
+Timer=188
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1898854197052123;0.05672849456965898
+[PACIENCIA](22.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1352594888539558;-0.0008165262414438281
+Timer=189
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18905152806094336;0.05707225104386961
+[PACIENCIA](22.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1353113991989946;-0.00038673678282585676
+Timer=190
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18932520159576424;0.056640149532271616
+[PACIENCIA](22.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13550439324745175;-0.0005235972305324935
+Timer=191
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19057421436419328;0.057210008720631346
+[PACIENCIA](21.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13550439324745175;-0.0005235972305324935
+Timer=192
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18960089976682615;0.056607326782053685
+[PACIENCIA](21.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.135586085051936;-0.0006191989137338204
+Timer=193
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1895391337852141;0.05682300644889816
+[PACIENCIA](21.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13562663596475924;-0.0005620159586468769
+Timer=194
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19005321109633794;0.056518363217363816
+[PACIENCIA](21.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13562663596475924;-0.0005620159586468769
+Timer=195
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18828552940915;0.056821842263643514
+[PACIENCIA](21.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13555520206112998;-0.0005113590803115831
+Timer=196
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1899625346707148;0.05645683183117031
+[PACIENCIA](20.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13576690250388032;-0.0006944463891755075
+Timer=197
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19432582104311474;0.05641941397932723
+[PACIENCIA](20.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13576690250388032;-0.0006944463891755075
+Timer=198
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18990285371337073;0.05646107743880134
+[PACIENCIA](20.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13576690250388032;-0.0006944463891755075
+Timer=199
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19294888772962374;0.054638350529276646
+[PACIENCIA](20.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1372600790333348;-0.0016036870401223405
+Timer=200
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2076193652523269;0.04239603452436075
+[PACIENCIA](20.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13718048940347038;-0.001715920524230647
+Timer=201
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.23884207639912344;0.022042757965885045
+[PACIENCIA](19.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.14501718008767947;-0.007129955041996181
+Timer=202
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2660990330497615;0.009617463095870384
+[PACIENCIA](19.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.16020667336808464;-0.017901483321818137
+Timer=203
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2876255749608699;-0.005950438763586359
+[PACIENCIA](19.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.17376378419523944;-0.024214769784607265
+Timer=204
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.3053386111436486;-0.021179302195308062
+[PACIENCIA](19.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.18459842264895787;-0.03189808168655384
+Timer=205
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.32258740431196686;-0.035595223172329736
+[PACIENCIA](19.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.19345494074034722;-0.03951251340241469
+Timer=206
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.34955995093408476;-0.048747491556299406
+[PACIENCIA](18.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.2025946156081827;-0.04599385313441672
+Timer=207
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.34192161760787454;-0.047475650795573685
+[PACIENCIA](18.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.2117464439724602;-0.052660687702547504
+Timer=208
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.34261948445797274;-0.045800421122925046
+[PACIENCIA](18.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.2122584342427231;-0.05193870354507572
+Timer=209
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.35400703615450824;-0.048999514882628575
+[PACIENCIA](18.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.2122584342427231;-0.05193870354507572
+Timer=210
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.361295780937278;-0.0494437084650024
+[PACIENCIA](18.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.21778915324577702;-0.05342261974607495
+Timer=211
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.34794423755033066;-0.04561712530732827
+[PACIENCIA](17.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.21778915324577702;-0.05342261974607495
+Timer=212
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.35652088804901355;-0.04803667589971056
+[PACIENCIA](17.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.21904607919302968;-0.05294120025461593
+Timer=213
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.3452605914921499;-0.027463497409249485
+[PACIENCIA](17.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.21562184397032078;-0.05051292658825516
+Timer=214
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.32301371845632604;-0.0024515930133367815
+[PACIENCIA](17.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.21341593091459785;-0.042654611009385404
+Timer=215
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.3133759398926726;0.017224737795605315
+[PACIENCIA](17.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.20229249439668595;-0.03014865881142905
+Timer=216
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.3019389225560827;0.03803598680583953
+[PACIENCIA](16.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.19747360511485926;-0.02031049340695803
+Timer=217
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2854062933644671;0.06726351124912572
+[PACIENCIA](16.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.19175509644656427;-0.009904868901840898
+Timer=218
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2667878750066939;0.08680932149125535
+[PACIENCIA](16.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.18348878185075648;0.004708893319802193
+Timer=219
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.26295502006094984;0.10668609850987129
+[PACIENCIA](16.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.17417957267186993;0.01448179844086702
+Timer=220
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.25015010024095646;0.12240325076958256
+[PACIENCIA](16.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.17226314519899785;0.024420186950174987
+Timer=221
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.2374276285780291;0.1388132596245201
+[PACIENCIA](15.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.16586068528900116;0.032278763080030616
+Timer=222
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.23705024920226284;0.15829279966836618
+[PACIENCIA](15.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.15949944945753747;0.04048376750749939
+Timer=223
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.22171827452993692;0.17397028737259412
+[PACIENCIA](15.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.15931075976965434;0.050223537529422435
+Timer=224
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.21755480235813546;0.18913823538206032
+[PACIENCIA](15.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.15164477243349142;0.05806228138153637
+Timer=225
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.20996540179778375;0.2170693208833761
+[PACIENCIA](15.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.14956303634759066;0.0656462553862695
+Timer=226
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.20125241569420318;0.2293157100663668
+[PACIENCIA](14.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1457683360674148;0.07961179813692737
+Timer=227
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1958840161463168;0.24739718084486967
+[PACIENCIA](14.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1414118430156245;0.08573499272842275
+Timer=228
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19231469322166753;0.25835539926602763
+[PACIENCIA](14.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13872764324168133;0.09477572811767418
+Timer=229
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.195643347407553;0.27128245666386563
+[PACIENCIA](14.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1369429817793567;0.10025483732825316
+Timer=230
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.20117639565094753;0.283201076100039
+[PACIENCIA](14.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13860730887229944;0.10671836602717216
+Timer=231
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19296572859446925;0.2775412213849333
+[PACIENCIA](13.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13866482074824563;0.10885755642380156
+Timer=232
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.192621448924297;0.27924232308984576
+[PACIENCIA](13.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13761223588387447;0.11033246902136
+Timer=233
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19197168025048889;0.28047999747757585
+[PACIENCIA](13.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.1370963596306714;0.11069829924016218
+Timer=234
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18892089205911464;0.2748786193177352
+[PACIENCIA](13.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13689472557433763;0.11084128669207256
+Timer=235
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18098742898639825;0.26783111210398153
+[PACIENCIA](13.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13493953999338884;0.1087338290135415
+Timer=236
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18892089205911464;0.2748786193177352
+[PACIENCIA](12.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13524608119808026;0.10851644735410694
+Timer=237
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.196907831651435;0.2819282124752145
+[PACIENCIA](12.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13524608119808026;0.10851644735410694
+Timer=238
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18953523539511952;0.2754290527643101
+[PACIENCIA](12.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13555325286608272;0.10879166407739442
+Timer=239
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18806793224883983;0.27399370133618395
+[PACIENCIA](12.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13555325286608272;0.10879166407739442
+Timer=240
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.186904997382594;0.2734660123856311
+[PACIENCIA](12.0) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13481960129294285;0.10807398836333133
+Timer=241
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.1866915482114654;0.2730398529504295
+[PACIENCIA](11.8) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13426766339907278;0.10778920321141212
+Timer=242
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.196907831651435;0.2819282124752145
+[PACIENCIA](11.6) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13426766339907278;0.10778920321141212
+Timer=243
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.18928049571176728;0.27542789111717364
+[PACIENCIA](11.4) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13542588302440658;0.10879108325382614
+Timer=244
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[trajectory];Master9;0.19379221273718192;0.2882455316755172
+[PACIENCIA](11.2) segundos.
+[active_learning];2;Apprentice;0.04295166540462119;0.09029235654659111;0.13823558940716962;0.11275319662457585
+Timer=245
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+Maestro9 & 5.760305227863306
+Maestro9 & 5.344419367454237
+Maestro9 & 4.658483599316891
+Maestro9 & 3.861933052449011
+Maestro9 & 3.0581035811107995
+Maestro9 & 2.234747538045695
+Maestro9 & 1.438001795902397
+Maestro9 & 0.6406126884505009
+Maestro9 & 0.22026562868400956
+Maestro9 & 0.17330114025039203
+Maestro9 & 0.6042904951132537
+Maestro9 & 1.6045422283734432
+Maestro9 & 2.663850790727774
+Maestro9 & 3.729301684663593
+Maestro9 & 4.750793803667239
+Maestro9 & 5.723694551541312
+Maestro9 & 6.738518109830392
+Maestro9 & 7.287310328731712
+Maestro9 & 7.572293441081831
+Maestro9 & 7.708024341351388
+Maestro9 & 7.6557717187448855
+Maestro9 & 7.277189518081207
+Maestro9 & 6.6176055000903595
+Maestro9 & 5.526121904412473
+Maestro9 & 4.298871324146076
+Maestro9 & 3.566025534344554
+Maestro9 & 3.520361472782334
+Maestro9 & 4.271576007115394
+Maestro9 & 5.3353190510464685
+Maestro9 & 6.353217649750781
+Maestro9 & 7.197573830650634
+Maestro9 & 7.97066578690359
+Maestro9 & 8.598130456976556
+Maestro9 & 9.032956940116042
+Maestro9 & 9.18564585644619
+Maestro9 & 9.315955128309358
+Maestro9 & 9.017893802336227
+Maestro9 & 8.676093331806717
+Maestro9 & 8.358484808943304
+Maestro9 & 7.938509776991867
+Maestro9 & 7.450043939912861
+Maestro9 & 6.946250458919716
+Maestro9 & 6.4177491675553195
+Maestro9 & 5.815037377394642
+Maestro9 & 5.119840239803782
+Maestro9 & 4.382408026021641
+Maestro9 & 3.6233532527235184
+Maestro9 & 2.903416424303516
+Maestro9 & 2.08942723844311
+Maestro9 & 1.5464017400181285
+Maestro9 & 1.0476813806020573
+Maestro9 & 0.7755892199421401
+Maestro9 & 0.665648760555857
+Maestro9 & 0.6416935160092189
+[PYTHON GESTOR] [PACIENCIA] Restaurada (NIVEL 3). Eficacia 100%. +60,00 seg. Actual: 60,00 seg.
+[PACIENCIA](60.0) segundos.
+Timer=246
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](59.8) segundos.
+Timer=247
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](59.6) segundos.
+Timer=248
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](59.4) segundos.
+Timer=249
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](59.2) segundos.
+Timer=250
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](59.0) segundos.
+Timer=251
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](58.8) segundos.
+Timer=252
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](58.6) segundos.
+Timer=253
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](58.4) segundos.
+Timer=254
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](58.2) segundos.
+Timer=255
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](58.0) segundos.
+Timer=256
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](57.8) segundos.
+Timer=257
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](57.6) segundos.
+Timer=258
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](57.4) segundos.
+Timer=259
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](57.2) segundos.
+Timer=260
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](57.0) segundos.
+Timer=261
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](56.8) segundos.
+Timer=262
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](56.6) segundos.
+Timer=263
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](56.4) segundos.
+Timer=264
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](56.2) segundos.
+Timer=265
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](56.0) segundos.
+Timer=266
+[trajectory];Apprentice;0.04295166540462119;0.09029235654659111
+[PACIENCIA](55.8) segundos.
+
+[P2] Interrumpido (Ctrl+C). Cerrando P2...
