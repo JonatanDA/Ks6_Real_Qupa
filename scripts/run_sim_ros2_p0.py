@@ -88,6 +88,11 @@ IMU_SUBNAMESPACE           = "mpu6050"
 WAIT_AFTER_IMU_SEC         = 4.0
 CLEAR_LEDS_ON_EXIT         = True    # True: apaga la tira LED (/{id}/set -> clear) al salir con Ctrl+C
 
+# Red CycloneDDS:
+# False = NO carga cyclonedds_config.xml del repo; respeta el CYCLONEDDS_URI propio del robot/sistema (ideal para que git pull no lo pise).
+# True  = si no hay CYCLONEDDS_URI en el entorno, usa el cyclonedds_config.xml dentro de Ks6_Real_Qupa.
+USE_LOCAL_CYCLONEDDS_XML   = False
+
 HARDWARE_LAUNCH_PACKAGE    = "qupa_hardware"
 HARDWARE_LAUNCH_FILE       = "hardware.launch.py"
 # Modo de cámara real en qupa_hardware:
@@ -352,7 +357,7 @@ def main():
     run_env.setdefault("ROS_AUTOMATIC_DISCOVERY_RANGE", "SUBNET")
 
     default_cyclone_xml = os.path.join(PROJECT_ROOT_DIR, "cyclonedds_config.xml")
-    if "CYCLONEDDS_URI" not in run_env and os.path.isfile(default_cyclone_xml):
+    if USE_LOCAL_CYCLONEDDS_XML and "CYCLONEDDS_URI" not in run_env and os.path.isfile(default_cyclone_xml):
         run_env["CYCLONEDDS_URI"] = f"file://{default_cyclone_xml}"
 
     existing_py_path = run_env.get("PYTHONPATH", "")
@@ -365,6 +370,8 @@ def main():
     print_log(f"[P0] RMW_IMPLEMENTATION: {run_env.get('RMW_IMPLEMENTATION')}")
     if "CYCLONEDDS_URI" in run_env:
         print_log(f"[P0] CYCLONEDDS_URI:     {run_env.get('CYCLONEDDS_URI')}")
+    else:
+        print_log("[P0] CYCLONEDDS_URI:     (sistema / default; USE_LOCAL_CYCLONEDDS_XML=False)")
     print_log(f"[P0] Controlador final:  {script_path} (Figura: {args.figura or 'N/A'})")
 
     actual_nivel_log = args.nivel_log
