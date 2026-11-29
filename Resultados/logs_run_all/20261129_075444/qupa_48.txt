@@ -14,7 +14,7 @@
 [P0] Etapa 2b: (Omitida) Driver IMU desactivado o ya activo externamente.
 
 [P0] Etapa 3/3: Lanzando controlador Controller/Ks6_master_controller.py...
-[P0] Telemetría habilitada: Print_tracker_varianza, Print_tracker_paciencia, Print_tracker_calidad_imitacion_data, Print_tracker_trayectory_data
+[P0] Telemetría habilitada: Print_tracker_calidad_imitacion_data, Print_tracker_trayectory_data, Print_tracker_varianza, Print_tracker_paciencia
 [P0] NIVEL_LOG activo: 2 (1=errores, 2=gestor/alto nivel, 3=telemetría cruda)
-[PYTHON GESTOR] The qupa_48 is master = 2
+[PYTHON GESTOR] The qupa_48 is master = 0
 [MASTER_READY] qupa_48

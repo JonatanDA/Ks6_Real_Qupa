@@ -63,8 +63,8 @@ MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Velocidad angular máxima: 0.776
 distance_treshold                   = 20
 
 # Parámetros completos del modelo de paciencia y exploración (propagados a apprentice_process.py)
-MAX_PATIENCE                        = 60  * ticks_per_second  # Techo de paciencia en ticks (antes 120s)
-BASE_RESTORE                        = 12  * ticks_per_second  # Restauración base Nivel 1 (antes 30s)
+MAX_PATIENCE                        = 40  * ticks_per_second  # Techo de paciencia en ticks (antes 120s)
+BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1 (antes 30s)
 PATIENCE_LVL2_MULTIPLIER            = 2.0                     # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
     1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1 (antes 0.15)
