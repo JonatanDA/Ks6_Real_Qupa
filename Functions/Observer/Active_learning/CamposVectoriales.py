@@ -1,22 +1,27 @@
 # ============================================================================
-# VARIABLES DEL MÓDULO: CAMPOS VECTORIALES (FUERZAS FÍSICAS)
+# VARIABLES DEL MÓDULO: CAMPOS VECTORIALES (FUERZAS FÍSICAS - QUPA REAL)
 # ============================================================================
 # AL_LOG_MODE              = 3
 AL_SMOOTH_TICKS          = 3
 AL_SMOOTH_METHOD         = "median"
 
-M_MAX_DIST               = 100.0
+# Parámetros ajustados al FOV útil real (~60-70 cm) para minimizar giros y rebotes:
+# - Zona neutra pura:  [PUSH_LIMIT - NEUTRAL_ZONE, PUSH_LIMIT + NEUTRAL_ZONE] = [20, 40] cm
+# - Zona quieta real (con MIN_FORCE_IGNORE=12): ~17.9 cm a ~43.6 cm (con 1 maestro)
+# - Tope de desplazamiento: target_dist se acota a MAX_STEP_CM (con porcentaje=0.5 -> máx 14 cm por paso)
+M_MAX_DIST               = 70.0
 PUSH_LIMIT               = 30.0
-NEUTRAL_ZONE             = 5.0
-N_CRIT_DIST              = 15.0
-K_FORCE                  = 0.4   # Solo escala la fuerza de REPULSIÓN (d <= PUSH_LIMIT - NEUTRAL_ZONE)
-MIN_FORCE_IGNORE         = 10.0
+NEUTRAL_ZONE             = 10.0
+N_CRIT_DIST              = 12.0
+K_FORCE                  = 0.45   # Escala suave de REPULSIÓN (antes 1.2 provocaba rebotes de 30-60 cm)
+MIN_FORCE_IGNORE         = 12.0
+MAX_STEP_CM              = 28.0   # Tope superior de target_dist enviado a apprentice_entries (antes sin tope)
 
-VECTOR_CHANGE_TOL        = 10.0
-PAUSE_TICKS_ON_CHANGE    = 2
+VECTOR_CHANGE_TOL        = 12.0
+PAUSE_TICKS_ON_CHANGE    = 1
 
 # Umbrales de Supervivencia (valores de respaldo si no se definen en el controlador)
-FRONT_THRESHOLD          = 25.0
+FRONT_THRESHOLD          = 15.0
 BACK_THRESHOLD           = 10.0
 PROX_CRITICAL_THRESHOLD  = 0.90
 
@@ -69,6 +74,11 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
     closest_master_dist = 999999.0
     angle_of_closest = 0.0
 
+    upper_neutral = PUSH_LIMIT + NEUTRAL_ZONE
+    lower_neutral = PUSH_LIMIT - NEUTRAL_ZONE
+    attract_span = max(1.0, M_MAX_DIST - upper_neutral)
+    repulse_span = max(1.0, lower_neutral - N_CRIT_DIST)
+
     for k, data in apprentice_process.srt_anterior_data.items():
         if updated_anterior_indices.get(k) and data.get('angle') is not None and data.get('distance') is not None:
             active_count += 1
@@ -76,17 +86,13 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             ang_rad = float(data['angle']) * (math.pi / 180.0)
 
             force_mag = 0.0
-            if d >= (PUSH_LIMIT + NEUTRAL_ZONE):
+            if d >= upper_neutral:
                 effective_d = min(d, M_MAX_DIST)
-                f_ratio = (effective_d - (PUSH_LIMIT + NEUTRAL_ZONE)) / (
-                    M_MAX_DIST - (PUSH_LIMIT + NEUTRAL_ZONE)
-                )
+                f_ratio = (effective_d - upper_neutral) / attract_span
                 force_mag = f_ratio * 100.0
-            elif d <= (PUSH_LIMIT - NEUTRAL_ZONE):
+            elif d <= lower_neutral:
                 effective_d = max(d, N_CRIT_DIST)
-                f_ratio = ((PUSH_LIMIT - NEUTRAL_ZONE) - effective_d) / (
-                    (PUSH_LIMIT - NEUTRAL_ZONE) - N_CRIT_DIST
-                )
+                f_ratio = (lower_neutral - effective_d) / repulse_span
                 force_mag = -(f_ratio * 100.0 * K_FORCE)
 
             sum_fx += force_mag * math.cos(ang_rad)
@@ -103,10 +109,13 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
         resultant_force, resultant_angle_rad = math_helper.cartesianoAPolarPAR(smooth_fx, smooth_fy)
         resultant_angle = resultant_angle_rad * (180.0 / math.pi)
 
+        # Acotar la magnitud para evitar pasos largos y rebotes en robot real
+        effective_step = min(abs(resultant_force), MAX_STEP_CM)
+
         tracker_tray_fn = getattr(apprentice_process, 'Print_tracker_trayectory_data', None)
         if callable(tracker_tray_fn):
             ang_total_res = resultant_angle_rad + obs_ang_offset_global
-            res_gx, res_gy = math_helper.polarACartesianoPAR(resultant_force, ang_total_res)
+            res_gx, res_gy = math_helper.polarACartesianoPAR(effective_step, ang_total_res)
             tracker_tray_fn("Active_learning", 4, "Qupa4", app_x_m, app_y_m, res_gx / 100.0, res_gy / 100.0)
 
         should_move = abs(resultant_force) > MIN_FORCE_IGNORE
@@ -117,7 +126,7 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
         last_vector_mag = resultant_force
 
         # Usa directamente d_speed y g_speed del controlador del aprendiz sin recortarlos por resultant_force/angle
-        d_spd = _get_ctrl_num('d_speed', 8.0)
+        d_spd = _get_ctrl_num('d_speed', 7.0)
         g_spd = _get_ctrl_num('g_speed', 44.46)
         front_thr = _get_ctrl_num('front_threshold', FRONT_THRESHOLD)
         back_thr = _get_ctrl_num('back_threshold', BACK_THRESHOLD)
@@ -126,14 +135,16 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
         dyn_speed_g = g_spd if g_spd > 0.0 else 0.0
 
         if getattr(apprentice_process, 'AL_LOG_MODE', 0) == 2:
-            apprentice_process.log_py(f"[ACTIVE LEARNING] Campos | Mag: {resultant_force:.1f}")
+            apprentice_process.log_py(
+                f"[ACTIVE LEARNING] Campos | Mag: {resultant_force:.1f} -> Step: {effective_step:.1f} cm | Ang: {resultant_angle:.1f}°"
+            )
 
         return {
             'should_move'     : should_move,
             'pause_ticks'     : PAUSE_TICKS_ON_CHANGE if trigger_pause else 0,
             'target_x'        : smooth_fx,
             'target_y'        : smooth_fy,
-            'target_dist'     : resultant_force,
+            'target_dist'     : effective_step,
             'target_angle'    : resultant_angle,
             'speed_d'         : dyn_speed_d,
             'speed_g'         : dyn_speed_g,
@@ -143,7 +154,7 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             'back_threshold'  : back_thr,
             'prox_threshold'  : PROX_CRITICAL_THRESHOLD,
             'state_name'      : "SIGUIENDO_FUERZAS",
-            'state_msg'       : f"FUERZA | Mag: {resultant_force:.1f} | Ang: {resultant_angle:.1f}°",
+            'state_msg'       : f"FUERZA | Mag: {resultant_force:.1f} (Step: {effective_step:.1f} cm) | Ang: {resultant_angle:.1f}°",
             'is_centroid'     : False,
         }
     else:
@@ -168,6 +179,7 @@ class CamposVectoriales:
     N_CRIT_DIST = N_CRIT_DIST
     K_FORCE = K_FORCE
     MIN_FORCE_IGNORE = MIN_FORCE_IGNORE
+    MAX_STEP_CM = MAX_STEP_CM
     VECTOR_CHANGE_TOL = VECTOR_CHANGE_TOL
     PAUSE_TICKS_ON_CHANGE = PAUSE_TICKS_ON_CHANGE
     FRONT_THRESHOLD = FRONT_THRESHOLD

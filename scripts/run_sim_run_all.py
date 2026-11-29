@@ -72,16 +72,16 @@ LAUNCH_CONFIG = {
     },
     "master_D2": {
         "ip": "192.168.0.116",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
-    "apprentice_AE": {
-        "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera",
-        "delay_s": 0.0,
-        "enabled": True,
-    },
+    # "apprentice_AE": {
+    #     "ip": "192.168.0.117",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera",
+    #     "delay_s": 0.0,
+    #     "enabled": True,
+    # },
     # --- Ejemplos listos para activar en Etapas 3 y 4 ---
     # "qupa_48": {
     #     "ip": "192.168.0.114",
