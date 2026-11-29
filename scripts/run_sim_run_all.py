@@ -44,7 +44,7 @@ SHUTDOWN_TIMEOUT_SEC = 15.0   # Margen amplio para que la PC de cámara cierre M
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
-LOGS_BASE_DIR          = os.path.join(PROJECT_ROOT_DIR, "logs_run_all")  # Cambia esta ruta si deseas otra carpeta
+LOGS_BASE_DIR          = os.path.join(PROJECT_ROOT_DIR, "Resultados", "logs_run_all")  # Cambia esta ruta si deseas otra carpeta
 COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
 SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
 ADD_TIMESTAMPS_TO_TXT  = True                  # True: antepone [HH:MM:SS.mmm] a cada línea del .txt unificado
@@ -56,6 +56,8 @@ GIT_PULL_BRANCH      = "main"
 GIT_PULL_ON_LOCAL    = False   # False: no hace pull en la PC (donde normalmente editas/haces push)
 GIT_PULL_TIMEOUT_SEC = 25
 ABORT_ON_PULL_ERROR  = True    # True: si algún robot da error en git pull, avisa y cancela el lanzamiento
+# Carpetas/archivos del repo que NO se descargan en los Qupa (sparse-checkout antes de cada git pull)
+GIT_PULL_EXCLUDE_PATHS = ["Resultados", "qupa_imu_test.zip"]
 
 # Entorno cargado automáticamente en cada Qupa al entrar por SSH (incluye sesiones no interactivas).
 # Si existe ~/.qupa_env.sh en el robot, lo carga (ahí va tu CYCLONEDDS_URI propio de ese robot).
@@ -106,7 +108,7 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
@@ -115,12 +117,12 @@ LAUNCH_CONFIG = {
         "enabled": True,
     },
     # --- Ejemplos listos para activar en Etapas 3 y 4 ---
-    # "qupa_48": {
-    #     "ip": "192.168.0.114",
-    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera",
-    #     "delay_s": 0.0,
-    #     "enabled": False,
-    # },
+    "qupa_48": {
+        "ip": "192.168.0.114",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role master --figura triangulo_regular --no_imu",
+        "delay_s": 0.0,
+        "enabled": True,
+    },
     # "master_3A": {
     #     "ip": "192.168.0.118",
     #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado --no_imu",
@@ -235,18 +237,33 @@ def _build_command(name: str, cfg: dict):
     return False, argv, PROJECT_ROOT_DIR, display_cmd
 
 
+def _build_remote_pull_cmd(workdir: str) -> str:
+    pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}"
+    excludes = [p.strip().strip("/") for p in (GIT_PULL_EXCLUDE_PATHS or []) if p and p.strip()]
+    if not excludes:
+        return f"cd {workdir} && {pull_cmd}"
+    patterns = ["/*"]
+    for p in excludes:
+        patterns.append(f"!/{p}/")
+        patterns.append(f"!/{p}")
+    quoted_pats = " ".join(shlex.quote(pat) for pat in patterns)
+    sparse_cmd = f"git sparse-checkout init --no-cone && git sparse-checkout set {quoted_pats}"
+    return f"cd {workdir} && {sparse_cmd} && {pull_cmd}"
+
+
 def _run_git_pull_one(label: str, is_local: bool, user: str, ip: str, workdir: str):
     pull_cmd = f"git pull {GIT_PULL_REMOTE} {GIT_PULL_BRANCH}"
     if is_local:
         argv = ["git", "pull", GIT_PULL_REMOTE, GIT_PULL_BRANCH]
         cwd = os.path.expanduser(workdir)
     else:
+        remote_cmd = _build_remote_pull_cmd(workdir)
         argv = [
             "ssh",
             "-o", "BatchMode=yes",
             "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}",
             f"{user}@{ip}",
-            f"bash -lc {shlex.quote(f'cd {workdir} && {pull_cmd}')}",
+            f"bash -lc {shlex.quote(remote_cmd)}",
         ]
         cwd = PROJECT_ROOT_DIR
 
