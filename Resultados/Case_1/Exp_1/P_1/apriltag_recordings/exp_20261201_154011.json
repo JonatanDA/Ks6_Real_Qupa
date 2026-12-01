@@ -1,0 +1,45 @@
+{
+  "state": "failed",
+  "token": "49fd3de486cd443ebdbc0558febbf3e3",
+  "name": "exp_20261201_154011",
+  "output_dir": "/root/sim_ws/Ks6_Real_Qupa/Resultados/Case_1/Exp_1/P_1/apriltag_recordings",
+  "csv": "/root/sim_ws/Ks6_Real_Qupa/Resultados/Case_1/Exp_1/P_1/apriltag_recordings/exp_20261201_154011.csv",
+  "video": "/root/sim_ws/Ks6_Real_Qupa/Resultados/Case_1/Exp_1/P_1/apriltag_recordings/exp_20261201_154011.avi",
+  "metadata": "/root/sim_ws/Ks6_Real_Qupa/Resultados/Case_1/Exp_1/P_1/apriltag_recordings/exp_20261201_154011.json",
+  "log": "/root/sim_ws/Ks6_Real_Qupa/Resultados/Case_1/Exp_1/P_1/apriltag_recordings/exp_20261201_154011.log",
+  "video_topic": "/camera/image_cropped",
+  "fps": 30.0,
+  "plot": false,
+  "profile": "usb",
+  "auto_start_pipeline": true,
+  "worker_pid": 229,
+  "rows_by_tag": {
+    "0": 0,
+    "1": 0
+  },
+  "video_stats": {
+    "input_frames": 0,
+    "duplicated_frames": 0,
+    "skipped_frames": 0,
+    "frames": 0,
+    "first_capture_ns": null,
+    "last_capture_ns": null,
+    "fps": 30.0
+  },
+  "position_frame": null,
+  "csv_time_origin_ns": null,
+  "csv_columns": [
+    "tag",
+    "position_x",
+    "position_y",
+    "timestamp_s",
+    "time_s"
+  ],
+  "updated_at": "2026-12-01T15:40:47.876354+00:00",
+  "pipeline": "started_here",
+  "crop": "started_here",
+  "crop_pid": 309,
+  "crop_config": "/root/apriltag_tracking/install/apriltag_bringup/share/apriltag_bringup/config/crops/usb.yaml",
+  "error": "No llegaron imagenes y posiciones en 20 s",
+  "ended_at": "2026-12-01T15:40:47.876338+00:00"
+}

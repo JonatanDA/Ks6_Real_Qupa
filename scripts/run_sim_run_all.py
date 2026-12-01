@@ -121,31 +121,30 @@ LAUNCH_CONFIG = {
         "git_pull": False,
         "use_qupa_env": False,
     },
-    "master_D2": {
-        "ip": "192.168.0.116",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
-        "delay_s": 0.0,
-        "enabled": True,
-    },
     "apprentice_EA": {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id EA --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
-    # --- Ejemplos listos para activar en Etapas 3 y 4 ---
     "qupa_48": {
         "ip": "192.168.0.114",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role master --figura triangulo_regular --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
+        "delay_s": 0.0,
+        "enabled": True,
+    },
+    "master_D2": {
+        "ip": "192.168.0.116",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
         "delay_s": 0.0,
         "enabled": False,
     },
-    # "master_3A": {
-    #     "ip": "192.168.0.118",
-    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado --no_imu",
-    #     "delay_s": 0.0,
-    #     "enabled": False,
-    # },
+    "master_7E": {
+        "ip": "192.168.0.112",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura triangulo_regular --no_imu",
+        "delay_s": 0.0,
+        "enabled": True,
+    },
     # "master_F4": {
     #     "ip": "192.168.0.119",
     #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id F4 --role master --figura cuadrado --no_imu",
