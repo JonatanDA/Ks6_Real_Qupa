@@ -36,7 +36,7 @@ except ImportError:
 ROBOT_V_REAL = {
     "qupa_48": 15.3,   # @ vel_lin = 7.0 cm/s (0.07 m/s, 82% PWM, ~7.7V)
     "qupa_AE": 9.2,    # @ vel_lin = 8.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
-    "qupa_7E": 13.2,    # @ vel_lin = 8.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
+    "qupa_7E": 15.3,    # @ vel_lin = 8.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
     "qupa_D2": 15.3,   # pendiente de calibrar con regla
     "qupa_3A": 15.3,   # pendiente de calibrar con regla
     "qupa_F4": 15.3,   # pendiente de calibrar con regla
