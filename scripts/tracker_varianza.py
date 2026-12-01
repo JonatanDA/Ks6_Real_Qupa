@@ -30,7 +30,7 @@ GRAFICAR_TRAYECTORIA_COMO_LINEA = True              # True: Grafica trayectoria 
 # =============================================================================
 # --- Imágenes ---
 GUARDAR_IMAGEN          = 2                 # 0: No guardar, 1: Guardar solo Varianza, 2: Guardar Varianza + Trayectoria
-DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_2/P_6/Varianza" # Directorio donde se almacenarán las capturas
+DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_2/P_10/Varianza" # Directorio donde se almacenarán las capturas
 NOMBRE_BASE             = "Qa"              # Prefijo de la imagen guardada. (Ej: 'Qa' genera 'Qa1.png', 'Qa2.png')
 
 # --- Datos CSV ---
