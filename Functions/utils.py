@@ -216,14 +216,17 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
                 [0.0, 60.0],
             ],
         }
-    if figura == "linea":
+    if figura == "cuadrado":
         return {
-            'name': "triangulo",
+            'name': "cuadrado",
             'params': [
-                [distance_factor * 20.0, 0.0],
-                [0.0, 180.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
             ],
         }
+    
     if figura == "octagono":
         return {
             'name': "octagono",

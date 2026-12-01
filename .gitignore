@@ -5,3 +5,4 @@ devel/
 __pycache__/
 *.pyc
 .vscode/
+Resultados/

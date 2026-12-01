@@ -28,9 +28,15 @@ GRAFICAR_TRAYECTORIA_COMO_LINEA = True              # True: Grafica trayectoria 
 # =============================================================================
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
+# --- Imágenes ---
 GUARDAR_IMAGEN          = 2                 # 0: No guardar, 1: Guardar solo Varianza, 2: Guardar Varianza + Trayectoria
-DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_1/P_1/Varianza" # Directorio donde se almacenarán las capturas
-NOMBRE_BASE             = "Qa"              # Prefijo de la imagen guardada. (Ej: 'ma' genera 'ma1.png', 'ma2.png')
+DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_2/P_1/Varianza" # Directorio donde se almacenarán las capturas
+NOMBRE_BASE             = "Qa"              # Prefijo de la imagen guardada. (Ej: 'Qa' genera 'Qa1.png', 'Qa2.png')
+
+# --- Datos CSV ---
+GUARDAR_CSV             = True              # True: Guarda CSV con los datos de varianza por maestro, False: No guarda CSV
+DIRECTORIO_GUARDADO_CSV = DIRECTORIO_GUARDADO # Carpeta donde se guardan los CSV (por defecto la misma de imágenes)
+NOMBRE_BASE_CSV         = "Qa"              # Prefijo del CSV guardado. (Ej: 'Qa' genera 'Qa1.csv', 'Qa2.csv')
 
 # =============================================================================
 # ---------- CONFIGURACIÓN DEL TRACKER Y SISTEMA ----------
@@ -52,6 +58,7 @@ TIEMPO_ESPERA_MAESTRO   = 1.0               # Tiempo mínimo entre actualizacion
 
 import sys
 import os
+import csv
 import argparse
 import threading
 import queue
@@ -324,6 +331,30 @@ def dibujar_canvas(m_name, fig, ax_m, ax_t1, data_maestro, mode_config, subsampl
     fig.canvas.draw_idle()
 
 
+def _extraer_sufijo_maestro(m_name):
+    match_num = re.search(r'\d+(?:\.\d+)?', m_name)
+    return match_num.group(0) if match_num else m_name
+
+
+def guardar_csvs_varianza(data_maestros, directorio, nombre_base):
+    """Guarda un archivo CSV por cada maestro que haya registrado datos de varianza."""
+    os.makedirs(directorio, exist_ok=True)
+    print(f"\n[Tracker Varianza] [+] Guardando CSVs de varianza en: {directorio}")
+    for m_name, data_m in data_maestros.items():
+        vars_data = data_m['vars']
+        if not vars_data:
+            continue
+        sufijo = _extraer_sufijo_maestro(m_name)
+        ruta_csv = os.path.join(directorio, f"{nombre_base}{sufijo}.csv")
+        with open(ruta_csv, mode='w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            writer.writerow(['indice', 'varianza'])
+            for idx, val in enumerate(vars_data, start=1):
+                writer.writerow([idx, val])
+        print(f"    -> CSV guardado: {ruta_csv}")
+    print()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--end-pattern', type=str, default=DEFAULT_END_PATTERN)
@@ -470,14 +501,17 @@ def main():
             # Pintar el canvas y guardarlo
             dibujar_canvas(m_name, fig_save, ax_m_save, ax_t1_save, data_m, GUARDAR_IMAGEN, current_subsampling, ax_t2_save)
             
-            match_num = re.search(r'\d+(?:\.\d+)?', m_name)
-            sufijo = match_num.group(0) if match_num else m_name
+            sufijo = _extraer_sufijo_maestro(m_name)
             ruta_imagen = os.path.join(DIRECTORIO_GUARDADO, f"{NOMBRE_BASE}{sufijo}.png")
             
             fig_save.savefig(ruta_imagen, bbox_inches='tight', dpi=150)
             plt.close(fig_save) # Liberamos la memoria de la figura guardada
             print(f"    -> Imagen guardada: {ruta_imagen}")
         print()
+
+    # --- GUARDADO INDEPENDIENTE DE CSVs ---
+    if GUARDAR_CSV:
+        guardar_csvs_varianza(data_maestros, DIRECTORIO_GUARDADO_CSV, NOMBRE_BASE_CSV)
 
     # --- LÓGICA DE CIERRE GUI ---
     if maestro_figs and MOSTRAR_TRAYECTORIA > 0:

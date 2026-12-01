@@ -40,7 +40,7 @@ PLOT_SUPERPUESTAS       = True                                    # (Aplica para
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
 SAVE_IMAGES             = True                                    # True: Guarda capturas de las gráficas de comparación automáticamente
-IMAGE_DIR               = "Resultados/Case_1/Exp_1/P_1/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
+IMAGE_DIR               = "Resultados/Case_1/Exp_2/P_1/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
 
 # =============================================================================
 # ---------- CONFIGURACIÓN DEL TRACKER Y SISTEMA ----------
