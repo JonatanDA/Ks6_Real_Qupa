@@ -46,11 +46,11 @@ Distribucion_sensores_de_proximidad = [0, -45, 45, -90, 90, 180]
 Num_cantidad_leds                   = 2
 FOOTBOT_INTERWHEEL_DISTANCE         = 8.6
 
-factor_vel                          = 0.6
-speed_dem                           = 10.0 * factor_vel
+factor_vel                          = 1.53
+speed_dem                           = 7.0
 speed_dem_g                         = 40.0
 
-d_speed                             = 7.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
+d_speed                             = 8.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
 g_speed                             = 44
 
 # Métricas del modelo de observación y paciencia
