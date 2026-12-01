@@ -141,7 +141,7 @@ LAUNCH_CONFIG = {
     },
     "master_7E": {
         "ip": "192.168.0.112",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura triangulo_regular --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
