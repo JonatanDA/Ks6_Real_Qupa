@@ -79,8 +79,8 @@ TRANSPARENCIA_MAPA      = 1.0       # 0.0 = Invisible, 1.0 = Estándar, 2.0 = S�
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
 # --- Rutas de Directorios ---
-VIDEO_DIR       = "Resultados/Case_1/Exp_3/P_1/Trajectory"       # Carpeta donde se guarda el video
-CSV_DIR         = "Resultados/Case_1/Exp_3/P_1/Data"             # Carpeta donde se guardan los CSV
+VIDEO_DIR       = "Resultados/Case_1/Exp_3/P_2/Trajectory"       # Carpeta donde se guarda el video
+CSV_DIR         = "Resultados/Case_1/Exp_3/P_2/Data"             # Carpeta donde se guardan los CSV
 
 # --- Video ---
 SAVE_VIDEO      = False                                     # Guarda el video: True/False
