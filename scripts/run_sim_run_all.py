@@ -125,7 +125,7 @@ LAUNCH_CONFIG = {
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 135",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle -135",
         "delay_s": 0.0,
         "enabled": True,
     },
