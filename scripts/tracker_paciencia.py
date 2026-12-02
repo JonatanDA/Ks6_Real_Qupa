@@ -27,7 +27,7 @@ VENTANA_ANCHO           = 7
 VENTANA_ALTO            = 1
 
 # Posición inicial de la ventana en pantalla (píxeles; None = posición automática)
-VENTANA_POS_X           = 1220         # Coordenada X en píxeles (pantalla 1920x1080)
+VENTANA_POS_X           = 1280         # Coordenada X en píxeles (pantalla 1920x1080)
 VENTANA_POS_Y           = 70           # Coordenada Y en píxeles (pantalla 1920x1080)
 
 TITULO_GRAFICA          = "Paciencia"

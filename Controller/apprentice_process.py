@@ -21,6 +21,7 @@ sys.modules["apprentice_process"] = sys.modules[__name__]
 from Functions import shared_config
 from Functions import math_helper
 from Functions.Observer.Point_Cloud_Segmenter import PointCloudSegmenter
+from Functions.Observer.Winfield_Segmenter import WinfieldSegmenter
 from Functions.Observer.Segment_Parameterizer import SegmentParameterizer
 from Functions.Observer.Parameter_Storage import ParameterStorage
 from Functions.Observer.Global_Trajectory_Reconstructor import GlobalTrajectoryReconstructor
@@ -84,6 +85,19 @@ CONFIG = shared_config.get_controller_var("CONFIG", {
     'TOL_ANG' : 15,
 })
 
+# Selector de método de imitación (por defecto "jonatan" = comportamiento original intacto):
+#   "jonatan"      -> Pipeline completo (Otsu + paciencia + ParameterStorage + GlobalTrajectoryReconstructor)
+#   "jonatan_puro" -> Caso 0: Otsu + SegmentParameterizer en 1 sola pasada (sin paciencia ni reconstrucción global)
+#   "winfield"     -> Caso 0: WinfieldSegmenter + SegmentParameterizer(enable_merge=False) en 1 sola pasada
+IMITATION_METHOD = str(shared_config.get_controller_var("IMITATION_METHOD", "jonatan")).strip().lower()
+IMITATION_START_ANGLE_DEG = float(shared_config.get_controller_var("IMITATION_START_ANGLE_DEG", 0.0))
+winfield_cfg = dict(shared_config.get_controller_var("winfield_cfg", {
+    'max_displacement': 8.0,
+    'sensitivity'     : 1.5,
+    'min_puntos'      : 4,
+    'max_ruido'       : 5.0,
+}))
+
 SRP_LOG_MODE  = shared_config.get_controller_var("SRP_LOG_MODE", 0)
 UP_LOG_MODE   = shared_config.get_controller_var("UP_LOG_MODE", 2)
 AL_LOG_MODE   = shared_config.get_controller_var("AL_LOG_MODE", 0)
@@ -134,6 +148,7 @@ def apply_injected_vars(vars_dict: dict):
     global speed_dem, speed_dem_g, MAX_PATIENCE, BASE_RESTORE, TIEMPO_RW_SEG, TIEMPO_RW_TICKS, current_patience
     global PATIENCE_LVL2_MULTIPLIER, DECAY_RATES, N_MAX_INTENTOS, intentos_redundantes
     global ENABLE_ACTIVE_LEARNING
+    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, winfield_cfg
 
     this_mod = sys.modules[__name__]
     ctrl_mod = shared_config.get_active_controller_module()
@@ -149,6 +164,12 @@ def apply_injected_vars(vars_dict: dict):
         if hasattr(ctrl_mod, "N_MAX_INTENTOS"):
             N_MAX_INTENTOS = int(getattr(ctrl_mod, "N_MAX_INTENTOS"))
             intentos_redundantes = N_MAX_INTENTOS
+        if hasattr(ctrl_mod, "IMITATION_METHOD"):
+            IMITATION_METHOD = str(getattr(ctrl_mod, "IMITATION_METHOD") or "jonatan").strip().lower()
+        if hasattr(ctrl_mod, "IMITATION_START_ANGLE_DEG"):
+            IMITATION_START_ANGLE_DEG = float(getattr(ctrl_mod, "IMITATION_START_ANGLE_DEG") or 0.0)
+        if hasattr(ctrl_mod, "winfield_cfg"):
+            winfield_cfg = dict(getattr(ctrl_mod, "winfield_cfg"))
 
     if not vars_dict:
         TIEMPO_RW_TICKS = int(TIEMPO_RW_SEG * ticks_per_second)
@@ -179,6 +200,12 @@ def apply_injected_vars(vars_dict: dict):
             seg_cfg[k] = v
         if k in CONFIG:
             CONFIG[k] = v
+        if k in winfield_cfg:
+            winfield_cfg[k] = v
+        if k == "IMITATION_METHOD":
+            IMITATION_METHOD = str(v or "jonatan").strip().lower()
+        if k == "IMITATION_START_ANGLE_DEG":
+            IMITATION_START_ANGLE_DEG = float(v)
         if CamposVectorialesMod is not None and hasattr(CamposVectorialesMod, k):
             setattr(CamposVectorialesMod, k, v)
         if ApprenticeEntriesMod is not None and hasattr(ApprenticeEntriesMod, k):
@@ -210,6 +237,9 @@ def apply_injected_vars(vars_dict: dict):
         ctrl_mod.speed_dem_g = speed_dem_g
         ctrl_mod.MAX_PATIENCE = MAX_PATIENCE
         ctrl_mod.BASE_RESTORE = BASE_RESTORE
+        ctrl_mod.IMITATION_METHOD = IMITATION_METHOD
+        ctrl_mod.IMITATION_START_ANGLE_DEG = IMITATION_START_ANGLE_DEG
+        ctrl_mod.winfield_cfg = dict(winfield_cfg)
 
     shared_config.sync_from_controller(ctrl_mod, extra_targets=[this_mod])
 
@@ -522,17 +552,67 @@ def normalize_angle_rad(ang):
 # ============================================================================
 # [SECCIÓN 5] PIPELINE DE PROCESAMIENTO (OBSERVACIÓN INDIVIDUAL)
 # ============================================================================
+def _construir_linea_resumen_global(id_robot, lista_comportamientos):
+    resumen = f"{id_robot} & Imitado&"
+    for i, comp in enumerate(lista_comportamientos, start=1):
+        resumen += f"p{i}"
+        if isinstance(comp, (dict, list)):
+            physical_segs = BehaviorSimilarity.translate_to_physical(comp)
+            segs_str = [f"({fmt_f(seg[1], 2)},{fmt_f(seg[0], 2)})" for seg in physical_segs]
+            resumen += ",".join(segs_str)
+    return resumen
+
+
+def _finalizar_single_shot(k, track, method_name):
+    global all_params, c4, current_patience
+
+    params = track.get('params')
+    physical_params = BehaviorSimilarity.translate_to_physical(params) if params else []
+
+    log("\n===========================================================")
+    log(f" [CASO 0 | SINGLE-SHOT: {method_name.upper()}] FIN DE OBSERVACIÓN ÚNICA (Maestro {k})")
+    log("===========================================================")
+
+    if params and len(physical_params) >= 1:
+        BehaviorSimilarity.init_history(params)
+        all_params.append(params)
+        log("--> Comportamiento [1] reconstruido directamente (1 pasada):")
+        if isinstance(params, dict):
+            log("    Vector: " + math_helper.fmt_struct(params))
+        params_str = [f"{{D:{fmt_f(p[0], 2)}, A:{fmt_f(p[1], 2)}}}" for p in physical_params]
+        log("    Parámetros: " + ", ".join(params_str))
+
+        if callable(Print_tracker_calidad_imitacion_data):
+            linea_resumen_final = _construir_linea_resumen_global("Qupa4", all_params)
+            Print_tracker_calidad_imitacion_data(linea_resumen_final, is_master)
+    else:
+        log("--> Reconstrucción fallida en pasada única (sin segmentos válidos).")
+
+    log("===========================================================\n")
+
+    param_store.set_done()
+    current_patience = 0
+    c4 = 3
+
+
 def process_single_observation(k, track):
+    method = str(IMITATION_METHOD or "jonatan").strip().lower()
+
     if SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3:
         log(" ........................................................ ")
-        log(f" PROCESANDO OBSERVACIÓN DEL MAESTRO {k} (Datos totales: {len(track['raw_x'])})")
+        log(f" PROCESANDO OBSERVACIÓN DEL MAESTRO {k} [Método: {method}] (Datos totales: {len(track['raw_x'])})")
         log(" ........................................................ ")
 
-    PointCloudSegmenter.evaluator_otsu = evaluator_otsu
-    PointCloudSegmenter.Print_tracker_varianza = Print_tracker_varianza
-    clean_mov, clean_type, clean_valid, p_start, p_end = PointCloudSegmenter.process(
-        k, track['raw_x'], track['raw_y'], track['raw_type'], seg_cfg
-    )
+    if method == "winfield":
+        clean_mov, clean_type, clean_valid, p_start, p_end = WinfieldSegmenter.process(
+            k, track['raw_x'], track['raw_y'], track['raw_type'], winfield_cfg
+        )
+    else:
+        PointCloudSegmenter.evaluator_otsu = evaluator_otsu
+        PointCloudSegmenter.Print_tracker_varianza = Print_tracker_varianza
+        clean_mov, clean_type, clean_valid, p_start, p_end = PointCloudSegmenter.process(
+            k, track['raw_x'], track['raw_y'], track['raw_type'], seg_cfg
+        )
 
     track['segmentos']['movement'] = clean_mov
     track['segmentos']['type']     = clean_type
@@ -543,9 +623,30 @@ def process_single_observation(k, track):
     if p_end:
         track['End_of_pattern_detected'] = True
 
+    # --- MODO CASO 0: SINGLE-SHOT (winfield o jonatan_puro) ---
+    if method in ("winfield", "jonatan_puro"):
+        if track['segmentos']['movement'] and len(track['segmentos']['movement']) >= 1:
+            enable_merge = (method != "winfield")
+            # En Caso 0 (1 sola pasada sin reconstrucción global), los segmentos detectados
+            # son la trayectoria completa disponible; para jonatan_puro conservamos la
+            # parametrización completa (si algún extremo quedó False por ausencia de LED
+            # start/end pero solo hay 1 pasada, mantenemos la validez real si >=1 es True;
+            # si todos fueran False, evitamos descartar todo artificialmente).
+            valid_flags = list(track['segmentos']['valid']) if track['segmentos']['valid'] else [True] * len(track['segmentos']['movement'])
+            if method == "jonatan_puro" and not any(valid_flags):
+                valid_flags = [True] * len(track['segmentos']['movement'])
+            track['params'] = SegmentParameterizer.process_segments(
+                track['segmentos']['movement'], valid_flags, enable_merge=enable_merge
+            )
+        else:
+            track['params'] = {}
+        _finalizar_single_shot(k, track, method)
+        return
+
+    # --- MODO JONATAN COMPLETO (DEFAULT - INTACTO) ---
     if track['segmentos']['movement'] and len(track['segmentos']['movement']) > 1:
         track['params'] = SegmentParameterizer.process_segments(
-            track['segmentos']['movement'], track['segmentos']['valid']
+            track['segmentos']['movement'], track['segmentos']['valid'], enable_merge=True
         )
 
         current_cfg = {'CONFIG': CONFIG}
@@ -700,6 +801,8 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
             srt_anterior_data[k]['angle'] = None
             srt_anterior_data[k]['distance'] = None
             srt_anterior_data[k]['type'] = None
+            if param_store.is_done():
+                return updated_anterior_indices, True
 
     # =========================================================================
     # FASE H: Grabación Continua

@@ -281,6 +281,8 @@ def main():
     parser.add_argument("--wait_hw", type=float, default=WAIT_AFTER_HARDWARE_SEC, help="Segundos de espera tras lanzar hardware.launch.py")
     parser.add_argument("--wait_cam", type=float, default=WAIT_AFTER_CAMERA_SEC, help="Segundos de espera tras lanzar camera.launch.py")
     parser.add_argument("--nivel_log", type=int, default=NIVEL_LOG, choices=[1, 2, 3], help=f"Nivel de verbosidad en consola: 1=errores, 2=gestor/resumen, 3=raw telemetry (default: {NIVEL_LOG})")
+    parser.add_argument("--method", type=str, default=None, choices=["jonatan", "jonatan_puro", "winfield"], help="Método de imitación del aprendiz (si se omite, usa IMITATION_METHOD='jonatan' por defecto)")
+    parser.add_argument("--imitation_angle", type=float, default=None, help="Ángulo inicial de orientación en grados antes de imitar (si se omite, usa IMITATION_START_ANGLE_DEG=0.0)")
     args = parser.parse_args()
     # Normalizar ID corto (ej. 'D2' -> 'qupa_D2') respetando namespaces que ya inicien con 'qupa_' o 'Qupa'
     raw_id = args.id.strip().lstrip('/')
@@ -342,10 +344,16 @@ def main():
     req_lua_funcs = list(set(req_lua_funcs))
     req_lua_vars = list(set(req_lua_vars))
 
+    injected_vars = {}
+    if args.method is not None:
+        injected_vars["IMITATION_METHOD"] = args.method
+    if args.imitation_angle is not None:
+        injected_vars["IMITATION_START_ANGLE_DEG"] = float(args.imitation_angle)
+
     with open(CONFIG_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({
             "robots": robot_config,
-            "vars": {},
+            "vars": injected_vars,
             "active_functions": req_lua_funcs,
             "active_variables": req_lua_vars,
         }, f, indent=2, ensure_ascii=False)
@@ -373,6 +381,8 @@ def main():
     else:
         print_log("[P0] CYCLONEDDS_URI:     (sistema / default; USE_LOCAL_CYCLONEDDS_XML=False)")
     print_log(f"[P0] Controlador final:  {script_path} (Figura: {args.figura or 'N/A'})")
+    if injected_vars:
+        print_log(f"[P0] Overrides aprendiz: {injected_vars}")
 
     actual_nivel_log = args.nivel_log
     hw_proc = None

@@ -350,9 +350,10 @@ class SegmentParameterizer:
     # FUNCIÓN PRINCIPAL EXPORTADA: Ejecuta toda la cadena geométrica
     # ============================================================================
     @classmethod
-    def process_segments(cls, segmentos_movement, valid_segments):
+    def process_segments(cls, segmentos_movement, valid_segments, enable_merge=True):
         equations, valid_cols = cls.apply(segmentos_movement)
-        equations, valid_cols = cls.merge_collinear_segments(equations, segmentos_movement, valid_cols, valid_segments)
+        if enable_merge:
+            equations, valid_cols = cls.merge_collinear_segments(equations, segmentos_movement, valid_cols, valid_segments)
         intersections = cls.calcular_intersecciones_con_extremos(equations, segmentos_movement, valid_cols)
         distancias, angulos = cls.calcular_distancias_y_angulos(intersections)
 

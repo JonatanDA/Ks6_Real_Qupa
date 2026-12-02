@@ -129,24 +129,28 @@ LAUNCH_CONFIG = {
         "delay_s": 0.0,
         "enabled": False,
     },
-    "qupa_48": {
-        "ip": "192.168.0.114",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
-        "delay_s": 0.0,
-        "enabled": True,
-    },
-    "master_D2": {
-        "ip": "192.168.0.116",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura Pentágono_irregular --no_imu",
-        "delay_s": 0.0,
-        "enabled": True,
-    },
+    # "qupa_48": {
+    #     "ip": "192.168.0.114",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
+    #     "delay_s": 0.0,
+    #     "enabled": True,
+    # },
+    # "master_D2": {
+    #     "ip": "192.168.0.116",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura Pentágono_irregular --no_imu",
+    #     "delay_s": 0.0,
+    #     "enabled": True,
+    # },
     "master_7E": {
         "ip": "192.168.0.112",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
         "enabled": False,
     },
+
+    # --method jonatan_puro --imitation_angle 90 
+    # --method winfield --imitation_angle -90 
+
     # "master_3A": {
     #     "ip": "192.168.0.118",
     #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado --no_imu",
@@ -409,7 +413,7 @@ def _sync_git_repos(selected: list, pull_local: bool, use_ansi: bool, logger: _C
     return True
 
 
-def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, logger: _ConsoleLogger, log_fp=None, end_sim_event: threading.Event = None):
+def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool, logger: _ConsoleLogger, log_fp=None, end_sim_event: threading.Event = None, end_sim_tracker: dict = None):
     prefix = f"{color}[{name}]{_ANSI_RESET} " if use_ansi else f"[{name}] "
     try:
         for line in iter(proc.stdout.readline, ""):
@@ -419,7 +423,16 @@ def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool
             logger.log(f"{prefix}{clean}")
             if end_sim_event is not None and not end_sim_event.is_set():
                 if "End_simulation" in clean:
-                    end_sim_event.set()
+                    if end_sim_tracker is not None:
+                        with end_sim_tracker["lock"]:
+                            if name in end_sim_tracker["expected"]:
+                                end_sim_tracker["done"].add(name)
+                                if end_sim_tracker["done"] >= end_sim_tracker["expected"]:
+                                    end_sim_event.set()
+                            elif len(end_sim_tracker["expected"]) <= 1:
+                                end_sim_event.set()
+                    else:
+                        end_sim_event.set()
             if log_fp is not None:
                 try:
                     log_fp.write(f"{_strip_ansi(clean)}\n")
@@ -691,6 +704,15 @@ def main():
         running_entries = []
         stop_event = threading.Event()
         end_sim_event = threading.Event()
+        expected_apprentices = {
+            n for n, c in selected
+            if "--role apprentice" in str(c.get("cmd", "")) or "--role=apprentice" in str(c.get("cmd", ""))
+        }
+        end_sim_tracker = {
+            "lock": threading.Lock(),
+            "expected": expected_apprentices,
+            "done": set(),
+        }
 
         def _sigterm_handler(signum, frame):
             stop_event.set()
@@ -727,7 +749,7 @@ def main():
 
                 t = threading.Thread(
                     target=_stream_output,
-                    args=(name, proc, color, use_ansi, logger, log_fp, end_sim_event if AUTO_STOP_ON_END_SIMULATION else None),
+                    args=(name, proc, color, use_ansi, logger, log_fp, end_sim_event if AUTO_STOP_ON_END_SIMULATION else None, end_sim_tracker if AUTO_STOP_ON_END_SIMULATION else None),
                     daemon=True,
                 )
                 t.start()

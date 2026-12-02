@@ -30,6 +30,8 @@ import matplotlib.pyplot as plt
 # --- Ventanas de Comparación ---
 SHOW_COMPARISON_WINDOWS = True                                     # True: Abre pop-ups evaluando la calidad de imitación
 MAX_WINDOWS             = 10                                        # Límite de ventanas abiertas simultáneamente
+VENTANA_POS_X           = 75                                        # Coordenada X en píxeles (mitad izquierda inferior, pantalla 1920x1080; None = automático)
+VENTANA_POS_Y           = 540                                       # Coordenada Y en píxeles (mitad izquierda inferior, pantalla 1920x1080; None = automático)
 
 # --- Ventana de Diccionario Original ---
 SHOW_ALL_ORIGINALS      = False                                    # True: Muestra gráfica con todos los patrones originales de referencia
@@ -384,6 +386,7 @@ def update_originals_window():
     if fig_originals is None:
         fig_originals = plt.figure(figsize=(10, 6))
         fig_originals.canvas.manager.set_window_title("Diccionario de Patrones Originales")
+        posicionar_ventana(fig_originals, VENTANA_POS_X, VENTANA_POS_Y)
     else:
         fig_originals.clf() 
 
@@ -427,6 +430,7 @@ def create_dashboard(robot_id, imit_name, imit_vectors_raw, imit_vectors_aligned
     fig = plt.figure(figsize=(14, 5))
     window_title = f"Evaluación de Imitación | {robot_id} ({imit_name}) vs {orig_name}"
     fig.canvas.manager.set_window_title(window_title)
+    posicionar_ventana(fig, VENTANA_POS_X, VENTANA_POS_Y)
    
     plot_orig = list(orig_vectors)
     if not USE_FIRST_ANGLE and len(plot_orig) > 0: plot_orig[0] = (plot_orig[0][0], 0.0)
@@ -512,6 +516,24 @@ def stdin_reader(q, stop_event):
             if parsed: q.put(parsed)
     except Exception: pass
     finally: stop_event.set()
+
+
+def posicionar_ventana(fig, pos_x=None, pos_y=None):
+    """Coloca la ventana de Matplotlib en (pos_x, pos_y) píxeles (compatible con TkAgg y Qt)."""
+    if pos_x is None or pos_y is None:
+        return
+    try:
+        mgr = fig.canvas.manager
+        win = getattr(mgr, "window", None)
+        if win is None:
+            return
+        if hasattr(win, "wm_geometry"):
+            win.wm_geometry(f"+{int(pos_x)}+{int(pos_y)}")
+        elif hasattr(win, "move"):
+            win.move(int(pos_x), int(pos_y))
+    except Exception:
+        pass
+
 
 def main():
     global IMAGE_DIR

@@ -22,6 +22,8 @@ CARACTERÍSTICAS PRINCIPALES:
 MOSTRAR_TRAYECTORIA             = 2                 # 0: Sin gráfica visual, 1: Solo varianza, 2: Varianza + Trayectoria
 MODO_SUBSAMPLING                = 0                 # 0: Ver todos los puntos, 1: Solo puntos subsampleados, 2: Gráfica dual (Todos vs Subsampling)
 VENTANA_N                       = 1                 # Límite máximo de ventanas emergentes simultáneas (cierra la más antigua).
+VENTANA_POS_X                   = 75                # Coordenada X en píxeles (esquina superior izquierda, pantalla 1920x1080; None = automático)
+VENTANA_POS_Y                   = 35                # Coordenada Y en píxeles (esquina superior izquierda, pantalla 1920x1080; None = automático)
 GRAFICAR_VARIANZA_COMO_LINEA    = True              # True: Grafica varianza como línea continua, False: Como puntos discretos
 GRAFICAR_TRAYECTORIA_COMO_LINEA = True              # True: Grafica trayectoria como línea continua, False: Como puntos discretos
 
@@ -355,6 +357,24 @@ def guardar_csvs_varianza(data_maestros, directorio, nombre_base):
     print()
 
 
+
+def posicionar_ventana(fig, pos_x=None, pos_y=None):
+    """Coloca la ventana de Matplotlib en (pos_x, pos_y) píxeles (compatible con TkAgg y Qt)."""
+    if pos_x is None or pos_y is None:
+        return
+    try:
+        mgr = fig.canvas.manager
+        win = getattr(mgr, "window", None)
+        if win is None:
+            return
+        if hasattr(win, "wm_geometry"):
+            win.wm_geometry(f"+{int(pos_x)}+{int(pos_y)}")
+        elif hasattr(win, "move"):
+            win.move(int(pos_x), int(pos_y))
+    except Exception:
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--end-pattern', type=str, default=DEFAULT_END_PATTERN)
@@ -442,6 +462,7 @@ def main():
                             maestro_figs[name] = (fig_m, ax_m, None, None)
                         
                         fig_m.canvas.manager.set_window_title(f'Resultados - {name}')
+                        posicionar_ventana(fig_m, VENTANA_POS_X, VENTANA_POS_Y)
                         plt.show(block=False)
                     
                     data_maestros[name]['vars'].append(val1)

@@ -83,6 +83,13 @@ N_MAX_INTENTOS                      = 0                       # 0 = 1 solo ciclo
 #   "centroide_pid"       (o 3) -> Centroide_PID.py (centroide con PID)
 #   "campos_vectoriales"  (o 4) -> CamposVectoriales.py (campos vectoriales / fuerzas físicas)
 ACTIVE_LEARNING_METHOD              = "estatico"
+# Selector del método de reconstrucción/imitación (por defecto "jonatan" = todo igual que antes):
+#   "jonatan"      -> Pipeline completo (Otsu + paciencia + ParameterStorage + GlobalTrajectoryReconstructor)
+#   "jonatan_puro" -> Caso 0: Otsu + SegmentParameterizer en 1 sola pasada (sin paciencia ni reconstrucción global)
+#   "winfield"     -> Caso 0: WinfieldSegmenter + SegmentParameterizer(enable_merge=False) en 1 sola pasada
+IMITATION_METHOD                    = "jonatan"
+# Ángulo de orientación inicial (grados) antes de ejecutar el patrón aprendido (0.0 = desactivado / sin giro previo)
+IMITATION_START_ANGLE_DEG           = 0.0
 back_threshold                      = 10
 front_threshold                     = 15
 max_tracking_distance               = 25
@@ -107,6 +114,14 @@ seg_cfg = {
     'limite_maximo_ventana' : (30) / factor_vel,
     'tamano_subsampling'    : 15,
     'use_subsampling'       : False,
+}
+
+# Métricas del módulo: Winfield_Segmenter.py (calibradas con Qupa real a 4-5 Hz)
+winfield_cfg = {
+    'max_displacement'      : 8.0,
+    'sensitivity'           : 1.5,
+    'min_puntos'            : 4,
+    'max_ruido'             : 5.0,
 }
 
 # Métricas del módulo de reconstrucción: Global_Trajectory_Reconstructor.py y Parameter_Storage.py
@@ -419,8 +434,41 @@ def demostrar_patrones_aprendidos(
             d1 = 4
             rob.d1 = 4
             return
-        d1 = 3
-        rob.d1 = 3
+
+        # Si se configuró un ángulo de orientación inicial, rotar una sola vez antes del primer patrón
+        if (not getattr(rob, '_imitation_oriented', False)) and abs(float(IMITATION_START_ANGLE_DEG)) > 1e-3:
+            log(f"[ORIENTACIÓN] Girando {float(IMITATION_START_ANGLE_DEG):.1f}° antes de ejecutar el patrón aprendido...")
+            Move.r_move(rob)
+            Utils.r_Temporizador_1(rob)
+            rob.c1 = 0
+            d1 = 10
+            rob.d1 = 10
+        else:
+            d1 = 3
+            rob.d1 = 3
+
+    elif d1 == 10:
+        # Giro previo de orientación (LED apagado para distinguirlo de la ejecución del patrón)
+        if callable(set_led_fn):
+            set_led_fn(rob, "black")
+        else:
+            setleds("black")
+        Move.move(
+            rob,
+            0.0,
+            float(IMITATION_START_ANGLE_DEG),
+            float(speed_dem),
+            float(speed_dem_g),
+            timer_tick,
+            False,
+        )
+        if rob.c1 == 2:
+            rob._imitation_oriented = True
+            rob.c1 = 0
+            Move.r_move(rob)
+            Utils.r_Temporizador_1(rob)
+            d1 = 3
+            rob.d1 = 3
 
     elif d1 == 3:
         Ejecutar_comportamiento_aprendido(
@@ -545,6 +593,7 @@ def apprentice(
         rob.indice = 1
         rob.PI_end = False
         rob.PI_counter_seg = 0
+        rob._imitation_oriented = False
         apprentice_process.c4 = 5
 
     elif apprentice_process.c4 == 5:
@@ -769,6 +818,9 @@ class Ks6ApprenticeControllerNode(Node):
         self.get_logger().info(
             f"[ActiveLearning] Método activo: '{ACTIVE_LEARNING_METHOD}' ({al_mod.__name__})"
         )
+        self.get_logger().info(
+            f"[Imitación] Método activo: '{IMITATION_METHOD}' | Ángulo orientación inicio: {float(IMITATION_START_ANGLE_DEG):.1f}°"
+        )
         self.timer_tick = 1
         self.initialized = False
         self.start_wall_time = time.time()
@@ -924,6 +976,9 @@ def _push_globals_to_process():
     apprentice_process.N_MAX_INTENTOS = int(N_MAX_INTENTOS)
     apprentice_process.intentos_redundantes = int(N_MAX_INTENTOS)
     apprentice_process.current_patience = int(MAX_PATIENCE)
+    apprentice_process.IMITATION_METHOD = str(IMITATION_METHOD or "jonatan").strip().lower()
+    apprentice_process.IMITATION_START_ANGLE_DEG = float(IMITATION_START_ANGLE_DEG)
+    apprentice_process.winfield_cfg = dict(winfield_cfg)
     apprentice_entries.MAX_WAIT_TICKS = int(2 * ticks_per_second)
 
 
@@ -935,6 +990,7 @@ def _sync_globals_from_process():
     global PATIENCE_LVL2_MULTIPLIER, DECAY_RATES, ENABLE_RANDOM_WALK, TIEMPO_RW_SEG, N_MAX_INTENTOS
     global back_threshold, front_threshold, max_tracking_distance, porcentaje
     global SRP_LOG_MODE, UP_LOG_MODE, AL_LOG_MODE, DEBUG_EVASION
+    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, winfield_cfg
 
     ticks_per_second = apprentice_process.ticks_per_second
     max_time = apprentice_process.max_time
@@ -962,6 +1018,9 @@ def _sync_globals_from_process():
     UP_LOG_MODE = apprentice_process.UP_LOG_MODE
     AL_LOG_MODE = apprentice_process.AL_LOG_MODE
     DEBUG_EVASION = apprentice_process.DEBUG_EVASION
+    IMITATION_METHOD = apprentice_process.IMITATION_METHOD
+    IMITATION_START_ANGLE_DEG = apprentice_process.IMITATION_START_ANGLE_DEG
+    winfield_cfg = dict(apprentice_process.winfield_cfg)
 
 
 def init():
