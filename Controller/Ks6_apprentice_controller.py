@@ -82,7 +82,7 @@ N_MAX_INTENTOS                      = 0                       # 0 = 1 solo ciclo
 #   "centroide_threshold" (o 2) -> Centroide_threshold.py (centroide con umbral)
 #   "centroide_pid"       (o 3) -> Centroide_PID.py (centroide con PID)
 #   "campos_vectoriales"  (o 4) -> CamposVectoriales.py (campos vectoriales / fuerzas físicas)
-ACTIVE_LEARNING_METHOD              = "estatico"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 # Selector del método de reconstrucción/imitación (por defecto "jonatan" = todo igual que antes):
 #   "jonatan"      -> Pipeline completo (Otsu + paciencia + ParameterStorage + GlobalTrajectoryReconstructor)
 #   "jonatan_puro" -> Caso 0: Otsu + SegmentParameterizer en 1 sola pasada (sin paciencia ni reconstrucción global)
