@@ -14,6 +14,7 @@
 
 import math
 import random
+import sys
 import time
 
 from Functions import shared_config
@@ -80,7 +81,9 @@ IMU_ANGULAR_SPEED_SLOW_RAD_S   = 0.72    # rad/s en zona lenta (> 0.70 rad/s dea
 IMU_TURN_SLOW_ZONE_DEG         = 30.0    # ° finales a velocidad lenta
 IMU_TURN_EARLY_STOP_DEG        = 15.0    # ° iniciales antes de la meta para absorber inercia
 IMU_ADAPTIVE_EARLY_STOP        = True    # corrige early_stop con el sobrepaso medido en cada giro
-IMU_RETARE_EACH_SEGMENT        = True    # True: re-encera en cada vértice + pausa de frenado; False: sin espera
+IMU_RETARE_EACH_SEGMENT            = True    # Respaldo general (scripts CLI / uso genérico)
+IMU_RETARE_EACH_SEGMENT_MASTER     = True    # True: el maestro re-encera en cada vértice + pausa de frenado
+IMU_RETARE_EACH_SEGMENT_APPRENTICE = False   # False: el aprendiz evita tare/pausa por segmento para reaccionar rápido
 IMU_TURN_PAUSE_S               = 0.5     # s quieto tras frenar el giro (solo si IMU_RETARE_EACH_SEGMENT=True)
 IMU_SETTLE_S                   = 0.3     # s de estabilización tras cada tare (solo si IMU_RETARE_EACH_SEGMENT=True)
 IMU_TARE_TIMEOUT_S             = 5.0     # s máximo de espera al servicio /tare
@@ -100,6 +103,30 @@ def _get_max_linear_cm_s() -> float:
 
 def _get_max_angular_rad_s() -> float:
     return float(shared_config.get_controller_var("MAX_ANGULAR_SPEED_RAD_S", MAX_ANGULAR_SPEED_RAD_S))
+
+
+def _get_retare_each() -> bool:
+    """
+    Resuelve si se debe ejecutar /tare en cada segmento separando maestro vs aprendiz:
+      1) Si el controlador activo define explícitamente IMU_RETARE_EACH_SEGMENT, se respeta.
+      2) Si corre Ks6_apprentice_controller -> usa IMU_RETARE_EACH_SEGMENT_APPRENTICE.
+      3) Si corre Ks6_master_controller     -> usa IMU_RETARE_EACH_SEGMENT_MASTER.
+      4) En scripts CLI u otros contextos   -> usa IMU_RETARE_EACH_SEGMENT.
+    """
+    explicit = shared_config.get_controller_var("IMU_RETARE_EACH_SEGMENT", None)
+    if explicit is not None:
+        return bool(explicit)
+    if ("Ks6_apprentice_controller" in sys.modules
+            or "Controller.Ks6_apprentice_controller" in sys.modules):
+        return bool(shared_config.get_controller_var(
+            "IMU_RETARE_EACH_SEGMENT_APPRENTICE", IMU_RETARE_EACH_SEGMENT_APPRENTICE
+        ))
+    if ("Ks6_master_controller" in sys.modules
+            or "Controller.Ks6_master_controller" in sys.modules):
+        return bool(shared_config.get_controller_var(
+            "IMU_RETARE_EACH_SEGMENT_MASTER", IMU_RETARE_EACH_SEGMENT_MASTER
+        ))
+    return bool(IMU_RETARE_EACH_SEGMENT)
 
 
 def clamp_cmd_vel(lin_m_s: float, ang_rad_s: float):
@@ -375,7 +402,7 @@ def move(
     max_ang_rad_s = math.radians(abs_speed_g_deg_s)
 
     # Lectura dinámica de parámetros IMU desde el controlador principal (fuente única de verdad)
-    retare_each    = bool(shared_config.get_controller_var("IMU_RETARE_EACH_SEGMENT", IMU_RETARE_EACH_SEGMENT))
+    retare_each    = _get_retare_each()
     adaptive_early = bool(shared_config.get_controller_var("IMU_ADAPTIVE_EARLY_STOP", IMU_ADAPTIVE_EARLY_STOP))
     w_slow_cfg     = float(shared_config.get_controller_var("IMU_ANGULAR_SPEED_SLOW_RAD_S", IMU_ANGULAR_SPEED_SLOW_RAD_S))
     slow_zone_deg  = float(shared_config.get_controller_var("IMU_TURN_SLOW_ZONE_DEG", IMU_TURN_SLOW_ZONE_DEG))

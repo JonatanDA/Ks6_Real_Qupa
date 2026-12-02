@@ -94,7 +94,7 @@ IMITATION_START_ANGLE_DEG           = 0.0
 MIN_SEGMENTS_BEHAVIOR               = 2
 back_threshold                      = 10
 front_threshold                     = 15
-max_tracking_distance               = 25
+max_tracking_distance               = 40
 porcentaje                          = 0.5
 
 # Métricas del módulo de ruido en cámara de blobs del aprendiz
