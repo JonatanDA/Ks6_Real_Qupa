@@ -5,7 +5,12 @@
 AL_SMOOTH_TICKS          = 2
 AL_SMOOTH_METHOD         = "median"
 MAX_TRACKING_DISTANCE    = 35.0      # (cm) Si el centroide está dentro de este radio, NO se mueve.
-PAUSE_TICKS_ON_CHANGE    = 1         # Ticks de pausa al reanudar movimiento.
+PAUSE_TICKS_ON_CHANGE    = 0         # Ticks de pausa al reanudar movimiento.
+
+# Corrección activa de orientación (giros cortos para no perder al maestro)
+ENABLE_ANGLE_ALIGN       = True
+ALIGN_ANGLE_THRESHOLD    = 30.0      # (°) Si el ángulo efectivo supera este umbral, corrige orientación.
+ALIGN_STEP_ANGLE         = 30.0      # (°) Máximo giro por paso de alineación.
 
 # Umbrales de Supervivencia
 FRONT_THRESHOLD          = 15.0
@@ -90,18 +95,49 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             trigger_pause = True
         last_do_move_state = do_move
 
+        # Corrección activa de ángulo en pasos cortos (solo si no toca avanzar por distancia)
+        eff_angle = centroid_angle
+        if eff_angle > 90.0:
+            eff_angle -= 180.0
+        elif eff_angle < -90.0:
+            eff_angle += 180.0
+
+        do_align = (
+            (not do_move)
+            and ENABLE_ANGLE_ALIGN
+            and (abs(eff_angle) > ALIGN_ANGLE_THRESHOLD)
+        )
+
+        if do_align:
+            step_ang = math.copysign(min(abs(eff_angle), ALIGN_STEP_ANGLE), eff_angle)
+            out_should_move = True
+            out_pause_ticks = 0
+            out_target_dist = 0.0
+            out_target_ang  = step_ang
+            out_state_name  = "ALINEANDO_ANGULO"
+            out_state_msg   = f"ALINEANDO | Giro: {step_ang:+.1f}° (err: {eff_angle:+.1f}°)"
+            out_is_centroid = False
+        else:
+            out_should_move = do_move
+            out_pause_ticks = PAUSE_TICKS_ON_CHANGE if trigger_pause else 0
+            out_target_dist = centroid_dist
+            out_target_ang  = centroid_angle
+            out_state_name  = "PERSIGUIENDO_CENTROIDE"
+            out_state_msg   = f"THRESHOLD | Dist: {centroid_dist:.1f} cm"
+            out_is_centroid = True
+
         if getattr(apprentice_process, 'AL_LOG_MODE', 0) == 2:
             apprentice_process.log_py(
-                f"[ACTIVE LEARNING] Threshold({centroid_dist:.1f}) | Activos: {active_count} | Cerca: {closest_master_dist:.1f} cm"
+                f"[ACTIVE LEARNING] Threshold({centroid_dist:.1f}) | AngEff({eff_angle:+.1f}°) | Activos: {active_count} | Cerca: {closest_master_dist:.1f} cm"
             )
 
         return {
-            'should_move'     : do_move,
-            'pause_ticks'     : PAUSE_TICKS_ON_CHANGE if trigger_pause else 0,
+            'should_move'     : out_should_move,
+            'pause_ticks'     : out_pause_ticks,
             'target_x'        : smooth_x,
             'target_y'        : smooth_y,
-            'target_dist'     : centroid_dist,
-            'target_angle'    : centroid_angle,
+            'target_dist'     : out_target_dist,
+            'target_angle'    : out_target_ang,
             'speed_d'         : _get_ctrl_num('d_speed', 30.0),
             'speed_g'         : _get_ctrl_num('g_speed', 80.0),
             'closest_dist'    : closest_master_dist,
@@ -109,9 +145,9 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             'front_threshold' : _get_ctrl_num('front_threshold', FRONT_THRESHOLD),
             'back_threshold'  : _get_ctrl_num('back_threshold', BACK_THRESHOLD),
             'prox_threshold'  : PROX_CRITICAL_THRESHOLD,
-            'state_name'      : "PERSIGUIENDO_CENTROIDE",
-            'state_msg'       : f"THRESHOLD | Dist: {centroid_dist:.1f} cm",
-            'is_centroid'     : True,
+            'state_name'      : out_state_name,
+            'state_msg'       : out_state_msg,
+            'is_centroid'     : out_is_centroid,
         }
     else:
         history_x.clear()

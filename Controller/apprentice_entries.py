@@ -52,7 +52,8 @@ al_pause_timer        = 0
 srt_c1                = 0
 SP_CRITICAL_THRESHOLD   = 0.10
 PAUSE_OBS_DURING_MOTION = bool(shared_config.get_controller_var("PAUSE_OBS_DURING_MOTION", True))
-AL_CAMERA_SETTLE_TICKS  = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 5))
+PAUSE_OBS_ONLY_ON_TURN  = bool(shared_config.get_controller_var("PAUSE_OBS_ONLY_ON_TURN", True))
+AL_CAMERA_SETTLE_TICKS  = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 1))
 
 
 def _norm_rad(a: float) -> float:
@@ -526,6 +527,7 @@ def store_relative_positions(
             else float(apprentice_process.g_speed)
         )
 
+        pre_move_c1 = int(getattr(app, 'c1', 0))
         _, _, cur_move_dist, cur_move_ang = Move.move(
             app,
             app.last_motion_marker[0],
@@ -535,7 +537,10 @@ def store_relative_positions(
             timer_tick,
             app.obs_stop_flag,
         )
+        post_move_c1 = int(getattr(app, 'c1', 0))
     else:
+        pre_move_c1 = -1
+        post_move_c1 = -1
         app.current_wait_ticks = 0
         cur_move_dist = 0.0
         cur_move_ang = 0.0
@@ -565,6 +570,8 @@ def store_relative_positions(
     y_mark = app.y_mark
 
     was_moving_this_tick = bool(app.motion_active)
+    was_turning_this_tick = was_moving_this_tick and (pre_move_c1 == 0 or post_move_c1 == 0)
+    turn_just_finished = was_moving_this_tick and (pre_move_c1 == 0 and post_move_c1 != 0)
 
     if app.motion_active and app.c1 == 2:
         x_ant_r = app.x_mark
@@ -572,18 +579,27 @@ def store_relative_positions(
         srt_ang_mark_ant = obs_ang_offset_global
         app.motion_active = False
         app.current_wait_ticks = 0
-        app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
+        if not PAUSE_OBS_ONLY_ON_TURN or turn_just_finished:
+            app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
         Move.r_move(app)
         Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
         change_al_state(app, "IDLE", "")
+    elif PAUSE_OBS_ONLY_ON_TURN and turn_just_finished:
+        app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
 
     settle_ticks = int(getattr(app, 'al_camera_settle_ticks', 0))
-    if PAUSE_OBS_DURING_MOTION and (was_moving_this_tick or app.motion_active or settle_ticks > 0):
+    active_pause_cond = was_turning_this_tick if PAUSE_OBS_ONLY_ON_TURN else (was_moving_this_tick or app.motion_active)
+    prev_paused = bool(getattr(app, '_al_was_paused_prev_tick', False))
+
+    if PAUSE_OBS_DURING_MOTION and (active_pause_cond or settle_ticks > 0):
         pause_recording = True
-        if not app.motion_active and not was_moving_this_tick and settle_ticks > 0:
+        if not active_pause_cond and settle_ticks > 0:
             app.al_camera_settle_ticks = settle_ticks - 1
     else:
         pause_recording = False
+
+    just_resumed_from_pause = (prev_paused and not pause_recording)
+    app._al_was_paused_prev_tick = pause_recording
 
     motion_active = app.motion_active
     last_motion_marker = app.last_motion_marker
@@ -594,12 +610,13 @@ def store_relative_positions(
     # EMPAQUETADO DE DATOS FÍSICOS Y LLAMADO A apprentice_process
     # =========================================================================
     datos_fisicos = {
-        'yellow_blobs'          : yellow_blobs,
-        'green_blobs'           : green_blobs,
-        'obs_ang_offset_global' : obs_ang_offset_global,
-        'x_mark'                : app.x_mark,
-        'y_mark'                : app.y_mark,
-        'pause_recording'       : pause_recording,
+        'yellow_blobs'            : yellow_blobs,
+        'green_blobs'             : green_blobs,
+        'obs_ang_offset_global'   : obs_ang_offset_global,
+        'x_mark'                  : app.x_mark,
+        'y_mark'                  : app.y_mark,
+        'pause_recording'         : pause_recording,
+        'just_resumed_from_pause' : just_resumed_from_pause,
     }
 
     updated_anterior_indices, timeout_occurred = (

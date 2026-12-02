@@ -680,7 +680,8 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     obs_ang_offset_global = datos_fisicos['obs_ang_offset_global']
     xm                    = datos_fisicos.get('x_mark', 0.0)
     ym                    = datos_fisicos.get('y_mark', 0.0)
-    pause_recording       = bool(datos_fisicos.get('pause_recording', False))
+    pause_recording         = bool(datos_fisicos.get('pause_recording', False))
+    just_resumed_from_pause = bool(datos_fisicos.get('just_resumed_from_pause', False))
 
     if callable(Print_tracker_python):
         Print_tracker_python(obs_ang_offset_global, xm, ym, yellow_blobs, green_blobs)
@@ -728,7 +729,8 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
                 mx_global = master_tracking[k]['raw_x'][num_pts - 1]
                 my_global = master_tracking[k]['raw_y'][num_pts - 1]
                 error_dist = math.sqrt((bx_global - mx_global) ** 2 + (by_global - my_global) ** 2)
-                if error_dist <= distance_treshold:
+                match_thresh = max(float(distance_treshold) * 2.5, 40.0) if just_resumed_from_pause else float(distance_treshold)
+                if error_dist <= match_thresh:
                     candidatos.append({'blob_idx': j, 'master_idx': k, 'error': error_dist})
 
     candidatos.sort(key=lambda a: (round(a['error'], 9), a['master_idx'], a['blob_idx']))
