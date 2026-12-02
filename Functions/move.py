@@ -35,8 +35,14 @@ except ImportError:
 #   - Si el resultado es 0.0, se usa directamente la velocidad pedida (speed_d).
 ROBOT_V_REAL = {
     "qupa_48": 15.3,   # @ vel_lin = 7.0 cm/s (0.07 m/s, 82% PWM, ~7.7V)
+
     "qupa_AE": 9.2 ,   # @ vel_lin = 8.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
-    "qupa_7E": 16.0,   # @ vel_lin = 8.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
+    
+    "qupa_F7": 15.3,   # @ vel_lin = 7.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
+    
+    "qupa_7E": 15.3,   # @ vel_lin = 7.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
+
+
     "qupa_D2": 15.3,   # pendiente de calibrar con regla
     "qupa_3A": 15.3,   # pendiente de calibrar con regla
     "qupa_F4": 15.3,   # pendiente de calibrar con regla
@@ -83,7 +89,7 @@ IMU_MEASURED_LINEAR_SPEED_CM_S = 0.0     # 0.0 -> usa ROBOT_V_REAL[robot_id] (o 
 
 # Corrección de avance en línea recta con IMU durante Fase 2 (AVANCE / reversa)
 ENABLE_IMU_STRAIGHT_HOLD       = True    # True: corrige desvíos laterales usando imu_yaw al avanzar/retroceder
-IMU_STRAIGHT_KP                = 3.2     # Ganancia proporcional [rad/s por rad de error de rumbo]
+IMU_STRAIGHT_KP                = 0.2     # Ganancia proporcional [rad/s por rad de error de rumbo]
 IMU_STRAIGHT_MAX_W_RAD_S       = 0.45    # Límite de corrección angular [rad/s] (suave, sin invertir ruedas)
 IMU_STRAIGHT_DEADBAND_DEG      = 1.0     # Banda muerta [°] para ignorar ruido mínimo del giroscopio
 
