@@ -680,12 +680,32 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     obs_ang_offset_global = datos_fisicos['obs_ang_offset_global']
     xm                    = datos_fisicos.get('x_mark', 0.0)
     ym                    = datos_fisicos.get('y_mark', 0.0)
+    pause_recording       = bool(datos_fisicos.get('pause_recording', False))
 
     if callable(Print_tracker_python):
         Print_tracker_python(obs_ang_offset_global, xm, ym, yellow_blobs, green_blobs)
 
     # 2. Actualizar el contador de paciencia del tick (la reconstrucción se evalúa tras las Fases B, C, D, G y H)
     check_patience_and_reconstruct(True)
+
+    # Si el aprendiz está girando/moviéndose o esperando asentamiento de cámara,
+    # congelamos la grabación de blobs para evitar arcos/segmentos fantasma por latencia.
+    if pause_recording:
+        if callable(Print_tracker_paciencia):
+            Print_tracker_paciencia(current_patience / float(ticks_per_second))
+        if current_patience <= 0:
+            for k_act in sorted(master_tracking.keys()):
+                track_act = master_tracking.get(k_act)
+                if track_act and not track_act.get('processed') and len(track_act.get('raw_x') or []) > 5:
+                    process_single_observation(k_act, track_act, allow_patience_update=False)
+                    track_act['processed'] = True
+                    if k_act in srt_anterior_data:
+                        srt_anterior_data[k_act]['angle'] = None
+                        srt_anterior_data[k_act]['distance'] = None
+                        srt_anterior_data[k_act]['type'] = None
+            check_patience_and_reconstruct(False)
+            return {}, True
+        return {}, False
 
     updated_anterior_indices = {}
     matched_new_indices = {}

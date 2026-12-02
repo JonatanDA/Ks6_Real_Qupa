@@ -50,7 +50,9 @@ al_current_state      = "IDLE"
 al_evasion_queue      = []
 al_pause_timer        = 0
 srt_c1                = 0
-SP_CRITICAL_THRESHOLD = 0.10
+SP_CRITICAL_THRESHOLD   = 0.10
+PAUSE_OBS_DURING_MOTION = bool(shared_config.get_controller_var("PAUSE_OBS_DURING_MOTION", True))
+AL_CAMERA_SETTLE_TICKS  = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 5))
 
 
 def _norm_rad(a: float) -> float:
@@ -562,15 +564,26 @@ def store_relative_positions(
     x_mark = app.x_mark
     y_mark = app.y_mark
 
+    was_moving_this_tick = bool(app.motion_active)
+
     if app.motion_active and app.c1 == 2:
         x_ant_r = app.x_mark
         y_ant_r = app.y_mark
         srt_ang_mark_ant = obs_ang_offset_global
         app.motion_active = False
         app.current_wait_ticks = 0
+        app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
         Move.r_move(app)
         Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
         change_al_state(app, "IDLE", "")
+
+    settle_ticks = int(getattr(app, 'al_camera_settle_ticks', 0))
+    if PAUSE_OBS_DURING_MOTION and (was_moving_this_tick or app.motion_active or settle_ticks > 0):
+        pause_recording = True
+        if not app.motion_active and not was_moving_this_tick and settle_ticks > 0:
+            app.al_camera_settle_ticks = settle_ticks - 1
+    else:
+        pause_recording = False
 
     motion_active = app.motion_active
     last_motion_marker = app.last_motion_marker
@@ -586,6 +599,7 @@ def store_relative_positions(
         'obs_ang_offset_global' : obs_ang_offset_global,
         'x_mark'                : app.x_mark,
         'y_mark'                : app.y_mark,
+        'pause_recording'       : pause_recording,
     }
 
     updated_anterior_indices, timeout_occurred = (
@@ -625,6 +639,7 @@ def store_relative_positions(
                 y_ant_r = app.y_mark
                 srt_ang_mark_ant = obs_ang_offset_global
                 app.motion_active = False
+                app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
                 Move.r_move(app)
                 Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
                 app.al_evasion_queue.clear()
