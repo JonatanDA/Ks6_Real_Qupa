@@ -112,7 +112,7 @@ noise_cfg = {
 
 # Métricas del módulo: Point_Cloud_Segmenter.py y Segment_Parameterizer.py
 seg_cfg = {
-    'distance_treshold'     : 15,
+    'distance_treshold'     : 7.5,
     'limite_maximo_ventana' : (30) / factor_vel,
     'tamano_subsampling'    : 15,
     'use_subsampling'       : False,
