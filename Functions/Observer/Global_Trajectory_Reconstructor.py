@@ -35,10 +35,10 @@ class GlobalTrajectoryReconstructor:
     NGRAM_SIZE = 3
 
     # Solape mínimo independiente para el método rápido (Greedy / M1) en fragmentos abiertos.
-    MIN_OVERLAP_M1 = 4
+    MIN_OVERLAP_M1 = 3
 
     # Solape mínimo base para el método exhaustivo (Backtracking / M2) en fragmentos abiertos.
-    MIN_OVERLAP_M2 = 4
+    MIN_OVERLAP_M2 = 3
 
     # Error promedio normalizado máximo permitido dentro de un solape (0.0 a 1.0).
     # Evita uniones "al límite de tolerancia" donde cada elemento entra raspando el 90-100% de TOL_DIST/TOL_ANG.
