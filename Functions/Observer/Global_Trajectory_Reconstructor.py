@@ -175,8 +175,11 @@ class GlobalTrajectoryReconstructor:
         if len(vals) < cls.NGRAM_SIZE:
             return [], False
 
+        val_mask = math_helper.clone_valid(struct.get("valid"), vals)
         is_pure = False
-        if len(vals) >= 3:
+        # Para declarar periodicidad (M3) exigimos >= 4 valores (evita extrapolar una sola esquina D-A-D)
+        # y que todos los tramos comparados sean válidos (no parciales/cortados).
+        if len(vals) >= 4 and all(val_mask):
             is_pure = True
             for i in range(len(vals) - 2):
                 v1 = vals[i]
@@ -188,7 +191,6 @@ class GlobalTrajectoryReconstructor:
                     is_pure = False
                     break
 
-        val_mask = math_helper.clone_valid(struct.get("valid"), vals)
         for i in range(len(vals) - cls.NGRAM_SIZE + 1):
             ngr_vals = []
             ngr_valid = []
@@ -853,8 +855,11 @@ class GlobalTrajectoryReconstructor:
                         m3_covered_ids[cid] = True
                     source_fragments_list.append(struct["id"])
 
+                    s_valid = math_helper.clone_valid(struct.get("valid"), vals)
                     for k in range(len(vals)):
                         v_t = cls.get_val_type(struct["type"], k)
+                        if v_t == "D" and not s_valid[k]:
+                            continue
                         for h_val in struct["hist"][k]:
                             if v_t == "D":
                                 all_d_hist.append(h_val)
