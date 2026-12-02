@@ -4,6 +4,7 @@
 # Descripción: Lanza únicamente el Gestor de Trackers que lee la telemetría de ROS 2.
 # Uso: Ejecutar en Terminal 2.
 
+import argparse
 import os
 import sys
 import subprocess
@@ -34,11 +35,45 @@ def print_log(msg):
     sys.stdout.write(msg + "\n")
     sys.stdout.flush()
 
+def _build_trackers_with_out_dir(out_dir):
+    if not out_dir:
+        return [dict(t, args=list(t.get("args", []) or [])) for t in TRACKERS]
+
+    base_dir = os.path.abspath(out_dir)
+    subdir_map = {
+        "tracker_trayectory.py": ("--csv-dir", os.path.join(base_dir, "Data")),
+        "tracker_varianza.py": ("--out-dir", os.path.join(base_dir, "Varianza")),
+        "tracker_calidad_imitacion.py": ("--out-dir", os.path.join(base_dir, "Calidad_Imitacion")),
+    }
+    resolved = []
+    for t in TRACKERS:
+        t_copy = dict(t)
+        t_args = list(t.get("args", []) or [])
+        script_base = os.path.basename(t.get("script", ""))
+        if script_base in subdir_map:
+            flag, target_dir = subdir_map[script_base]
+            if flag not in t_args and "--out-dir" not in t_args:
+                t_args.extend([flag, target_dir])
+        t_copy["args"] = t_args
+        resolved.append(t_copy)
+    return resolved
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Lanza el Gestor de Trackers (P2) escuchando /ks6/telemetry.")
+    parser.add_argument(
+        "--out-dir",
+        type=str,
+        default=None,
+        help="Carpeta base del experimento para propagar Data/, Varianza/ y Calidad_Imitacion/ a los trackers.",
+    )
+    args, _ = parser.parse_known_args()
+
     os.chdir(PROJECT_ROOT_DIR)
-    
+    resolved_trackers = _build_trackers_with_out_dir(args.out_dir)
+
     with open(CONFIG_JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump({"trackers": TRACKERS}, f, indent=2)
+        json.dump({"trackers": resolved_trackers}, f, indent=2)
 
     run_env = os.environ.copy()
     run_env["PYTHONUNBUFFERED"] = "1"

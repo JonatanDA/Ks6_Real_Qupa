@@ -26,6 +26,10 @@ SIEMPRE_AL_FRENTE       = True         # True = La ventana se mantendrá por enc
 VENTANA_ANCHO           = 7
 VENTANA_ALTO            = 1
 
+# Posición inicial de la ventana en pantalla (píxeles; None = posición automática)
+VENTANA_POS_X           = 1220         # Coordenada X en píxeles (pantalla 1920x1080)
+VENTANA_POS_Y           = 70           # Coordenada Y en píxeles (pantalla 1920x1080)
+
 TITULO_GRAFICA          = "Paciencia"
 END_SIMULATION_PATTERN  = "End_simulation"
 AUTO_CLOSE_WINDOWS      = True        # Cerrar al terminar (False = Se queda abierta hasta que cierres)
@@ -109,6 +113,24 @@ def stdin_reader(stop_event):
 # =============================================================================
 # ---------- UTILIDAD PARA MANTENER LA VENTANA AL FRENTE ----------
 # =============================================================================
+
+def posicionar_ventana(fig, pos_x=None, pos_y=None):
+    """Coloca la ventana de Matplotlib en (pos_x, pos_y) píxeles (compatible con TkAgg y Qt)."""
+    if pos_x is None or pos_y is None:
+        return
+    try:
+        mgr = fig.canvas.manager
+        win = getattr(mgr, "window", None)
+        if win is None:
+            return
+        if hasattr(win, "wm_geometry"):
+            win.wm_geometry(f"+{int(pos_x)}+{int(pos_y)}")
+        elif hasattr(win, "move"):
+            win.move(int(pos_x), int(pos_y))
+    except Exception:
+        pass
+
+
 def aplicar_siempre_al_frente(fig):
     if not SIEMPRE_AL_FRENTE:
         return
@@ -142,6 +164,7 @@ def main():
     fig, ax = plt.subplots(figsize=(ancho_efectivo, alto_efectivo))
     fig.canvas.manager.set_window_title("Tracker - Paciencia")
     aplicar_siempre_al_frente(fig)
+    posicionar_ventana(fig, VENTANA_POS_X, VENTANA_POS_Y)
 
     def update(frame):
         if not plt.fignum_exists(fig.number):

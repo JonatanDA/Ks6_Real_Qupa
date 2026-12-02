@@ -43,10 +43,12 @@ SSH_CONNECT_TIMEOUT  = 5
 SHUTDOWN_TIMEOUT_SEC        = 15.0   # Margen amplio para que la PC de cámara cierre MP4/CSV tras Ctrl+C
 AUTO_STOP_ON_END_SIMULATION = True   # True: al recibir "End_simulation", cierra todo automáticamente (como Ctrl+C)
 END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus gráficas/CSVs antes de cerrar todo (0 = inmediato)
+CLEAR_LEDS_ON_SHUTDOWN      = True   # True = al detener o finalizar run_all, envía LEDCommand clear a cada robot SSH
+CLEAR_LEDS_TIMEOUT_SEC      = 6.0    # Timeout por robot para el servicio ros2 service call /<robot_id>/set
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
-DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp_1/P_1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
+DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
 LOGS_SUBDIR_NAME       = "logs_run_all"             # Subcarpeta de logs dentro de --out-dir
 COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
 SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
@@ -93,7 +95,7 @@ REMOTE_ENV_BOOTSTRAP = (
 LAUNCH_CONFIG = {
     "tracker_p2": {
         "ip": "192.168.0.105",
-        "cmd": "python3 scripts/run_sim_ros2_p2.py",
+        "cmd": "python3 scripts/run_sim_ros2_p2.py --out-dir {out_dir}",
         "delay_s": 2.0,
         "enabled": True,
     },
@@ -145,6 +147,12 @@ LAUNCH_CONFIG = {
         "delay_s": 0.0,
         "enabled": False,
     },
+    # "master_3A": {
+    #     "ip": "192.168.0.118",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 3A --role master --figura cuadrado --no_imu",
+    #     "delay_s": 0.0,
+    #     "enabled": False,
+    # },
     # "master_F4": {
     #     "ip": "192.168.0.119",
     #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id F4 --role master --figura cuadrado --no_imu",
@@ -428,6 +436,94 @@ def _stream_output(name: str, proc: subprocess.Popen, color: str, use_ansi: bool
                 pass
 
 
+
+def _normalize_robot_id(raw_id: str) -> str:
+    rid = str(raw_id or "").strip()
+    if not rid:
+        return ""
+    if rid.lower().startswith("qupa_"):
+        return "qupa_" + rid[5:].upper()
+    return f"qupa_{rid.upper()}"
+
+
+def _extract_robot_id(cfg: dict) -> str:
+    cmd_str = str(cfg.get("cmd", "") or "")
+    try:
+        tokens = shlex.split(cmd_str)
+    except Exception:
+        tokens = cmd_str.split()
+    for idx, tok in enumerate(tokens):
+        if tok == "--id" and idx + 1 < len(tokens):
+            return _normalize_robot_id(tokens[idx + 1])
+        if tok.startswith("--id="):
+            return _normalize_robot_id(tok.split("=", 1)[1])
+    return ""
+
+
+def _clear_robot_leds_ssh(running_entries: list, logger: _ConsoleLogger):
+    if not CLEAR_LEDS_ON_SHUTDOWN:
+        return
+    targets = []
+    seen = set()
+    for entry in running_entries:
+        cfg = entry.get("cfg") or {}
+        if not cfg.get("ssh_host"):
+            continue
+        robot_id = _extract_robot_id(cfg)
+        if not robot_id:
+            continue
+        key = (cfg["ssh_host"], robot_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        targets.append((entry["name"], cfg, robot_id))
+
+    if not targets:
+        return
+
+    logger.log(f"[RUN_ALL] Apagando LEDs en {len(targets)} robot(s)...")
+
+    def _clear_one(name, cfg, robot_id):
+        ssh_host = cfg["ssh_host"]
+        ssh_user = cfg.get("ssh_user", DEFAULT_SSH_USER)
+        led_payload = "{command: '{\"mode\": \"clear\"}'}"
+        remote_script = (
+            "source /opt/ros/jazzy/setup.bash 2>/dev/null; "
+            "[ -f ~/qupa_ws/install/setup.bash ] && source ~/qupa_ws/install/setup.bash 2>/dev/null; "
+            f"ros2 service call /{robot_id}/set qupa_msgs/srv/LEDCommand {shlex.quote(led_payload)}"
+        )
+        argv = [
+            "ssh",
+            "-o", "BatchMode=yes",
+            "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT_SEC}",
+            f"{ssh_user}@{ssh_host}",
+            f"bash -lc {shlex.quote(remote_script)}",
+        ]
+        try:
+            res = subprocess.run(
+                argv,
+                capture_output=True,
+                text=True,
+                timeout=CLEAR_LEDS_TIMEOUT_SEC,
+            )
+            if res.returncode == 0:
+                logger.log(f"  [OK] LEDs apagados en {robot_id} ({ssh_host})")
+            else:
+                err = (res.stderr or res.stdout or "").strip().splitlines()
+                tail = err[-1] if err else f"código {res.returncode}"
+                logger.log(f"  [AVISO] No se pudieron apagar LEDs en {robot_id} ({ssh_host}): {tail}")
+        except Exception as exc:
+            logger.log(f"  [AVISO] Timeout/error apagando LEDs en {robot_id} ({ssh_host}): {exc}")
+
+    threads = []
+    for name, cfg, robot_id in targets:
+        t = threading.Thread(target=_clear_one, args=(name, cfg, robot_id), daemon=True)
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join(timeout=CLEAR_LEDS_TIMEOUT_SEC + 1.0)
+
+
 def _shutdown_all(running_entries: list, logger: _ConsoleLogger, exp_id: str = "", out_dir: str = ""):
     logger.log("\n[RUN_ALL] Deteniendo todos los procesos en simultáneo...")
 
@@ -506,6 +602,7 @@ def _shutdown_all(running_entries: list, logger: _ConsoleLogger, exp_id: str = "
                 except Exception:
                     pass
 
+    _clear_robot_leds_ssh(running_entries, logger)
     logger.log("[RUN_ALL] Apagado completo.")
 
 

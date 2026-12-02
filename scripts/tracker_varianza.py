@@ -30,7 +30,7 @@ GRAFICAR_TRAYECTORIA_COMO_LINEA = True              # True: Grafica trayectoria 
 # =============================================================================
 # --- Imágenes ---
 GUARDAR_IMAGEN          = 2                 # 0: No guardar, 1: Guardar solo Varianza, 2: Guardar Varianza + Trayectoria
-DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_3/P_2/Varianza" # Directorio donde se almacenarán las capturas
+DIRECTORIO_GUARDADO     = "Resultados/Case_1/Exp_1/P_4/Varianza" # Directorio donde se almacenarán las capturas
 NOMBRE_BASE             = "Qa"              # Prefijo de la imagen guardada. (Ej: 'Qa' genera 'Qa1.png', 'Qa2.png')
 
 # --- Datos CSV ---
@@ -359,7 +359,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--end-pattern', type=str, default=DEFAULT_END_PATTERN)
     parser.add_argument('--inactivity-timeout', type=float, default=AUTO_CLOSE_TIME)
+    parser.add_argument('--out-dir', type=str, default=None, help='Carpeta destino para guardar imágenes y CSV de varianza.')
+    parser.add_argument('--csv-dir', type=str, default=None, help='Carpeta opcional independiente para los CSV de varianza.')
     args = parser.parse_args()
+
+    effective_img_dir = args.out_dir if args.out_dir else DIRECTORIO_GUARDADO
+    effective_csv_dir = args.csv_dir if args.csv_dir else (args.out_dir if args.out_dir else DIRECTORIO_GUARDADO_CSV)
 
     maestros_filter = parse_maestros_arg(FILTRO_MAESTROS)
 
@@ -477,8 +482,8 @@ def main():
 
     # --- GUARDADO INDEPENDIENTE DE IMÁGENES ---
     if GUARDAR_IMAGEN > 0:
-        os.makedirs(DIRECTORIO_GUARDADO, exist_ok=True)
-        print(f"\n[Tracker Varianza] [+] Generando y guardando imágenes en background en: {DIRECTORIO_GUARDADO}")
+        os.makedirs(effective_img_dir, exist_ok=True)
+        print(f"\n[Tracker Varianza] [+] Generando y guardando imágenes en background en: {effective_img_dir}")
         
         for m_name, data_m in data_maestros.items():
             if not data_m['vars']: # Solo guardamos si el maestro registró datos de varianza
@@ -502,7 +507,7 @@ def main():
             dibujar_canvas(m_name, fig_save, ax_m_save, ax_t1_save, data_m, GUARDAR_IMAGEN, current_subsampling, ax_t2_save)
             
             sufijo = _extraer_sufijo_maestro(m_name)
-            ruta_imagen = os.path.join(DIRECTORIO_GUARDADO, f"{NOMBRE_BASE}{sufijo}.png")
+            ruta_imagen = os.path.join(effective_img_dir, f"{NOMBRE_BASE}{sufijo}.png")
             
             fig_save.savefig(ruta_imagen, bbox_inches='tight', dpi=150)
             plt.close(fig_save) # Liberamos la memoria de la figura guardada
@@ -511,7 +516,7 @@ def main():
 
     # --- GUARDADO INDEPENDIENTE DE CSVs ---
     if GUARDAR_CSV:
-        guardar_csvs_varianza(data_maestros, DIRECTORIO_GUARDADO_CSV, NOMBRE_BASE_CSV)
+        guardar_csvs_varianza(data_maestros, effective_csv_dir, NOMBRE_BASE_CSV)
 
     # --- LÓGICA DE CIERRE GUI ---
     if maestro_figs and MOSTRAR_TRAYECTORIA > 0:

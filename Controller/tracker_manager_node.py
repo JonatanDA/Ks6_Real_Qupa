@@ -7,6 +7,7 @@
 #   subprocesos con stdin=subprocess.PIPE y les reenvía por stdin cada línea recibida
 #   en /ks6/telemetry_init (RELIABLE + TRANSIENT_LOCAL) y /ks6/telemetry (RELIABLE),
 #   manteniendo los 9 scripts tracker_*.py y evaluator_*.py 100% intactos.
+#   Incluye resaltado en tiempo real de eventos de CHOQUE con contador, hora y tick.
 
 import json
 import os
@@ -53,6 +54,9 @@ class TrackerManagerNode(Node):
         self.tracker_activity = {}
         self.end_received = False
         self.shutdown_complete = False
+        self.last_timer_tick = None
+        self.collision_count = 0
+        self._use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)())
 
         trackers_cfg = []
         if self.config_file and os.path.exists(self.config_file):
@@ -169,13 +173,35 @@ class TrackerManagerNode(Node):
             except FileNotFoundError as e:
                 self._log(f"[Gestor] Error al lanzar {script_rel}: {e}", 0)
 
+    def _format_collision_banner(self, subline: str) -> str:
+        self.collision_count += 1
+        now_str = time.strftime("%H:%M:%S")
+        tick_str = f"Timer={self.last_timer_tick}" if self.last_timer_tick is not None else "Timer=?"
+        banner = (
+            "=================================================================\n"
+            f" [CHOQUE #{self.collision_count} | {now_str} | {tick_str}] {subline.strip()}\n"
+            "=================================================================\n"
+        )
+        if self._use_ansi:
+            return f"\033[1;91m{banner}\033[0m"
+        return banner
+
     def _forward_line(self, raw_data: str):
         if raw_data is None:
             return
         for subline in str(raw_data).splitlines():
+            stripped = subline.strip()
+            if stripped.startswith("Timer="):
+                self.last_timer_tick = stripped.split("=", 1)[1].strip()
+
             line_with_nl = subline + "\n"
+            is_collision = "CHOQUE" in subline.upper()
+
             with self.print_lock:
-                sys.stdout.write(line_with_nl)
+                if is_collision:
+                    sys.stdout.write(self._format_collision_banner(subline))
+                else:
+                    sys.stdout.write(line_with_nl)
                 sys.stdout.flush()
 
             with self.stdin_lock:
@@ -211,13 +237,16 @@ class TrackerManagerNode(Node):
             f"[+] Esperando a que los trackers finalicen sus tareas (Timeout: {int(self.max_idle_timeout_sec)}s)...",
             1,
         )
+        wait_start = time.time()
         while self.tracker_procs:
             for p in list(self.tracker_procs):
                 if p.poll() is not None:
                     self.tracker_procs.remove(p)
                     continue
 
-                last_active = self.tracker_activity.get(p.pid, time.time())
+                # Reiniciar referencia de inactividad al recibir End_simulation para no matar
+                # trackers silenciosos (ej. tracker_trayectory / tracker_paciencia) tras corridas > 240s
+                last_active = max(self.tracker_activity.get(p.pid, wait_start), wait_start)
                 if self.auto_stop_on_end and (time.time() - last_active) > self.max_idle_timeout_sec:
                     self._log(f"\n[!] ERROR: Tracker PID:{p.pid} congelado. Matando...", 0)
                     p.terminate()
@@ -228,10 +257,12 @@ class TrackerManagerNode(Node):
                     self.tracker_procs.remove(p)
             time.sleep(0.5)
 
-        self._log("\n[+] Todos los procesos y trackers han finalizado.", 1)
+        self._log(f"\n[+] Resumen de colisiones detectadas: {self.collision_count}", 1)
+        self._log("[+] Todos los procesos y trackers han finalizado.", 1)
         self.shutdown_complete = True
 
     def terminate_all_trackers(self):
+        self._log(f"\n[+] Resumen de colisiones detectadas: {self.collision_count}", 1)
         with self.stdin_lock:
             for p in self.tracker_procs:
                 try:

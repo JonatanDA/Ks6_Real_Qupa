@@ -20,6 +20,7 @@ import re
 import math
 import queue
 import threading
+import argparse
 import os
 import matplotlib.pyplot as plt
 
@@ -40,7 +41,7 @@ PLOT_SUPERPUESTAS       = True                                    # (Aplica para
 # ---------- CONFIGURACIÓN DE GUARDADO DE DATOS ----------
 # =============================================================================
 SAVE_IMAGES             = True                                    # True: Guarda capturas de las gráficas de comparación automáticamente
-IMAGE_DIR               = "Resultados/Case_1/Exp_3/P_2/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
+IMAGE_DIR               = "Resultados/Case_1/Exp_2/P_6/Calidad_Imitacion"    # (Aplica si SAVE_IMAGES=True) Directorio de guardado
 
 # =============================================================================
 # ---------- CONFIGURACIÓN DEL TRACKER Y SISTEMA ----------
@@ -513,6 +514,13 @@ def stdin_reader(q, stop_event):
     finally: stop_event.set()
 
 def main():
+    global IMAGE_DIR
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--out-dir', type=str, default=None, help='Carpeta destino para guardar imágenes de calidad de imitación.')
+    args, _ = parser.parse_known_args()
+    if args.out_dir:
+        IMAGE_DIR = args.out_dir
+
     if SAVE_IMAGES: os.makedirs(IMAGE_DIR, exist_ok=True)
     q = queue.Queue()
     stop_event = threading.Event()
