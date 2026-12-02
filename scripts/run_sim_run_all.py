@@ -125,16 +125,16 @@ LAUNCH_CONFIG = {
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 180",
-        "delay_s": 0.0,
-        "enabled": False,
-    },
-    "qupa_48": {
-        "ip": "192.168.0.114",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu --imitation_angle -120",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 90",
         "delay_s": 0.0,
         "enabled": True,
     },
+    # "qupa_48": {
+    #     "ip": "192.168.0.114",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu --imitation_angle 90",
+    #     "delay_s": 0.0,
+    #     "enabled": True,
+    # },
     "master_D2": {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura cuadrado --no_imu",
