@@ -84,7 +84,7 @@ VIDEO_DIR       = "Resultados/Robots/Qupa/Ks3/CamposVectoriales/octagono/Traject
 CSV_DIR         = "Resultados/Case_1/Exp_3/P_2/Data"               # Carpeta por defecto donde se guardan los CSV (sobrescribible con --csv-dir / --out-dir)
 
 # --- Posición inicial de la ventana en pantalla (píxeles; None = posición automática) ---
-VENTANA_POS_X   = 235                                             # Coordenada X en píxeles (pantalla 1920x1080)
+VENTANA_POS_X   = 1215                                             # Coordenada X en píxeles (pantalla 1920x1080)
 VENTANA_POS_Y   = 280                                              # Coordenada Y en píxeles (pantalla 1920x1080)
 
 # --- Video ---

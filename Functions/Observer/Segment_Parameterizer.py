@@ -293,6 +293,7 @@ class SegmentParameterizer:
     @classmethod
     def create_params(cls, distancias, angulos, valid_cols, valid_segments):
         structure_values = []
+        structure_valid = []
         structure_type = None
 
         if cls.LOG_PARAMS == 1:
@@ -313,19 +314,21 @@ class SegmentParameterizer:
             # Si no es el primer segmento, insertamos siempre el ángulo de esquina entre el tramo i-1 y el tramo i
             if i > 0 and angulo is not None:
                 structure_values.append(angulo)
+                structure_valid.append(True)
                 if structure_type is None:
                     structure_type = 1
 
-            # Solo insertamos la distancia si el segmento fue visto de principio a fin (válido)
-            if is_segment_valid:
-                structure_values.append(distancia)
-                if structure_type is None:
-                    structure_type = 0
+            # Conservamos también primer/último segmento parcial marcando su bandera de validez (True/False)
+            structure_values.append(distancia)
+            structure_valid.append(bool(is_segment_valid))
+            if structure_type is None:
+                structure_type = 0
 
             # Lógica exclusiva para impresión visual limpia
             if cls.LOG_PARAMS == 1:
                 ang_str = "nil" if (i == 0 or angulo is None) else f"{cls.fmt_f(angulo, 2)}°"
-                dist_str = f"{cls.fmt_f(distancia, 2)} cm" if is_segment_valid else "nil"
+                tag_v = "" if is_segment_valid else " [parcial]"
+                dist_str = f"{cls.fmt_f(distancia, 2)} cm{tag_v}"
 
                 if ang_str != "nil" or dist_str != "nil":
                     cls.sys_log(
@@ -337,7 +340,8 @@ class SegmentParameterizer:
 
         vector_packet = {
             'type': structure_type,
-            'value': structure_values
+            'value': structure_values,
+            'valid': structure_valid,
         }
         math_helper.init_vector_history(vector_packet)
 

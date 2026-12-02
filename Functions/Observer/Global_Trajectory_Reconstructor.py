@@ -149,15 +149,20 @@ class GlobalTrajectoryReconstructor:
             return False
         if len(ng1["values"]) != len(ng2["values"]):
             return False
+        v1_mask = ng1.get("valid")
+        v2_mask = ng2.get("valid")
         for k in range(len(ng1["values"])):
             is_dist = (
                 (k % 2 == 0)
                 if (ng1["start_type"] == 0)
                 else ((k % 2 != 0) if (ng1["start_type"] == 1) else False)
             )
+            v_type = "D" if is_dist else "A"
             tol_cfg = cfg.get("CONFIG", {})
             tol = tol_cfg.get("TOL_DIST", 15) if is_dist else tol_cfg.get("TOL_ANG", 15)
-            if abs(ng1["values"][k] - ng2["values"][k]) > tol:
+            ok1 = bool(v1_mask[k]) if (isinstance(v1_mask, list) and k < len(v1_mask)) else True
+            ok2 = bool(v2_mask[k]) if (isinstance(v2_mask, list) and k < len(v2_mask)) else True
+            if not math_helper.values_match(ng1["values"][k], ng2["values"][k], v_type, tol, ok1, ok2):
                 return False
         return True
 
@@ -183,15 +188,18 @@ class GlobalTrajectoryReconstructor:
                     is_pure = False
                     break
 
+        val_mask = math_helper.clone_valid(struct.get("valid"), vals)
         for i in range(len(vals) - cls.NGRAM_SIZE + 1):
             ngr_vals = []
+            ngr_valid = []
             for k in range(cls.NGRAM_SIZE):
                 ngr_vals.append(vals[i + k])
+                ngr_valid.append(val_mask[i + k])
 
             is_v1_dist = (i % 2 == 0) if is_dist_first else (i % 2 != 0)
             p_type = 0 if is_v1_dist else 1
 
-            ngrams.append({"values": ngr_vals, "start_type": p_type, "is_pure": is_pure})
+            ngrams.append({"values": ngr_vals, "valid": ngr_valid, "start_type": p_type, "is_pure": is_pure})
 
         return ngrams, is_pure
 
@@ -339,8 +347,11 @@ class GlobalTrajectoryReconstructor:
         return max_freq * cls.ARBITER_CONFIG.get("RUIDO_UMBRAL_RELATIVO", 0)
 
     @classmethod
-    def check_subset_match(cls, long_val, short_val, start_idx, long_type, short_type, cfg):
-        return math_helper.check_vector_subset_match(long_val, short_val, start_idx, long_type, short_type, cfg, 1.0)
+    def check_subset_match(cls, long_val, short_val, start_idx, long_type, short_type, cfg, long_valid=None, short_valid=None):
+        return math_helper.check_vector_subset_match(
+            long_val, short_val, start_idx, long_type, short_type, cfg, 1.0,
+            long_valid=long_valid, short_valid=short_valid
+        )
 
     @classmethod
     def reduce_fragments_pool(cls, pool, cfg):
@@ -371,6 +382,8 @@ class GlobalTrajectoryReconstructor:
                                     current_target["type"],
                                     candidate["type"],
                                     cfg,
+                                    long_valid=current_target.get("valid"),
+                                    short_valid=candidate.get("valid"),
                                 ):
                                     c1 = current_target.get("count") or 1
                                     c2 = candidate.get("count") or 1
@@ -378,11 +391,14 @@ class GlobalTrajectoryReconstructor:
 
                                     for k in range(len(candidate["value"])):
                                         t_idx = start_idx + k
-                                        for val in candidate["hist"][k]:
-                                            current_target["hist"][t_idx].append(val)
-                                        current_target["value"][t_idx] = math_helper.calculate_stat(
-                                            current_target["hist"][t_idx], cls.COMBINE_METHOD
+                                        h_out, val_out, v_out = math_helper.combine_element_histories(
+                                            current_target["hist"][t_idx], candidate["hist"][k],
+                                            current_target["valid"][t_idx], candidate["valid"][k],
+                                            cls.COMBINE_METHOD,
                                         )
+                                        current_target["hist"][t_idx] = h_out
+                                        current_target["value"][t_idx] = val_out
+                                        current_target["valid"][t_idx] = v_out
 
                                     current_target["count"] = divisor
                                     if "consumed_ids" not in current_target:
@@ -407,6 +423,8 @@ class GlobalTrajectoryReconstructor:
     @classmethod
     def calculate_overlap(cls, s1, s2, min_ov, cfg):
         len1, len2 = len(s1["value"]), len(s2["value"])
+        v1_mask = math_helper.clone_valid(s1.get("valid"), s1["value"])
+        v2_mask = math_helper.clone_valid(s2.get("valid"), s2["value"])
         max_ov = min(len1, len2)
         for ov in range(max_ov, min_ov - 1, -1):
             match = True
@@ -417,10 +435,11 @@ class GlobalTrajectoryReconstructor:
                 if t1 != t2:
                     match = False
                     break
-                diff = abs(s1["value"][idx1] - s2["value"][idx2])
                 tol_cfg = cfg.get("CONFIG", {})
                 tol = tol_cfg.get("TOL_ANG", 15) if t1 == "A" else tol_cfg.get("TOL_DIST", 15)
-                if diff > tol:
+                if not math_helper.values_match(
+                    s1["value"][idx1], s2["value"][idx2], t1, tol, v1_mask[idx1], v2_mask[idx2]
+                ):
                     match = False
                     break
             if match:
@@ -434,28 +453,29 @@ class GlobalTrajectoryReconstructor:
 
         new_vals = []
         new_hist = []
+        new_valid = []
 
         for k in range(len(s1["value"]) - overlap):
             new_vals.append(s1["value"][k])
-            h_copy = [val for val in s1["hist"][k]]
-            new_hist.append(h_copy)
+            new_hist.append([val for val in s1["hist"][k]])
+            new_valid.append(bool(s1["valid"][k]))
 
         for k in range(overlap):
             idx1 = len(s1["value"]) - overlap + k
             idx2 = k
-            h_combined = []
-            for val in s1["hist"][idx1]:
-                h_combined.append(val)
-            for val in s2["hist"][idx2]:
-                h_combined.append(val)
-            stat_val = math_helper.calculate_stat(h_combined, cls.COMBINE_METHOD)
+            h_combined, stat_val, v_out = math_helper.combine_element_histories(
+                s1["hist"][idx1], s2["hist"][idx2],
+                s1["valid"][idx1], s2["valid"][idx2],
+                cls.COMBINE_METHOD,
+            )
             new_vals.append(stat_val)
             new_hist.append(h_combined)
+            new_valid.append(v_out)
 
         for k in range(overlap, len(s2["value"])):
             new_vals.append(s2["value"][k])
-            h_copy = [val for val in s2["hist"][k]]
-            new_hist.append(h_copy)
+            new_hist.append([val for val in s2["hist"][k]])
+            new_valid.append(bool(s2["valid"][k]))
 
         combined_id = s1["id"] + "+" + s2["id"]
         new_count = (s1.get("count") or 1) + (s2.get("count") or 1)
@@ -470,6 +490,7 @@ class GlobalTrajectoryReconstructor:
         return {
             "value": new_vals,
             "hist": new_hist,
+            "valid": new_valid,
             "type": s1["type"],
             "id": combined_id,
             "count": new_count,
@@ -483,10 +504,12 @@ class GlobalTrajectoryReconstructor:
         for v in pool:
             nv = [val for val in v["value"]]
             nh = math_helper.clone_hist(v.get("hist"), nv)
+            nval = math_helper.clone_valid(v.get("valid"), nv)
             c_ids = {id_k: id_v for id_k, id_v in (v.get("consumed_ids") or {}).items()}
             new_pool.append({
                 "value": nv,
                 "hist": nh,
+                "valid": nval,
                 "type": v["type"],
                 "id": v["id"],
                 "count": v.get("count"),

@@ -65,9 +65,13 @@ class ParameterStorage:
         return math_helper.get_val_type(struct_type, index)
 
     def check_match(self, long_dat, short_dat, start_idx, cfg):
+        math_helper.init_vector_history(long_dat)
+        math_helper.init_vector_history(short_dat)
         return math_helper.check_vector_subset_match(
             long_dat['value'], short_dat['value'], start_idx,
-            long_dat['type'], short_dat['type'], cfg, 1.5
+            long_dat['type'], short_dat['type'], cfg, 1.5,
+            long_valid=long_dat.get('valid'),
+            short_valid=short_dat.get('valid'),
         )
 
     def merge_into_buffer(self, buffer, new_dat, cfg, do_modify):
@@ -88,9 +92,14 @@ class ParameterStorage:
                         new_total = c1 + c2
 
                         for k in range(len(exist['value'])):
-                            for val in new_dat['hist'][k]:
-                                exist['hist'][k].append(val)
-                            exist['value'][k] = math_helper.calculate_stat(exist['hist'][k], self.COMBINE_METHOD)
+                            h_out, val_out, v_out = math_helper.combine_element_histories(
+                                exist['hist'][k], new_dat['hist'][k],
+                                exist['valid'][k], new_dat['valid'][k],
+                                self.COMBINE_METHOD,
+                            )
+                            exist['hist'][k] = h_out
+                            exist['value'][k] = val_out
+                            exist['valid'][k] = v_out
                         exist['count'] = new_total
                         if 'same_size_merges' not in exist:
                             exist['same_size_merges'] = []
@@ -109,18 +118,26 @@ class ParameterStorage:
 
                             merged_values = []
                             merged_hist = []
+                            merged_valid = []
                             for k in range(len(new_dat['value'])):
-                                h_list = []
-                                for val in new_dat['hist'][k]:
-                                    h_list.append(val)
                                 if k >= start_idx and k < start_idx + len(exist['value']):
                                     e_idx = k - start_idx
-                                    for val in exist['hist'][e_idx]:
-                                        h_list.append(val)
-                                merged_hist.append(h_list)
-                                merged_values.append(math_helper.calculate_stat(h_list, self.COMBINE_METHOD))
+                                    h_out, val_out, v_out = math_helper.combine_element_histories(
+                                        new_dat['hist'][k], exist['hist'][e_idx],
+                                        new_dat['valid'][k], exist['valid'][e_idx],
+                                        self.COMBINE_METHOD,
+                                    )
+                                    merged_hist.append(h_out)
+                                    merged_values.append(val_out)
+                                    merged_valid.append(v_out)
+                                else:
+                                    h_list = list(new_dat['hist'][k])
+                                    merged_hist.append(h_list)
+                                    merged_values.append(math_helper.calculate_stat(h_list, self.COMBINE_METHOD))
+                                    merged_valid.append(bool(new_dat['valid'][k]))
                             exist['value'] = merged_values
                             exist['hist'] = merged_hist
+                            exist['valid'] = merged_valid
                             exist['type'] = new_dat['type']
                             exist['count'] = new_total
                             if 'diff_size_merges' not in exist:
@@ -142,9 +159,14 @@ class ParameterStorage:
 
                             for k in range(len(new_dat['value'])):
                                 e_idx = start_idx + k
-                                for val in new_dat['hist'][k]:
-                                    exist['hist'][e_idx].append(val)
-                                exist['value'][e_idx] = math_helper.calculate_stat(exist['hist'][e_idx], self.COMBINE_METHOD)
+                                h_out, val_out, v_out = math_helper.combine_element_histories(
+                                    exist['hist'][e_idx], new_dat['hist'][k],
+                                    exist['valid'][e_idx], new_dat['valid'][k],
+                                    self.COMBINE_METHOD,
+                                )
+                                exist['hist'][e_idx] = h_out
+                                exist['value'][e_idx] = val_out
+                                exist['valid'][e_idx] = v_out
                             exist['count'] = new_total
                             if 'diff_size_merges' not in exist:
                                 exist['diff_size_merges'] = []
@@ -181,8 +203,9 @@ class ParameterStorage:
         else:
             new_v = [v for v in new_dat['value']]
             new_h = math_helper.clone_hist(new_dat.get('hist'), new_v)
+            new_val_mask = math_helper.clone_valid(new_dat.get('valid'), new_v)
             entry = {
-                'value': new_v, 'hist': new_h, 'type': new_dat['type'], 'count': 1,
+                'value': new_v, 'hist': new_h, 'valid': new_val_mask, 'type': new_dat['type'], 'count': 1,
                 'id': new_dat['id'], 'consumed_ids': {new_dat['id']: True},
                 'same_size_merges': [], 'diff_size_merges': [],
                 'decay_lvl1_count': 0, 'decay_lvl2_count': 0, 'decay_lvl3_count': 0
@@ -246,12 +269,14 @@ class ParameterStorage:
         structure_values = None
         structure_type = None
         hist_in = None
+        valid_in = None
 
-        # Si ya viene como vector limpio {'type': 0/1, 'value': [...]} desde SegmentParameterizer
+        # Si ya viene como vector limpio {'type': 0/1, 'value': [...], 'valid': [...]} desde SegmentParameterizer
         if isinstance(params, dict) and 'value' in params and params.get('type') is not None:
             structure_values = params['value']
             structure_type = params['type']
             hist_in = params.get('hist')
+            valid_in = params.get('valid')
         else:
             # Retrocompatibilidad por si en algún punto se envían tuplas [dist, ang, col_id]
             if len(params) == 0:
@@ -284,28 +309,29 @@ class ParameterStorage:
             return 0, 0, 0
 
         if structure_type is not None:
-            # Validación de distancia mínima por segmento usando CONFIG['TOL_DIST'] / 2:
-            # si algún componente de distancia ("D") es menor a TOL_DIST / 2, se descarta el fragmento.
+            # Validación de distancia mínima por segmento usando CONFIG['TOL_DIST'] / 3:
+            # si algún componente de distancia ("D") es menor a TOL_DIST / 3, se descarta el fragmento.
             tol_dist = None
             if isinstance(cfg, dict) and isinstance(cfg.get('CONFIG'), dict):
                 tol_dist = cfg['CONFIG'].get('TOL_DIST')
             if tol_dist is None:
                 tol_dist = 15.0
-            min_valid_dist = float(tol_dist) / 2.0
+            min_valid_dist = float(tol_dist) / 3.0
 
             for idx, val in enumerate(structure_values):
                 if self.get_val_type(structure_type, idx) == "D" and float(val) < min_valid_dist:
                     if self.PS_LOG_MODE >= 1:
                         self.log(
                             f"\n >> Fragmento ignorado: Distancia {self.fmt_f(float(val), 2)} cm "
-                            f"< umbral mínimo TOL_DIST/2 ({self.fmt_f(min_valid_dist, 2)} cm)."
+                            f"< umbral mínimo TOL_DIST/3 ({self.fmt_f(min_valid_dist, 2)} cm)."
                         )
                     return 0, 0, 0
 
             data_packet = {
                 'value': structure_values,
                 'type': structure_type,
-                'hist': hist_in
+                'hist': hist_in,
+                'valid': math_helper.clone_valid(valid_in, structure_values),
             }
             math_helper.init_vector_history(data_packet)
             if self.PS_LOG_MODE >= 1:
@@ -379,10 +405,11 @@ class ParameterStorage:
                             self.log("    - Guardado como NUEVO en memoria global.")
                         new_v = [v for v in local_dat['value']]
                         new_h = math_helper.clone_hist(local_dat.get('hist'), new_v)
+                        new_val_mask = math_helper.clone_valid(local_dat.get('valid'), new_v)
                         c_ids = {id_k: id_v for id_k, id_v in (local_dat.get('consumed_ids') or {}).items()}
 
                         entry = {
-                            'value': new_v, 'hist': new_h, 'type': local_dat['type'], 'count': local_dat['count'],
+                            'value': new_v, 'hist': new_h, 'valid': new_val_mask, 'type': local_dat['type'], 'count': local_dat['count'],
                             'id': local_dat['id'], 'consumed_ids': c_ids,
                             'same_size_merges': [], 'diff_size_merges': [],
                             'decay_lvl1_count': local_dat.get('decay_lvl1_count', 0),

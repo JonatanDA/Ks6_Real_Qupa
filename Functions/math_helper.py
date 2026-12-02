@@ -253,15 +253,57 @@ def simple_fmt(val_table):
 def init_vector_history(vec_struct):
     if not vec_struct or 'value' not in vec_struct or vec_struct['value'] is None:
         return vec_struct
+    n = len(vec_struct['value'])
     if 'hist' not in vec_struct or vec_struct['hist'] is None:
         vec_struct['hist'] = []
-    for i in range(len(vec_struct['value'])):
+    for i in range(n):
         if i >= len(vec_struct['hist']) or not vec_struct['hist'][i] or len(vec_struct['hist'][i]) == 0:
             if i < len(vec_struct['hist']):
                 vec_struct['hist'][i] = [float(vec_struct['value'][i])]
             else:
                 vec_struct['hist'].append([float(vec_struct['value'][i])])
+    if 'valid' not in vec_struct or not isinstance(vec_struct['valid'], list) or len(vec_struct['valid']) != n:
+        vec_struct['valid'] = [True] * n
     return vec_struct
+
+
+def clone_valid(valid_in, vals):
+    if isinstance(valid_in, list) and len(valid_in) == len(vals):
+        return [bool(v) for v in valid_in]
+    return [True] * len(vals)
+
+
+def values_match(v1, v2, v_type, tol, valid1=True, valid2=True):
+    """
+    Compara dos elementos alineados respetando segmentos extremos parciales (valid=False):
+      - Ángulos o ambos válidos: |v1 - v2| <= tol
+      - Uno válido y uno parcial (inválido): el parcial es cota inferior -> v_inv <= v_val + tol
+      - Ambos parciales (inválidos): siempre compatibles en distancia (el anclaje lo dan ángulos/tramos válidos)
+    """
+    if v_type == "A" or (valid1 and valid2):
+        return abs(v1 - v2) <= tol
+    if valid1 and not valid2:
+        return v2 <= (v1 + tol)
+    if not valid1 and valid2:
+        return v1 <= (v2 + tol)
+    return True
+
+
+def combine_element_histories(hist1, hist2, valid1=True, valid2=True, method="median"):
+    """
+    Combina dos historiales de un elemento alineado respetando validez:
+      - Válido + Inválido -> ignora el inválido, conserva el historial válido (resultado valid=True)
+      - Válido + Válido   -> combina historiales con mediana/media (resultado valid=True)
+      - Inválido + Inválido -> combina historiales con mediana/media (resultado valid=False)
+    """
+    if valid1 and not valid2:
+        h_out = list(hist1)
+        return h_out, calculate_stat(h_out, method), True
+    if not valid1 and valid2:
+        h_out = list(hist2)
+        return h_out, calculate_stat(h_out, method), True
+    h_out = list(hist1) + list(hist2)
+    return h_out, calculate_stat(h_out, method), bool(valid1 and valid2)
 
 
 # Clona profundamente una tabla de historial por elemento
@@ -284,7 +326,10 @@ def clone_hist(hist, fallback_values=None):
 
 
 # Verifica si 'short_val' encaja dentro de 'long_val' a partir de 'start_idx' (0-based) respetando paridad de tipo y tolerancias
-def check_vector_subset_match(long_val, short_val, start_idx, long_type, short_type, cfg, tol_mult=None):
+def check_vector_subset_match(
+    long_val, short_val, start_idx, long_type, short_type, cfg, tol_mult=None,
+    long_valid=None, short_valid=None
+):
     mult = tol_mult if tol_mult is not None else 1.0
     if get_val_type(long_type, start_idx) != get_val_type(short_type, 0):
         return False
@@ -294,9 +339,10 @@ def check_vector_subset_match(long_val, short_val, start_idx, long_type, short_t
     for k in range(len(short_val)):
         l_idx = start_idx + k
         v_type = get_val_type(short_type, k)
-        diff = abs(long_val[l_idx] - short_val[k])
         tol = (tol_a if (v_type == "A") else tol_d) * mult
-        if diff > tol:
+        v_long_ok = bool(long_valid[l_idx]) if (isinstance(long_valid, list) and l_idx < len(long_valid)) else True
+        v_short_ok = bool(short_valid[k]) if (isinstance(short_valid, list) and k < len(short_valid)) else True
+        if not values_match(long_val[l_idx], short_val[k], v_type, tol, v_long_ok, v_short_ok):
             return False
     return True
 

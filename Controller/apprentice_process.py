@@ -91,6 +91,7 @@ CONFIG = shared_config.get_controller_var("CONFIG", {
 #   "winfield"     -> Caso 0: WinfieldSegmenter + SegmentParameterizer(enable_merge=False) en 1 sola pasada
 IMITATION_METHOD = str(shared_config.get_controller_var("IMITATION_METHOD", "jonatan")).strip().lower()
 IMITATION_START_ANGLE_DEG = float(shared_config.get_controller_var("IMITATION_START_ANGLE_DEG", 0.0))
+MIN_SEGMENTS_BEHAVIOR = int(shared_config.get_controller_var("MIN_SEGMENTS_BEHAVIOR", 2))
 winfield_cfg = dict(shared_config.get_controller_var("winfield_cfg", {
     'max_displacement': 8.0,
     'sensitivity'     : 1.5,
@@ -148,7 +149,7 @@ def apply_injected_vars(vars_dict: dict):
     global speed_dem, speed_dem_g, MAX_PATIENCE, BASE_RESTORE, TIEMPO_RW_SEG, TIEMPO_RW_TICKS, current_patience
     global PATIENCE_LVL2_MULTIPLIER, DECAY_RATES, N_MAX_INTENTOS, intentos_redundantes
     global ENABLE_ACTIVE_LEARNING
-    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, winfield_cfg
+    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, MIN_SEGMENTS_BEHAVIOR, winfield_cfg
 
     this_mod = sys.modules[__name__]
     ctrl_mod = shared_config.get_active_controller_module()
@@ -168,6 +169,8 @@ def apply_injected_vars(vars_dict: dict):
             IMITATION_METHOD = str(getattr(ctrl_mod, "IMITATION_METHOD") or "jonatan").strip().lower()
         if hasattr(ctrl_mod, "IMITATION_START_ANGLE_DEG"):
             IMITATION_START_ANGLE_DEG = float(getattr(ctrl_mod, "IMITATION_START_ANGLE_DEG") or 0.0)
+        if hasattr(ctrl_mod, "MIN_SEGMENTS_BEHAVIOR"):
+            MIN_SEGMENTS_BEHAVIOR = int(getattr(ctrl_mod, "MIN_SEGMENTS_BEHAVIOR"))
         if hasattr(ctrl_mod, "winfield_cfg"):
             winfield_cfg = dict(getattr(ctrl_mod, "winfield_cfg"))
 
@@ -206,6 +209,8 @@ def apply_injected_vars(vars_dict: dict):
             IMITATION_METHOD = str(v or "jonatan").strip().lower()
         if k == "IMITATION_START_ANGLE_DEG":
             IMITATION_START_ANGLE_DEG = float(v)
+        if k == "MIN_SEGMENTS_BEHAVIOR":
+            MIN_SEGMENTS_BEHAVIOR = int(v)
         if CamposVectorialesMod is not None and hasattr(CamposVectorialesMod, k):
             setattr(CamposVectorialesMod, k, v)
         if ApprenticeEntriesMod is not None and hasattr(ApprenticeEntriesMod, k):
@@ -239,6 +244,7 @@ def apply_injected_vars(vars_dict: dict):
         ctrl_mod.BASE_RESTORE = BASE_RESTORE
         ctrl_mod.IMITATION_METHOD = IMITATION_METHOD
         ctrl_mod.IMITATION_START_ANGLE_DEG = IMITATION_START_ANGLE_DEG
+        ctrl_mod.MIN_SEGMENTS_BEHAVIOR = MIN_SEGMENTS_BEHAVIOR
         ctrl_mod.winfield_cfg = dict(winfield_cfg)
 
     shared_config.sync_from_controller(ctrl_mod, extra_targets=[this_mod])
@@ -363,10 +369,10 @@ def check_patience_and_reconstruct(only_decrement=False):
                 id_global_nuevo = num_previos + idx_nuevo
                 num_seg_fisicos = contar_segmentos_distancia(nuevo_comportamiento)
 
-                if num_seg_fisicos <= 2:
+                if num_seg_fisicos < MIN_SEGMENTS_BEHAVIOR:
                     logs_similitud.append(
                         f" -> Comportamiento candidato [{id_global_nuevo}] ignorado: "
-                        f"Eliminado debido a falta de información (Solo {num_seg_fisicos} segmentos)."
+                        f"Eliminado debido a falta de información (Solo {num_seg_fisicos} segmentos; mínimo={MIN_SEGMENTS_BEHAVIOR})."
                     )
                 else:
                     best_qi = -1.0
@@ -595,7 +601,7 @@ def _finalizar_single_shot(k, track, method_name):
     c4 = 3
 
 
-def process_single_observation(k, track):
+def process_single_observation(k, track, allow_patience_update=True):
     method = str(IMITATION_METHOD or "jonatan").strip().lower()
 
     if SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3:
@@ -654,7 +660,7 @@ def process_single_observation(k, track):
             track['params'], track['segmentos']['valid'], current_cfg
         )
 
-        if r_level and r_level > 0:
+        if allow_patience_update and r_level and r_level > 0:
             update_patience(r_level, r_count, history_decay_level)
     else:
         if SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3:
@@ -828,6 +834,16 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
         Print_tracker_paciencia(current_patience / float(ticks_per_second))
 
     if current_patience <= 0:
+        # Corte definitivo al agotar paciencia: procesar observaciones activas antes de reconstruir (sin extender paciencia)
+        for k_act in sorted(master_tracking.keys()):
+            track_act = master_tracking.get(k_act)
+            if track_act and not track_act.get('processed') and len(track_act.get('raw_x') or []) > 5:
+                process_single_observation(k_act, track_act, allow_patience_update=False)
+                track_act['processed'] = True
+                if k_act in srt_anterior_data:
+                    srt_anterior_data[k_act]['angle'] = None
+                    srt_anterior_data[k_act]['distance'] = None
+                    srt_anterior_data[k_act]['type'] = None
         check_patience_and_reconstruct(False)
         return updated_anterior_indices, True
 

@@ -90,6 +90,8 @@ ACTIVE_LEARNING_METHOD              = "estatico"
 IMITATION_METHOD                    = "jonatan"
 # Ángulo de orientación inicial (grados) antes de ejecutar el patrón aprendido (0.0 = desactivado / sin giro previo)
 IMITATION_START_ANGLE_DEG           = 0.0
+# Mínimo de segmentos de distancia para aceptar un comportamiento reconstruido (2 permite figuras parciales de 2 lados)
+MIN_SEGMENTS_BEHAVIOR               = 2
 back_threshold                      = 10
 front_threshold                     = 15
 max_tracking_distance               = 25
@@ -978,6 +980,7 @@ def _push_globals_to_process():
     apprentice_process.current_patience = int(MAX_PATIENCE)
     apprentice_process.IMITATION_METHOD = str(IMITATION_METHOD or "jonatan").strip().lower()
     apprentice_process.IMITATION_START_ANGLE_DEG = float(IMITATION_START_ANGLE_DEG)
+    apprentice_process.MIN_SEGMENTS_BEHAVIOR = int(MIN_SEGMENTS_BEHAVIOR)
     apprentice_process.winfield_cfg = dict(winfield_cfg)
     apprentice_entries.MAX_WAIT_TICKS = int(2 * ticks_per_second)
 
@@ -990,7 +993,7 @@ def _sync_globals_from_process():
     global PATIENCE_LVL2_MULTIPLIER, DECAY_RATES, ENABLE_RANDOM_WALK, TIEMPO_RW_SEG, N_MAX_INTENTOS
     global back_threshold, front_threshold, max_tracking_distance, porcentaje
     global SRP_LOG_MODE, UP_LOG_MODE, AL_LOG_MODE, DEBUG_EVASION
-    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, winfield_cfg
+    global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, MIN_SEGMENTS_BEHAVIOR, winfield_cfg
 
     ticks_per_second = apprentice_process.ticks_per_second
     max_time = apprentice_process.max_time
@@ -1020,6 +1023,7 @@ def _sync_globals_from_process():
     DEBUG_EVASION = apprentice_process.DEBUG_EVASION
     IMITATION_METHOD = apprentice_process.IMITATION_METHOD
     IMITATION_START_ANGLE_DEG = apprentice_process.IMITATION_START_ANGLE_DEG
+    MIN_SEGMENTS_BEHAVIOR = apprentice_process.MIN_SEGMENTS_BEHAVIOR
     winfield_cfg = dict(apprentice_process.winfield_cfg)
 
 
