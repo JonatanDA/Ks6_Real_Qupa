@@ -34,11 +34,23 @@ class GlobalTrajectoryReconstructor:
     # Si el sistema de captura descarta fragmentos con menos de 3 datos, subir este valor evita problemas de filtrado.
     NGRAM_SIZE = 3
 
-    # Solape mínimo independiente para el método rápido (Greedy / M1).
-    MIN_OVERLAP_M1 = 3
+    # Solape mínimo independiente para el método rápido (Greedy / M1) en fragmentos abiertos.
+    MIN_OVERLAP_M1 = 4
 
-    # Solape mínimo base para el método exhaustivo (Backtracking / M2).
-    MIN_OVERLAP_M2 = 3
+    # Solape mínimo base para el método exhaustivo (Backtracking / M2) en fragmentos abiertos.
+    MIN_OVERLAP_M2 = 4
+
+    # Error promedio normalizado máximo permitido dentro de un solape (0.0 a 1.0).
+    # Evita uniones "al límite de tolerancia" donde cada elemento entra raspando el 90-100% de TOL_DIST/TOL_ANG.
+    MAX_AVG_OVERLAP_ERR = 0.75
+
+    # Blindaje anti-híbridos para trayectorias ya cerradas:
+    # Si al menos uno de los dos fragmentos ya forma un ciclo cerrado (regresa al origen <= TOL_DIST),
+    # solo se permite fusionarlo con otro si el solape tiene >= MIN_CLOSED_OVERLAP elementos,
+    # cubre >= MIN_CLOSED_OVERLAP_RATIO del fragmento más corto, Y la fusión conserva el cierre 2D.
+    PROTECT_CLOSED_LOOPS = True
+    MIN_CLOSED_OVERLAP = 4
+    MIN_CLOSED_OVERLAP_RATIO = 0.65
 
     # ------------------------------------------------------------------------
     # 2. SEGURIDAD Y RENDIMIENTO (PROTECCIÓN CONTRA CONGELAMIENTOS)
@@ -427,9 +439,12 @@ class GlobalTrajectoryReconstructor:
         len1, len2 = len(s1["value"]), len(s2["value"])
         v1_mask = math_helper.clone_valid(s1.get("valid"), s1["value"])
         v2_mask = math_helper.clone_valid(s2.get("valid"), s2["value"])
+        tol_cfg = cfg.get("CONFIG", {}) if isinstance(cfg, dict) else {}
         max_ov = min(len1, len2)
         for ov in range(max_ov, min_ov - 1, -1):
             match = True
+            err_sum = 0.0
+            err_count = 0
             for k in range(ov):
                 idx1, idx2 = len1 - ov + k, k
                 t1 = cls.get_val_type(s1["type"], idx1)
@@ -437,14 +452,21 @@ class GlobalTrajectoryReconstructor:
                 if t1 != t2:
                     match = False
                     break
-                tol_cfg = cfg.get("CONFIG", {})
                 tol = tol_cfg.get("TOL_ANG", 15) if t1 == "A" else tol_cfg.get("TOL_DIST", 15)
+                ok1 = v1_mask[idx1]
+                ok2 = v2_mask[idx2]
                 if not math_helper.values_match(
-                    s1["value"][idx1], s2["value"][idx2], t1, tol, v1_mask[idx1], v2_mask[idx2]
+                    s1["value"][idx1], s2["value"][idx2], t1, tol, ok1, ok2
                 ):
                     match = False
                     break
-            if match:
+                if tol > 0 and (t1 == "A" or (ok1 and ok2)):
+                    err_sum += abs(s1["value"][idx1] - s2["value"][idx2]) / float(tol)
+                    err_count += 1
+            if match and err_count > 0 and cls.MAX_AVG_OVERLAP_ERR is not None:
+                if (err_sum / err_count) > cls.MAX_AVG_OVERLAP_ERR:
+                    match = False
+            if match and cls.is_merge_geometrically_valid(s1, s2, ov, cfg):
                 return ov
         return 0
 
@@ -668,6 +690,48 @@ class GlobalTrajectoryReconstructor:
             else 15.0
         )
         return dist_to_origin <= tol
+
+    # Verifica si el vector alcanza un cierre geométrico válido en algún punto de su recorrido (dist_count >= 3)
+    @classmethod
+    def has_closed_loop(cls, struct, cfg):
+        _, _, _, dist_count, step_history = math_helper.integrate_vector_2d(struct)
+        if dist_count < 3:
+            return False
+        tol = (
+            cfg["CONFIG"]["TOL_DIST"]
+            if (cfg and "CONFIG" in cfg and "TOL_DIST" in cfg["CONFIG"])
+            else 15.0
+        )
+        for step in step_history:
+            if step["v_type"] == "D" and step["dist_count"] >= 3 and step["dist_origin"] <= tol:
+                return True
+        return False
+
+    # Valida que una fusión candidata (s1 + s2 con solape ov) no contamine una trayectoria ya cerrada
+    @classmethod
+    def is_merge_geometrically_valid(cls, s1, s2, ov, cfg):
+        if ov <= 0:
+            return False
+        if not cls.PROTECT_CLOSED_LOOPS:
+            return True
+
+        c1 = cls.has_closed_loop(s1, cfg)
+        c2 = cls.has_closed_loop(s2, cfg)
+        if not c1 and not c2:
+            return True
+
+        if ov < cls.MIN_CLOSED_OVERLAP:
+            return False
+
+        min_len = min(len(s1["value"]), len(s2["value"]))
+        if min_len > 0 and (ov / float(min_len)) < cls.MIN_CLOSED_OVERLAP_RATIO:
+            return False
+
+        merged_preview = cls.merge_fragments(s1, s2, ov)
+        if not cls.has_closed_loop(merged_preview, cfg):
+            return False
+
+        return True
 
     # Recorta segmentos redundantes si el vector ya cerró naturalmente en el origen durante su primera vuelta
     @classmethod
@@ -954,10 +1018,12 @@ class GlobalTrajectoryReconstructor:
 
             copy_vals = [val for val in v["value"]]
             copy_hist = math_helper.clone_hist(v.get("hist"), copy_vals)
+            copy_valid = math_helper.clone_valid(v.get("valid"), copy_vals)
 
             raw_pool.append({
                 "value": copy_vals,
                 "hist": copy_hist,
+                "valid": copy_valid,
                 "type": v["type"],
                 "count": v.get("count", 1),
                 "id": frag_id,

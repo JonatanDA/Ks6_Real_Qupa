@@ -128,7 +128,7 @@ winfield_cfg = {
 
 # Métricas del módulo de reconstrucción: Global_Trajectory_Reconstructor.py y Parameter_Storage.py
 CONFIG = {
-    'TOL_DIST': 10,
+    'TOL_DIST': 7.5,
     'TOL_ANG' : 15,
 }
 
