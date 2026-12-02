@@ -261,11 +261,11 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
             'params': [
                 # [0.0, -30.0],
                 # [0.0, 30.0],
-                [distance_factor * 33.33, 29.0],
-                [distance_factor * 33.33, 90.0],
-                [distance_factor * 33.33, 53.0],
-                [distance_factor * 33.33, 74.0],
-                [distance_factor * 38.867, 84.0],
+                [distance_factor * 20.0, 29.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 53.0],
+                [distance_factor * 20.0, 74.0],
+                [distance_factor * 23.321, 84.0],
                 [0.0, 30.0],
             ],
         }
