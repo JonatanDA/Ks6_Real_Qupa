@@ -94,8 +94,8 @@ IMITATION_START_ANGLE_DEG           = 0.0
 MIN_SEGMENTS_BEHAVIOR               = 2
 back_threshold                      = 10
 front_threshold                     = 15
-max_tracking_distance               = 30
-porcentaje                          = 0.5
+max_tracking_distance               = 25
+porcentaje                          = 0.7
 
 # Métricas del módulo de ruido en cámara de blobs del aprendiz
 noise_cfg = {
@@ -133,10 +133,10 @@ CONFIG = {
 }
 
 # Banderas de loggeo
-SRP_LOG_MODE        = 0
-UP_LOG_MODE         = 2
-AL_LOG_MODE         = 0
-DEBUG_EVASION       = 0
+SRP_LOG_MODE        = 0  # Observación de maestros: 0=off, 1=maestro perdido/procesado + ciclos, 2=solo ciclos/cfg reconstructor, 3=todo (1+2)
+UP_LOG_MODE         = 2  # Paciencia y aprendizaje: 0=off, 1=inicio/fin de ciclo, 2=ciclos + [PACIENCIA] + similitud (recomendado), 3=ciclos + [PACIENCIA] sin similitud
+AL_LOG_MODE         = 3  # Active Learning: 0=off, 1=(sin uso), 2=distancias tick a tick ([ACTIVE LEARNING]), 3=solo alertas/cambios de estado (EVASION_*, PERSIGUIENDO_*)
+DEBUG_EVASION       = 0  # Evasión en move_to_coordinate: 0=off, 1=cambios de modo (NORMAL/GIRANDO/ARCO), 2=cambios + proximidad y ángulo tick a tick
 
 # Importación de módulos compartidos y submódulos del aprendiz (reciben automáticamente las variables de arriba)
 shared_config      = _require_any(["Functions.shared_config", "shared_config"])

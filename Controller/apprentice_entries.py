@@ -437,8 +437,12 @@ def store_relative_positions(
     if tracker_printer is not None:
         tracker_printer.Print_tracker_trayectory_data("trajectory", "Qupa4", 0, 0)
 
-    # Lectura de proximidad y colisiones
-    proximity = Sensors.proximidad(app, False)
+    # Lectura de proximidad y colisiones (usa max_val para evitar dilución por promedio)
+    prox_det_col = Sensors.proximidad(app, True)
+    proximity = [
+        float(prox_det_col['max_val']['valor']),
+        float(prox_det_col['max_val']['angulo']),
+    ]
     if proximity[0] < 1.0:
         app.srt_c1 = 0
         srt_c1 = 0
@@ -456,19 +460,25 @@ def store_relative_positions(
     # FASE 0: EJECUCIÓN DE ODOMETRÍA, OBSTÁCULOS Y SUPERVIVENCIA (SP)
     # =========================================================================
     if app.motion_active:
-        prox_data = Sensors.proximidad(app, False)
+        prox_det_sp = Sensors.proximidad(app, True)
         app.obs_stop_flag = False
 
-        is_object_critical    = (prox_data[0] > 0.9)
         evadiendo_hacia_atras = (app.last_motion_marker[0] < 0)
+        dir_max_val = 0.0
+        dir_max_ang = 0.0
+        for s in prox_det_sp['lista']:
+            s_val = float(s['valor'])
+            s_ang = float(s['angulo'])
+            in_dir = (abs(s_ang) >= 135.0) if evadiendo_hacia_atras else (abs(s_ang) <= 45.0)
+            if in_dir and s_val > dir_max_val:
+                dir_max_val = s_val
+                dir_max_ang = s_ang
+
+        prox_data = [dir_max_val, dir_max_ang]
+        is_object_critical = (dir_max_val > 0.9)
 
         if is_object_critical:
-            if evadiendo_hacia_atras:
-                if abs(prox_data[1]) >= 135.0:
-                    app.obs_stop_flag = True
-            else:
-                if abs(prox_data[1]) <= 45.0:
-                    app.obs_stop_flag = True
+            app.obs_stop_flag = True
 
         if app.obs_stop_flag:
             app.current_wait_ticks += 1
@@ -594,7 +604,11 @@ def store_relative_positions(
         )
 
         if al_result:
-            prox_data = Sensors.proximidad(app, False)
+            prox_det_al = Sensors.proximidad(app, True)
+            prox_data = [
+                float(prox_det_al['max_val']['valor']),
+                float(prox_det_al['max_val']['angulo']),
+            ]
             is_prox_critical = (prox_data[0] > al_result['prox_threshold'])
             is_cam_critical  = (al_result['closest_dist'] < al_result['front_threshold'])
 
