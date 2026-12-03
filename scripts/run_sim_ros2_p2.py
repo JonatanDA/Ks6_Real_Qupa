@@ -23,7 +23,7 @@ CONFIG_JSON_PATH = f"/tmp/ks6_trackers_config_p2_{os.getpid()}.json"
 # la telemetría de uno de estos, la ventana simplemente se quedará esperando.
 TRACKERS = [
     {"script": "scripts/tracker_trayectory.py", "args": []},
-    {"script": "scripts/tracker_paciencia.py", "args": []},
+    # {"script": "scripts/tracker_paciencia.py", "args": []},  # Desactivado por defecto
     {"script": "scripts/tracker_calidad_imitacion.py", "args": []},
     {"script": "scripts/tracker_varianza.py", "args": []},
 ]
