@@ -55,6 +55,7 @@ porcentaje                          = get_controller_var("porcentaje", 1.0)
 ENABLE_ANGLE_ALIGN                  = bool(get_controller_var("ENABLE_ANGLE_ALIGN", True))
 ALIGN_ANGLE_THRESHOLD               = float(get_controller_var("ALIGN_ANGLE_THRESHOLD", 30.0))
 ALIGN_STEP_ANGLE                    = float(get_controller_var("ALIGN_STEP_ANGLE", 30.0))
+AL_MIN_TURN_ANGLE_DEG               = float(get_controller_var("AL_MIN_TURN_ANGLE_DEG", 20.0))
 
 AL_USE_IR_EVASION                   = bool(get_controller_var("AL_USE_IR_EVASION", False))
 AL_EVASION_WAIT_SECONDS             = float(get_controller_var("AL_EVASION_WAIT_SECONDS", 2.0))
@@ -244,6 +245,10 @@ _SHARED_VAR_NAMES = (
     "IMU_TURN_EARLY_STOP_DEG",
     "IMU_ADAPTIVE_EARLY_STOP",
     "IMU_RETARE_EACH_SEGMENT",
+    "IMU_RETARE_EACH_SEGMENT_APPRENTICE",
+    "IMU_SETTLE_S_APPRENTICE",
+    "IMU_TURN_PAUSE_S_APPRENTICE",
+    "IMU_TARE_TIMEOUT_S_APPRENTICE",
     "IMU_TURN_PAUSE_S",
     "IMU_SETTLE_S",
     "IMU_TARE_TIMEOUT_S",

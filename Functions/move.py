@@ -35,19 +35,7 @@ except ImportError:
 #   - Si el ID no está en ROBOT_V_REAL, se usa `v_real` como respaldo por defecto.
 #   - Si el resultado es 0.0, se usa directamente la velocidad pedida (speed_d).
 ROBOT_V_REAL = {
-    
-    "qupa_48": [
-        (3.000, 7.50),
-        (3.250, 12.50),
-        (3.500, 12.87),
-        (3.750, 13.00),
-        (4.000, 13.50),
-        (4.250, 14.12),
-        (5.188, 14.50),
-        (6.125, 15.00),
-        (7.062, 15.25),
-        (8.000, 15.75),
-    ],
+    "qupa_48": 15.3,   # @ vel_lin = 7.0 cm/s (0.07 m/s, 82% PWM, ~7.7V)
 
     "qupa_7E": [
         (3.000, 7.50),
@@ -161,10 +149,13 @@ IMU_TURN_EARLY_STOP_DEG        = 15.0    # ° iniciales antes de la meta para ab
 IMU_ADAPTIVE_EARLY_STOP        = True    # corrige early_stop con el sobrepaso medido en cada giro
 IMU_RETARE_EACH_SEGMENT            = True    # Respaldo general (scripts CLI / uso genérico)
 IMU_RETARE_EACH_SEGMENT_MASTER     = True    # True: el maestro re-encera en cada vértice + pausa de frenado
-IMU_RETARE_EACH_SEGMENT_APPRENTICE = False   # False: el aprendiz evita tare/pausa por segmento para reaccionar rápido
-IMU_TURN_PAUSE_S               = 0.5     # s quieto tras frenar el giro (solo si IMU_RETARE_EACH_SEGMENT=True)
-IMU_SETTLE_S                   = 0.3     # s de estabilización tras cada tare (solo si IMU_RETARE_EACH_SEGMENT=True)
-IMU_TARE_TIMEOUT_S             = 5.0     # s máximo de espera al servicio /tare
+IMU_RETARE_EACH_SEGMENT_APPRENTICE = True    # True: el aprendiz hace un tare rápido solo antes de giros reales (>= 0.5°)
+IMU_TURN_PAUSE_S               = 0.5     # s quieto tras frenar el giro en maestro (solo si IMU_RETARE_EACH_SEGMENT=True)
+IMU_SETTLE_S                   = 0.3     # s de estabilización tras cada tare en maestro
+IMU_TARE_TIMEOUT_S             = 5.0     # s máximo de espera al servicio /tare en maestro
+IMU_TURN_PAUSE_S_APPRENTICE    = 0.15    # s quieto tras frenar el giro en aprendiz (tare rápido)
+IMU_SETTLE_S_APPRENTICE        = 0.10    # s de estabilización corta tras /tare en aprendiz
+IMU_TARE_TIMEOUT_S_APPRENTICE  = 1.5     # s máximo de espera al servicio /tare en aprendiz
 IMU_TIMEOUT_FACTOR             = 2.5     # seguridad: corta un giro tras factor × tiempo esperado
 IMU_MEASURED_LINEAR_SPEED_CM_S = 0.0     # 0.0 -> usa ROBOT_V_REAL[robot_id] (o v_real si no está en el diccionario)
 
@@ -484,9 +475,18 @@ def move(
     adaptive_early = bool(shared_config.get_controller_var("IMU_ADAPTIVE_EARLY_STOP", IMU_ADAPTIVE_EARLY_STOP))
     w_slow_cfg     = float(shared_config.get_controller_var("IMU_ANGULAR_SPEED_SLOW_RAD_S", IMU_ANGULAR_SPEED_SLOW_RAD_S))
     slow_zone_deg  = float(shared_config.get_controller_var("IMU_TURN_SLOW_ZONE_DEG", IMU_TURN_SLOW_ZONE_DEG))
-    turn_pause_s   = float(shared_config.get_controller_var("IMU_TURN_PAUSE_S", IMU_TURN_PAUSE_S))
-    settle_s       = float(shared_config.get_controller_var("IMU_SETTLE_S", IMU_SETTLE_S))
-    tare_timeout_s = float(shared_config.get_controller_var("IMU_TARE_TIMEOUT_S", IMU_TARE_TIMEOUT_S))
+    is_apprentice_ctx = (
+        "Ks6_apprentice_controller" in sys.modules
+        or "Controller.Ks6_apprentice_controller" in sys.modules
+    )
+    if is_apprentice_ctx:
+        turn_pause_s   = float(shared_config.get_controller_var("IMU_TURN_PAUSE_S_APPRENTICE", IMU_TURN_PAUSE_S_APPRENTICE))
+        settle_s       = float(shared_config.get_controller_var("IMU_SETTLE_S_APPRENTICE", IMU_SETTLE_S_APPRENTICE))
+        tare_timeout_s = float(shared_config.get_controller_var("IMU_TARE_TIMEOUT_S_APPRENTICE", IMU_TARE_TIMEOUT_S_APPRENTICE))
+    else:
+        turn_pause_s   = float(shared_config.get_controller_var("IMU_TURN_PAUSE_S", IMU_TURN_PAUSE_S))
+        settle_s       = float(shared_config.get_controller_var("IMU_SETTLE_S", IMU_SETTLE_S))
+        tare_timeout_s = float(shared_config.get_controller_var("IMU_TARE_TIMEOUT_S", IMU_TARE_TIMEOUT_S))
     timeout_factor = float(shared_config.get_controller_var("IMU_TIMEOUT_FACTOR", IMU_TIMEOUT_FACTOR))
 
     # Prioridad de calibración lineal:

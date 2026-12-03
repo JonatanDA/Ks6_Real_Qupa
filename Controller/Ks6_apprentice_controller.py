@@ -50,7 +50,7 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "centroide_basic"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
@@ -61,6 +61,7 @@ porcentaje                          = 0.7     # Fracción de la distancia al cen
 ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
 ALIGN_ANGLE_THRESHOLD               = 45.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
 ALIGN_STEP_ANGLE                    = 90.0    # (°) Giro máximo por paso de alineación
+AL_MIN_TURN_ANGLE_DEG               = 20.0    # (°) Si el giro en Active Learning es menor, ignora el giro y avanza/retrocede recto
 
 # Evasión y pausa de observación durante maniobras (apprentice_entries.py)
 AL_USE_IR_EVASION                   = False   # False: solo cámara para Active Learning; True: cámara + IR
@@ -102,7 +103,7 @@ PID_MIN_OUTPUT                      = 0.0     # (cm) Tope inferior de paso en Ce
 # 2. VELOCIDADES, FRECUENCIA DE CONTROL Y LÍMITES FÍSICOS
 # ----------------------------------------------------------------------------
 ticks_per_second                    = 5
-d_speed                             = 4.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
+d_speed                             = 8.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
 g_speed                             = 44      # (°/s)  Velocidad angular del aprendiz
 
 factor_vel                          = 1.3
@@ -112,7 +113,12 @@ speed_dem_g                         = 40.0
 MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (0.08 m/s)
 MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)
 max_time                            = 5000 * ticks_per_second
-# Nota: la calibración de IMU y v_real por robot (ROBOT_V_REAL) sigue centralizada en Functions/move.py
+# Tare rápido del IMU en el aprendiz (solo se ejecuta antes de giros reales >= 0.5°, nunca en avances rectos)
+IMU_RETARE_EACH_SEGMENT_APPRENTICE  = True    # True: re-encera IMU antes de cada giro del aprendiz
+IMU_SETTLE_S_APPRENTICE             = 0.10    # (s) Estabilización corta tras /tare
+IMU_TURN_PAUSE_S_APPRENTICE         = 0.15    # (s) Pausa corta de frenado al terminar el giro
+IMU_TARE_TIMEOUT_S_APPRENTICE       = 1.5     # (s) Timeout máximo del servicio /tare en el aprendiz
+# Nota: la calibración de v_real por robot (ROBOT_V_REAL) sigue centralizada en Functions/move.py
 
 # ----------------------------------------------------------------------------
 # 3. MÉTODO DE IMITACIÓN, PACIENCIA Y EXPLORACIÓN (apprentice_process.py)

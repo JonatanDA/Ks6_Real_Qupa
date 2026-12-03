@@ -43,6 +43,7 @@ AL_CAMERA_SETTLE_TICKS    = shared_config.AL_CAMERA_SETTLE_TICKS
 AL_USE_IR_EVASION         = shared_config.AL_USE_IR_EVASION
 AL_EVASION_WAIT_SECONDS   = shared_config.AL_EVASION_WAIT_SECONDS
 AL_EVASION_STRAIGHT_ONLY  = shared_config.AL_EVASION_STRAIGHT_ONLY
+AL_MIN_TURN_ANGLE_DEG     = shared_config.AL_MIN_TURN_ANGLE_DEG
 SP_OBS_CRITICAL_THRESHOLD = shared_config.SP_OBS_CRITICAL_THRESHOLD
 MAX_WAIT_SECONDS          = shared_config.MAX_WAIT_SECONDS
 MAX_WAIT_TICKS            = int(float(shared_config.MAX_WAIT_SECONDS) * float(shared_config.ticks_per_second))
@@ -864,6 +865,12 @@ def store_relative_positions(
                         elif opt_ang < -90.0:
                             opt_ang += 180.0
                             opt_dist = -opt_dist
+
+                        # Filtro global de giros mínimos en Active Learning (todos los métodos):
+                        # si hay avance/retroceso y el ángulo es menor al umbral, se omite el giro.
+                        min_turn_deg = float(getattr(shared_config, 'AL_MIN_TURN_ANGLE_DEG', 20.0))
+                        if abs(opt_dist) > 1e-3 and abs(opt_ang) < min_turn_deg:
+                            opt_ang = 0.0
 
                         app.motion_active = True
                         app.last_motion_marker = [
