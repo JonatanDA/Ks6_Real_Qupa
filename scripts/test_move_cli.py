@@ -55,8 +55,10 @@ IMU_GYRO_SCALE                 = 1.0      # Multiplicador opcional por CLI (--gy
 TARE_ON_FINISH                 = True     # True: ejecuta /tare al FINALIZAR toda la secuencia
 
 # Calibración de curva de velocidad lineal (comando 'C' en el menú interactivo)
-CALIB_DEFAULT_SPEEDS_CM_S      = [3.0, 4.25, 5.5, 6.75, 8.0]  # 5 muestras: mínima, 3 intermedias, máxima
-CALIB_DEFAULT_DURATION_S       = 3.0                          # segundos de avance recto por muestra
+# Acepta rangos (v_ini,v_fin,n) separados por coma (ej: "(3,4.25,6),(4.25,8,5)") o lista simple ("3, 4.25, 5.5, 6.75, 8")
+CALIB_DEFAULT_SPEC             = "(3,4.25,6),(4.25,8,5)"
+CALIB_DEFAULT_SPEEDS_CM_S      = [3.0, 4.25, 5.5, 6.75, 8.0]
+CALIB_DEFAULT_DURATION_S       = 4.0                          # segundos de avance recto por muestra
 
 # ============================================================================
 #                            PARSER DE ENTRADA CLI
@@ -136,6 +138,58 @@ def _safe_get_v_real(move_mod, robot_id: str, speed_cmd_cm_s=None) -> float:
         return float(move_mod.get_v_real(robot_id))
     except TypeError:
         return float(move_mod.get_v_real(robot_id))
+
+
+
+_RANGE_RE = re.compile(r"\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)")
+
+
+def parse_calib_speeds(raw_text: str):
+    """
+    Parsea especificaciones de velocidades para calibración:
+      - Rangos: (v_ini,v_fin,n),...  ej: (3,4.25,6),(4.25,8,5)
+        Genera n muestras equidistantes por rango (incluyendo extremos).
+        Las velocidades repetidas entre rangos (ej: 4.25) se miden y luego se promedian.
+      - Lista directa: 3, 4.25, 5.5, 6.75, 8
+    """
+    spec = raw_text.strip()
+    if not spec:
+        return parse_calib_speeds(CALIB_DEFAULT_SPEC)
+
+    if "(" in spec or ")" in spec:
+        matches = list(_RANGE_RE.finditer(spec))
+        if not matches:
+            raise ValueError("Formato de rangos inválido. Usa: (v_ini,v_fin,n),... ej: (3,4.25,6),(4.25,8,5)")
+        speeds = []
+        last_end = 0
+        for idx, m in enumerate(matches):
+            between = spec[last_end:m.start()].strip()
+            if idx == 0 and between != "":
+                raise ValueError(f"Texto inesperado antes del primer rango: '{between}'")
+            if idx > 0 and between not in (",", ""):
+                raise ValueError(f"Separador inválido entre rangos: '{between}'")
+            v_start = float(m.group(1))
+            v_end = float(m.group(2))
+            n_f = float(m.group(3))
+            if not n_f.is_integer() or int(n_f) < 1:
+                raise ValueError(f"Número de muestras inválido en {m.group(0)} (debe ser entero >= 1).")
+            n = int(n_f)
+            if n == 1:
+                speeds.append(round(v_start, 4))
+            else:
+                step = (v_end - v_start) / float(n - 1)
+                for i in range(n):
+                    speeds.append(round(v_start + i * step, 4))
+            last_end = m.end()
+        tail = spec[last_end:].strip()
+        if tail != "":
+            raise ValueError(f"Texto inesperado al final: '{tail}'")
+        return speeds
+
+    vals = [round(float(x.strip()), 4) for x in spec.split(",") if x.strip()]
+    if not vals:
+        raise ValueError("Lista de velocidades vacía.")
+    return vals
 
 
 def normalize_robot_id(raw_id: str) -> str:
@@ -415,9 +469,8 @@ def run_cli():
             if upper == "C":
                 node.stop_motors()
                 print("\n===========================================================")
-                print(f" CALIBRACIÓN DE VELOCIDAD LINEAL (5 MUESTRAS) -> {robot_id}")
+                print(f" CALIBRACIÓN DE VELOCIDAD LINEAL -> {robot_id}")
                 print("===========================================================")
-                speeds_def_str = ", ".join(f"{v:g}" for v in CALIB_DEFAULT_SPEEDS_CM_S)
                 raw_dur = input(f"Duración de avance por muestra en segundos [Enter={CALIB_DEFAULT_DURATION_S:g}s]: ").strip()
                 try:
                     cal_dur_s = float(raw_dur) if raw_dur else float(CALIB_DEFAULT_DURATION_S)
@@ -427,17 +480,18 @@ def run_cli():
                     print(f"[AVISO] Duración inválida, usando {CALIB_DEFAULT_DURATION_S:g}s.")
                     cal_dur_s = float(CALIB_DEFAULT_DURATION_S)
 
-                raw_spds = input(f"Velocidades cm/s separadas por coma [Enter={speeds_def_str}]: ").strip()
-                if raw_spds:
-                    try:
-                        cal_speeds = [float(x.strip()) for x in raw_spds.split(",") if x.strip()]
-                        if not cal_speeds:
-                            raise ValueError("lista vacía")
-                    except ValueError:
-                        print(f"[AVISO] Lista inválida, usando [{speeds_def_str}].")
-                        cal_speeds = list(CALIB_DEFAULT_SPEEDS_CM_S)
-                else:
-                    cal_speeds = list(CALIB_DEFAULT_SPEEDS_CM_S)
+                raw_spds = input(
+                    f"Rangos (v_ini,v_fin,n) o lista de vel cm/s [Enter={CALIB_DEFAULT_SPEC}]: "
+                ).strip()
+                try:
+                    cal_speeds = parse_calib_speeds(raw_spds)
+                except ValueError as err_cal:
+                    print(f"[AVISO] {err_cal}. Usando {CALIB_DEFAULT_SPEC}.")
+                    cal_speeds = parse_calib_speeds(CALIB_DEFAULT_SPEC)
+                print(
+                    f"[CAL] {len(cal_speeds)} muestra(s) programadas: "
+                    + ", ".join(f"{v:g}" for v in cal_speeds)
+                )
 
                 cal_results = []
                 aborted = False
@@ -515,7 +569,7 @@ def run_cli():
                             break
 
                         v_real_meas = dist_meas / t_actual
-                        cal_results.append((round(cur_v_cmd, 2), round(v_real_meas, 2), round(dist_meas, 2), round(t_actual, 3)))
+                        cal_results.append((round(cur_v_cmd, 3), round(v_real_meas, 2), round(dist_meas, 2), round(t_actual, 3)))
                         print(f"[OK] v_cmd={cur_v_cmd:.2f} cm/s -> dist={dist_meas:.2f} cm en {t_actual:.3f}s => v_real={v_real_meas:.2f} cm/s")
                         break
 
@@ -524,8 +578,22 @@ def run_cli():
                         break
 
                 if cal_results:
-                    cal_results.sort(key=lambda x: x[0])
-                    curve_pairs = [(c, vr) for c, vr, _, _ in cal_results]
+                    # Agrupar por v_cmd y promediar puntos repetidos (ej: 4.25 en ambos rangos)
+                    grouped = {}
+                    for c_v, vr_v, d_v, t_v in cal_results:
+                        key = round(float(c_v), 3)
+                        grouped.setdefault(key, []).append((vr_v, d_v, t_v))
+
+                    merged_rows = []
+                    for c_key in sorted(grouped.keys()):
+                        items = grouped[c_key]
+                        n_rep = len(items)
+                        avg_vr = sum(x[0] for x in items) / n_rep
+                        avg_d  = sum(x[1] for x in items) / n_rep
+                        avg_t  = sum(x[2] for x in items) / n_rep
+                        merged_rows.append((c_key, round(avg_vr, 2), round(avg_d, 2), round(avg_t, 3), n_rep))
+
+                    curve_pairs = [(c, vr) for c, vr, _, _, _ in merged_rows]
                     if hasattr(Move, "has_v_real_curve"):
                         Move.ROBOT_V_REAL[robot_id] = curve_pairs
                     else:
@@ -538,15 +606,15 @@ def run_cli():
                     print("\n===========================================================")
                     print(f" RESULTADO CALIBRACIÓN -> {robot_id}")
                     print("===========================================================")
-                    print("  v_cmd(cm/s) | dist(cm) | tiempo(s) | v_real(cm/s)")
-                    print("  ------------+----------+-----------+-------------")
-                    for c_v, vr_v, d_v, t_v in cal_results:
-                        print(f"  {c_v:11.2f} | {d_v:8.2f} | {t_v:9.3f} | {vr_v:12.2f}")
+                    print("  v_cmd(cm/s) | dist(cm) | tiempo(s) | v_real(cm/s) | n")
+                    print("  ------------+----------+-----------+--------------+---")
+                    for c_v, vr_v, d_v, t_v, n_rep in merged_rows:
+                        print(f"  {c_v:11.3f} | {d_v:8.2f} | {t_v:9.3f} | {vr_v:12.2f} | {n_rep}")
 
                     print("\nCopia y pega esto en ROBOT_V_REAL dentro de Functions/move.py:")
                     print(f'    "{robot_id}": [')
-                    for c_v, vr_v, _, _ in cal_results:
-                        print(f"        ({c_v:.2f}, {vr_v:.2f}),")
+                    for c_v, vr_v, _, _, _ in merged_rows:
+                        print(f"        ({c_v:.3f}, {vr_v:.2f}),")
                     print("    ],")
                     print("\n[INFO] Curva ya cargada en memoria en esta sesión: puedes probar ahora mismo ej: (0,30), 44,5,1\n")
                 continue
