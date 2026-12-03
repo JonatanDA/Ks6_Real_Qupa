@@ -59,8 +59,8 @@ porcentaje                          = 1.0     # Fracción de la distancia al cen
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
 ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
-ALIGN_ANGLE_THRESHOLD               = 30.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
-ALIGN_STEP_ANGLE                    = 30.0    # (°) Giro máximo por paso de alineación
+ALIGN_ANGLE_THRESHOLD               = 45.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
+ALIGN_STEP_ANGLE                    = 90.0    # (°) Giro máximo por paso de alineación
 
 # Evasión y pausa de observación durante maniobras (apprentice_entries.py)
 AL_USE_IR_EVASION                   = False   # False: solo cámara para Active Learning; True: cámara + IR
