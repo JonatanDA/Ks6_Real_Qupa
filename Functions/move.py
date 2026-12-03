@@ -41,7 +41,7 @@ ROBOT_V_REAL = {
     
     "qupa_F7": 16.1,   # @ vel_lin = 7.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
     
-    "qupa_7E": 15.3,   # @ vel_lin = 7.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
+    "qupa_7E": 16.1,   # @ vel_lin = 7.0 cm/s (0.08 m/s, 90% PWM, ~7.8V)
 
 
     "qupa_D2": 15.3,   # pendiente de calibrar con regla
