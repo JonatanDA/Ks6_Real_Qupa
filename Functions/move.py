@@ -35,7 +35,19 @@ except ImportError:
 #   - Si el ID no está en ROBOT_V_REAL, se usa `v_real` como respaldo por defecto.
 #   - Si el resultado es 0.0, se usa directamente la velocidad pedida (speed_d).
 ROBOT_V_REAL = {
-    "qupa_48": 15.3,   # @ vel_lin = 7.0 cm/s (0.07 m/s, 82% PWM, ~7.7V)
+    
+    "qupa_48": [
+        (3.000, 7.50),
+        (3.250, 12.50),
+        (3.500, 12.87),
+        (3.750, 13.00),
+        (4.000, 13.50),
+        (4.250, 14.12),
+        (5.188, 14.50),
+        (6.125, 15.00),
+        (7.062, 15.25),
+        (8.000, 15.75),
+    ],
 
     "qupa_7E": [
         (3.000, 7.50),
