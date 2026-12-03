@@ -92,8 +92,8 @@ IMITATION_METHOD                    = "jonatan"
 IMITATION_START_ANGLE_DEG           = 0.0
 # Mínimo de segmentos de distancia para aceptar un comportamiento reconstruido (2 permite figuras parciales de 2 lados)
 MIN_SEGMENTS_BEHAVIOR               = 2
-back_threshold                      = 10
-front_threshold                     = 15
+back_threshold                      = 20
+front_threshold                     = 20
 max_tracking_distance               = 20
 porcentaje                          = 1.0
 
