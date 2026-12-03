@@ -54,10 +54,6 @@ WAIT_AFTER_IMU_SEC             = 4.0
 IMU_GYRO_SCALE                 = 1.0      # Multiplicador opcional por CLI (--gyro_scale) sobre Move.IMU_GYRO_Z_SIGN
 TARE_ON_FINISH                 = True     # True: ejecuta /tare al FINALIZAR toda la secuencia
 
-# Calibración de curva de velocidad lineal (comando 'C' en el menú interactivo)
-CALIB_DEFAULT_SPEEDS_CM_S      = [3.0, 4.25, 5.5, 6.75, 8.0]  # 5 muestras: mínima, 3 intermedias, máxima
-CALIB_DEFAULT_DURATION_S       = 3.0                          # segundos de avance recto por muestra
-
 # ============================================================================
 #                            PARSER DE ENTRADA CLI
 # ============================================================================
@@ -237,7 +233,7 @@ def run_cli():
         "FOOTBOT_INTERWHEEL_DISTANCE": FOOTBOT_INTERWHEEL_DISTANCE,
         "IMU_GYRO_Z_SIGN": effective_gyro_sign,
         "IMU_RETARE_EACH_SEGMENT": retare_each,
-        "IMU_MEASURED_LINEAR_SPEED_CM_S": (active_v_real if args.v_real is not None else 0.0),
+        "IMU_MEASURED_LINEAR_SPEED_CM_S": active_v_real,
     }
     main_mod = sys.modules[__name__]
     for _k, _v in cfg_vars.items():
@@ -380,7 +376,7 @@ def run_cli():
         print("\nFormato de entrada:")
         print("  (ang1,dis1),(ang2,dis2),...,(ang_i,dis_i), vel_ang, vel_lin, n")
         print("  Ejemplo: (120,25),(120,25),(120,25), 44,7,2")
-        print("  Comandos: C = calibrar velocidad (5 muestras) | R = repetir | T = tare manual | N o Ctrl+C = salir\n")
+        print("  Comandos: R = repetir última secuencia | T = tare manual | N o Ctrl+C = salir\n")
 
         while True:
             try:
@@ -399,140 +395,6 @@ def run_cli():
             if upper == "T":
                 node.stop_motors()
                 node.call_tare("manual")
-                continue
-
-            if upper == "C":
-                node.stop_motors()
-                print("\n===========================================================")
-                print(f" CALIBRACIÓN DE VELOCIDAD LINEAL (5 MUESTRAS) -> {robot_id}")
-                print("===========================================================")
-                speeds_def_str = ", ".join(f"{v:g}" for v in CALIB_DEFAULT_SPEEDS_CM_S)
-                raw_dur = input(f"Duración de avance por muestra en segundos [Enter={CALIB_DEFAULT_DURATION_S:g}s]: ").strip()
-                try:
-                    cal_dur_s = float(raw_dur) if raw_dur else float(CALIB_DEFAULT_DURATION_S)
-                    if cal_dur_s <= 0.2:
-                        raise ValueError("duración <= 0.2s")
-                except ValueError:
-                    print(f"[AVISO] Duración inválida, usando {CALIB_DEFAULT_DURATION_S:g}s.")
-                    cal_dur_s = float(CALIB_DEFAULT_DURATION_S)
-
-                raw_spds = input(f"Velocidades cm/s separadas por coma [Enter={speeds_def_str}]: ").strip()
-                if raw_spds:
-                    try:
-                        cal_speeds = [float(x.strip()) for x in raw_spds.split(",") if x.strip()]
-                        if not cal_speeds:
-                            raise ValueError("lista vacía")
-                    except ValueError:
-                        print(f"[AVISO] Lista inválida, usando [{speeds_def_str}].")
-                        cal_speeds = list(CALIB_DEFAULT_SPEEDS_CM_S)
-                else:
-                    cal_speeds = list(CALIB_DEFAULT_SPEEDS_CM_S)
-
-                cal_results = []
-                aborted = False
-                for idx_s, v_cmd_cm in enumerate(cal_speeds, start=1):
-                    cur_v_cmd = float(v_cmd_cm)
-                    while True:
-                        print(
-                            f"\n--- Muestra {idx_s}/{len(cal_speeds)}: vel_cmd = {cur_v_cmd:.2f} cm/s "
-                            f"(linear.x = {cur_v_cmd / 100.0:.4f} m/s) durante {cal_dur_s:.2f}s ---"
-                        )
-                        ans = input("Coloca el robot en 0 cm y presiona [Enter] para iniciar ('S'=saltar, 'Q'=cancelar): ").strip().upper()
-                        if ans == "Q":
-                            aborted = True
-                            break
-                        if ans == "S":
-                            print(f"[CAL] Muestra {cur_v_cmd:.2f} cm/s omitida.")
-                            break
-
-                        node.call_tare(f"calibración {cur_v_cmd:.2f} cm/s")
-                        time.sleep(0.2)
-
-                        ref_yaw = float(getattr(node.rob, "imu_yaw", 0.0))
-                        straight_on = bool(getattr(Move, "ENABLE_IMU_STRAIGHT_HOLD", True))
-                        kp_st = float(getattr(Move, "IMU_STRAIGHT_KP", 2.5))
-                        max_w_st = abs(float(getattr(Move, "IMU_STRAIGHT_MAX_W_RAD_S", 0.5)))
-                        db_rad = math.radians(max(0.0, float(getattr(Move, "IMU_STRAIGHT_DEADBAND_DEG", 0.3))))
-                        lin_m_s = cur_v_cmd / 100.0
-
-                        print(f"[CAL] Avanzando {cal_dur_s:.2f}s a linear.x={lin_m_s:.4f} m/s...", flush=True)
-                        t_start = time.monotonic()
-                        while True:
-                            elapsed_c = time.monotonic() - t_start
-                            if elapsed_c >= cal_dur_s:
-                                break
-                            w_corr = 0.0
-                            if straight_on and bool(getattr(node.rob, "imu_received", False)):
-                                err_y = math.atan2(
-                                    math.sin(ref_yaw - float(node.rob.imu_yaw)),
-                                    math.cos(ref_yaw - float(node.rob.imu_yaw)),
-                                )
-                                if abs(err_y) > db_rad:
-                                    w_corr = max(-max_w_st, min(max_w_st, kp_st * err_y))
-                            node.publish_cmd(lin_m_s, w_corr)
-                            rem = cal_dur_s - (time.monotonic() - t_start)
-                            if rem > 0.0:
-                                time.sleep(min(dt, rem))
-
-                        t_actual = time.monotonic() - t_start
-                        node.stop_motors()
-                        print(f"[CAL] Detenido tras {t_actual:.3f}s.", flush=True)
-
-                        raw_dist = input("Distancia real medida con regla en cm [Enter=repetir | 'Q'=cancelar]: ").strip()
-                        if raw_dist.upper() == "Q":
-                            aborted = True
-                            break
-                        if not raw_dist:
-                            continue
-                        try:
-                            dist_meas = float(raw_dist)
-                        except ValueError:
-                            print("[ERROR] Ingresa un número en cm (ej: 32.5).")
-                            continue
-
-                        if dist_meas <= 0.0:
-                            print(f"[AVISO] Con {cur_v_cmd:.2f} cm/s el robot no avanzó (zona muerta del motor).")
-                            new_v = input("Ingresa una vel_cmd un poco mayor para reintentar (ej: 3.5) o Enter para omitir: ").strip()
-                            if new_v:
-                                try:
-                                    cur_v_cmd = float(new_v)
-                                    continue
-                                except ValueError:
-                                    pass
-                            break
-
-                        v_real_meas = dist_meas / t_actual
-                        cal_results.append((round(cur_v_cmd, 2), round(v_real_meas, 2), round(dist_meas, 2), round(t_actual, 3)))
-                        print(f"[OK] v_cmd={cur_v_cmd:.2f} cm/s -> dist={dist_meas:.2f} cm en {t_actual:.3f}s => v_real={v_real_meas:.2f} cm/s")
-                        break
-
-                    if aborted:
-                        print("[CAL] Calibración cancelada por el usuario.")
-                        break
-
-                if cal_results:
-                    cal_results.sort(key=lambda x: x[0])
-                    curve_pairs = [(c, vr) for c, vr, _, _ in cal_results]
-                    Move.ROBOT_V_REAL[robot_id] = curve_pairs
-                    Move.IMU_MEASURED_LINEAR_SPEED_CM_S = 0.0
-                    setattr(main_mod, "IMU_MEASURED_LINEAR_SPEED_CM_S", 0.0)
-                    setattr(shared_config, "IMU_MEASURED_LINEAR_SPEED_CM_S", 0.0)
-                    active_v_real = float(Move.get_v_real(robot_id, curve_pairs[-1][0]))
-
-                    print("\n===========================================================")
-                    print(f" RESULTADO CALIBRACIÓN -> {robot_id}")
-                    print("===========================================================")
-                    print("  v_cmd(cm/s) | dist(cm) | tiempo(s) | v_real(cm/s)")
-                    print("  ------------+----------+-----------+-------------")
-                    for c_v, vr_v, d_v, t_v in cal_results:
-                        print(f"  {c_v:11.2f} | {d_v:8.2f} | {t_v:9.3f} | {vr_v:12.2f}")
-
-                    print("\nCopia y pega esto en ROBOT_V_REAL dentro de Functions/move.py:")
-                    print(f'    "{robot_id}": [')
-                    for c_v, vr_v, _, _ in cal_results:
-                        print(f"        ({c_v:.2f}, {vr_v:.2f}),")
-                    print("    ],")
-                    print("\n[INFO] Curva ya cargada en memoria en esta sesión: puedes probar ahora mismo ej: (0,30), 44,5,1\n")
                 continue
 
             if upper == "R":
@@ -557,7 +419,7 @@ def run_cli():
             total_segs = len(segments)
             print(
                 f"\n[SECUENCIA] {total_segs} segmento(s) x {repetitions} repetición(es) | "
-                f"vel_ang={speed_g:.2f} °/s, vel_lin={speed_d:.2f} cm/s, v_real={Move.get_v_real(robot_id, speed_d):.2f} cm/s",
+                f"vel_ang={speed_g:.2f} °/s, vel_lin={speed_d:.2f} cm/s, v_real={active_v_real:.2f} cm/s",
                 flush=True,
             )
 
@@ -659,7 +521,7 @@ def run_cli():
                 time.sleep(0.3)
                 node.call_tare("fin de secuencia")
 
-            print("\n--- Ingresa otra secuencia, 'C' calibrar, 'R' repetir, 'T' tare o 'N' salir. ---\n")
+            print("\n--- Ingresa otra secuencia, 'R' repetir, 'T' tare o 'N' salir. ---\n")
 
     except KeyboardInterrupt:
         print("\n[CLI] Interrumpido por Ctrl+C.")
