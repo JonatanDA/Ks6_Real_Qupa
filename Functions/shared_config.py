@@ -109,6 +109,7 @@ SMART_MASTERS                       = get_controller_var("SMART_MASTERS", True)
 # ============================================================================
 IMITATION_METHOD                    = str(get_controller_var("IMITATION_METHOD", "jonatan")).strip().lower()
 IMITATION_START_ANGLE_DEG           = float(get_controller_var("IMITATION_START_ANGLE_DEG", 0.0))
+RETURN_TO_ORIGIN_BEFORE_IMITATION   = bool(get_controller_var("RETURN_TO_ORIGIN_BEFORE_IMITATION", False))
 MIN_SEGMENTS_BEHAVIOR               = int(get_controller_var("MIN_SEGMENTS_BEHAVIOR", 2))
 distance_treshold                   = get_controller_var("distance_treshold", 20)
 MAX_PATIENCE                        = get_controller_var("MAX_PATIENCE", 40 * ticks_per_second)

@@ -7,6 +7,7 @@
 import argparse
 import os
 import sys
+import signal
 import subprocess
 import json
 import time
@@ -102,17 +103,39 @@ def main():
             print_log("[P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).")
         print_log("[P2] Escuchando red ROS 2 (/ks6/telemetry)...\n")
         
+        stop_requested = False
+
+        def _sigterm_handler(signum, frame):
+            nonlocal stop_requested
+            stop_requested = True
+
+        signal.signal(signal.SIGTERM, _sigterm_handler)
+
         tm_proc = subprocess.Popen(tm_cmd, env=run_env)
         
-        while tm_proc.poll() is None:
-            time.sleep(1)
+        while tm_proc.poll() is None and not stop_requested:
+            time.sleep(0.25)
+
+        if stop_requested:
+            print_log("\n[P2] Señal de cierre recibida. Esperando guardado de trackers...")
 
     except KeyboardInterrupt:
-        print_log("\n[P2] Interrumpido (Ctrl+C). Cerrando P2...")
+        print_log("\n[P2] Interrumpido (Ctrl+C). Esperando guardado de gráficas y CSVs...")
     finally:
         if tm_proc and tm_proc.poll() is None:
-            tm_proc.terminate()
-            tm_proc.wait(timeout=3.0)
+            try:
+                tm_proc.send_signal(signal.SIGINT)
+            except Exception:
+                pass
+            try:
+                tm_proc.wait(timeout=18.0)
+            except subprocess.TimeoutExpired:
+                print_log("[P2] Timeout esperando guardado de trackers; forzando cierre...")
+                tm_proc.terminate()
+                try:
+                    tm_proc.wait(timeout=3.0)
+                except subprocess.TimeoutExpired:
+                    tm_proc.kill()
             
         if os.path.exists(CONFIG_JSON_PATH):
             os.remove(CONFIG_JSON_PATH)

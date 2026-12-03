@@ -50,12 +50,12 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
 max_tracking_distance               = 20      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
-porcentaje                          = 1.0     # Fracción de la distancia al centroide que avanza
+porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
 ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
@@ -107,7 +107,7 @@ g_speed                             = 44      # (°/s)  Velocidad angular del ap
 
 factor_vel                          = 1.3
 speed_dem                           = 3.75
-speed_dem_g                         = 41.0
+speed_dem_g                         = 40.0
 
 MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (0.08 m/s)
 MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)
@@ -120,6 +120,7 @@ max_time                            = 5000 * ticks_per_second
 # Método de imitación: "jonatan" | "jonatan_puro" | "winfield"
 IMITATION_METHOD                    = "jonatan"
 IMITATION_START_ANGLE_DEG           = 0.0     # (°) Orientación inicial antes de imitar (0.0 = desactivado)
+RETURN_TO_ORIGIN_BEFORE_IMITATION   = False   # False: imita donde quedó; True: vuelve a (0, 0) antes de imitar
 MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distancia para aceptar un comportamiento
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 
@@ -410,7 +411,7 @@ def Ejecutar_comportamiento_aprendido(
                     rob,
                     valor1,
                     valor2,
-                    float(speed_dem),
+                    float(8),
                     float(speed_dem_g),
                     timer_tick,
                     False,
@@ -620,18 +621,24 @@ def apprentice(
 
     # === ESTADOS DE EJECUCIÓN DE COMPORTAMIENTOS APRENDIDOS ===
     elif apprentice_process.c4 == 3:
-        NAC = Move.navegar_a_coordenadas(
-            rob,
-            0.0,
-            0.0,
-            0.10,
-            timer_tick,
-            ticks_per_second=ticks_per_second,
-            debug_evasion=DEBUG_EVASION,
-            log_fn=apprentice_process.log_py,
-        )
-        if NAC:
+        if (not RETURN_TO_ORIGIN_BEFORE_IMITATION) or len(apprentice_process.all_params) == 0:
+            Move.set_wheels_cm_s(rob, 0.0, 0.0, FOOTBOT_INTERWHEEL_DISTANCE)
+            Move.r_move(rob)
+            Utils.r_Temporizador_1(rob)
             apprentice_process.c4 = 4
+        else:
+            NAC = Move.navegar_a_coordenadas(
+                rob,
+                0.0,
+                0.0,
+                0.10,
+                timer_tick,
+                ticks_per_second=ticks_per_second,
+                debug_evasion=DEBUG_EVASION,
+                log_fn=apprentice_process.log_py,
+            )
+            if NAC:
+                apprentice_process.c4 = 4
 
     elif apprentice_process.c4 == 4:
         apprentice_entries.resetOBS(rob, set_led_fn=set_led_fn)

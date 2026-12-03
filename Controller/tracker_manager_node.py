@@ -11,6 +11,7 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -160,6 +161,7 @@ class TrackerManagerNode(Node):
                     bufsize=1,
                     env=run_env,
                     cwd=_PROJECT_ROOT,
+                    start_new_session=True,
                 )
                 self.tracker_procs.append(p)
                 self.tracker_activity[p.pid] = time.time()
@@ -261,8 +263,13 @@ class TrackerManagerNode(Node):
         self._log("[+] Todos los procesos y trackers han finalizado.", 1)
         self.shutdown_complete = True
 
-    def terminate_all_trackers(self):
-        self._log(f"\n[+] Resumen de colisiones detectadas: {self.collision_count}", 1)
+    def terminate_all_trackers(self, graceful_timeout_sec: float = 15.0):
+        if getattr(self, "_terminating", False):
+            return
+        self._terminating = True
+
+        # 1. Cerrar stdin de todos los trackers para que salgan del bucle de lectura
+        #    y ejecuten normalmente el guardado de gráficas PNG y CSVs (incl. tracker_varianza).
         with self.stdin_lock:
             for p in self.tracker_procs:
                 try:
@@ -270,22 +277,64 @@ class TrackerManagerNode(Node):
                         p.stdin.close()
                 except Exception:
                     pass
+
+        alive = [p for p in self.tracker_procs if p.poll() is None]
+        if alive and graceful_timeout_sec > 0.0:
+            self._log(
+                f"\n[+] Cierre solicitado (Ctrl+C/SIGTERM). Esperando hasta {int(graceful_timeout_sec)}s "
+                f"a que {len(alive)} tracker(s) guarden gráficas y CSVs...",
+                1,
+            )
+            deadline = time.time() + graceful_timeout_sec
+            while time.time() < deadline:
+                if all(p.poll() is not None for p in self.tracker_procs):
+                    break
+                time.sleep(0.2)
+
+        # 2. Solo forzar cierre en trackers que no terminaron dentro del margen
+        for p in self.tracker_procs:
+            if p.poll() is None:
+                self._log(f"[!] Tracker PID:{p.pid} no cerró a tiempo; enviando SIGTERM...", 1)
+                try:
+                    p.terminate()
+                except Exception:
+                    pass
+
+        if any(p.poll() is None for p in self.tracker_procs):
+            time.sleep(0.5)
+            for p in self.tracker_procs:
                 if p.poll() is None:
                     try:
-                        p.terminate()
+                        p.kill()
                     except Exception:
                         pass
+
+        self._log(f"\n[+] Resumen de colisiones detectadas: {self.collision_count}", 1)
+        self._log("[+] Todos los procesos y trackers han finalizado.", 1)
+        self.shutdown_complete = True
 
 
 def main(args=None):
     rclpy.init(args=args)
     node = TrackerManagerNode()
+    stop_requested = False
+
+    def _handle_stop_signal(signum, frame):
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGTERM, _handle_stop_signal)
+
     try:
-        while rclpy.ok() and not node.shutdown_complete:
+        while rclpy.ok() and not node.shutdown_complete and not stop_requested:
             rclpy.spin_once(node, timeout_sec=0.1)
+        if stop_requested and not node.shutdown_complete:
+            node.terminate_all_trackers(graceful_timeout_sec=15.0)
     except KeyboardInterrupt:
-        node.terminate_all_trackers()
+        node.terminate_all_trackers(graceful_timeout_sec=15.0)
     finally:
+        if not node.shutdown_complete:
+            node.terminate_all_trackers(graceful_timeout_sec=15.0)
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

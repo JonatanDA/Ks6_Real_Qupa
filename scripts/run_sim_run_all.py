@@ -40,7 +40,7 @@ LOCAL_PC_IP          = "192.168.0.105"
 DEFAULT_SSH_USER     = "qupa"
 DEFAULT_REMOTE_DIR   = "~/sim_ws_qupa/Ks6_Real_Qupa"
 SSH_CONNECT_TIMEOUT  = 5
-SHUTDOWN_TIMEOUT_SEC        = 15.0   # Margen amplio para que la PC de cámara cierre MP4/CSV tras Ctrl+C
+SHUTDOWN_TIMEOUT_SEC        = 20.0   # Margen amplio para que trackers (PNG/CSV) y cámara cierren tras Ctrl+C
 AUTO_STOP_ON_END_SIMULATION = True   # True: al recibir "End_simulation", cierra todo automáticamente (como Ctrl+C)
 END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus gráficas/CSVs antes de cerrar todo (0 = inmediato)
 CLEAR_LEDS_ON_SHUTDOWN      = True   # True = al detener o finalizar run_all, envía LEDCommand clear a cada robot SSH
@@ -50,6 +50,7 @@ CLEAR_LEDS_TIMEOUT_SEC      = 6.0    # Timeout por robot para el servicio ros2 s
 SAVE_LOGS              = True
 DEFAULT_OUT_DIR        = "Resultados/Case_1/Exp1"  # Carpeta base del experimento (se crea si no existe; modificable con --out-dir)
 LOGS_SUBDIR_NAME       = "logs_run_all"             # Subcarpeta de logs dentro de --out-dir
+TRACKERS_SUBDIR_NAME   = "trackers"                 # Subcarpeta por experimento para Data/, Varianza/ y Calidad_Imitacion/
 COMBINED_LOG_FILENAME  = "run_all_output.txt"  # Archivo .txt único con TODA la salida cronológica de la terminal
 SAVE_PER_PROCESS_LOGS  = True                  # True: además guarda <nombre>.txt separado por cada proceso
 ADD_TIMESTAMPS_TO_TXT  = True                  # True: antepone [HH:MM:SS.mmm] a cada línea del .txt unificado
@@ -95,7 +96,7 @@ REMOTE_ENV_BOOTSTRAP = (
 LAUNCH_CONFIG = {
     "tracker_p2": {
         "ip": "192.168.0.105",
-        "cmd": "python3 scripts/run_sim_ros2_p2.py --out-dir {out_dir}",
+        "cmd": "python3 scripts/run_sim_ros2_p2.py --out-dir {tracker_out_dir}",
         "delay_s": 2.0,
         "enabled": True,
     },
@@ -125,7 +126,7 @@ LAUNCH_CONFIG = {
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 45",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role  apprentice --no_camera --no_imu --imitation_angle 45",
         "delay_s": 0.0,
         "enabled": True,
     },
@@ -233,7 +234,13 @@ def _is_local_ip(ip: str) -> bool:
 
 
 def _format_cmd(template: str, exp_id: str, out_dir: str = "") -> str:
-    return str(template or "").strip().replace("{exp_name}", exp_id).replace("{out_dir}", out_dir)
+    tracker_out_dir = os.path.join(out_dir, TRACKERS_SUBDIR_NAME, exp_id) if (out_dir and exp_id) else out_dir
+    return (
+        str(template or "").strip()
+        .replace("{exp_name}", exp_id)
+        .replace("{tracker_out_dir}", tracker_out_dir)
+        .replace("{out_dir}", out_dir)
+    )
 
 
 def _build_command(name: str, cfg: dict, exp_id: str = "", out_dir: str = "", raw_cmd_override: str = None, allocate_tty: bool = True):
@@ -514,7 +521,7 @@ def _clear_robot_leds_ssh(running_entries: list, logger: _ConsoleLogger):
         argv = [
             "ssh",
             "-o", "BatchMode=yes",
-            "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT_SEC}",
+            "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}",
             f"{ssh_user}@{ssh_host}",
             f"bash -lc {shlex.quote(remote_script)}",
         ]
@@ -681,6 +688,7 @@ def main():
         logger.log("=================================================================")
         logger.log(f" Experimento:   {exp_id}")
         logger.log(f" Carpeta base:  {out_dir}")
+        logger.log(f" Trackers exp:  {os.path.join(out_dir, TRACKERS_SUBDIR_NAME, exp_id)}")
         logger.log(f" Auto git pull: {'ON' if do_pull else 'OFF'} ({GIT_PULL_REMOTE}/{GIT_PULL_BRANCH} | local={'ON' if pull_local else 'OFF'})")
         if combined_log_path:
             logger.log(f" Log completo:  {combined_log_path}")
