@@ -51,18 +51,63 @@ ROBOT_V_REAL = {
 v_real = 15.3          # Respaldo por defecto si el robot_id no está en ROBOT_V_REAL
 
 
-def get_v_real(robot_id=None) -> float:
-    """Devuelve v_real [cm/s] para `robot_id` desde ROBOT_V_REAL, o el respaldo `v_real`."""
+def _lookup_robot_v_real_entry(robot_id=None):
+    """Busca la entrada de calibración (float o lista de pares (v_cmd, v_real)) en ROBOT_V_REAL."""
     if robot_id is not None:
         raw = str(robot_id).strip().lstrip("/")
         candidates = [raw, raw.lower(), raw.upper()]
         if not raw.lower().startswith("qupa"):
             candidates.extend([f"qupa_{raw}", f"qupa_{raw.lower()}", f"qupa_{raw.upper()}"])
-        lookup = {k.lower(): float(val) for k, val in ROBOT_V_REAL.items()}
+        lookup = {k.lower(): val for k, val in ROBOT_V_REAL.items()}
         for cand in candidates:
             if cand.lower() in lookup:
                 return lookup[cand.lower()]
     return float(v_real)
+
+
+def _interpolate_v_real_curve(curve, speed_cmd_cm_s: float) -> float:
+    """Interpolación lineal por tramos sobre una lista de tuplas (v_cmd_cm_s, v_real_cm_s)."""
+    pts = sorted(
+        [(float(c), float(r)) for c, r in curve if float(r) > 0.0],
+        key=lambda p: p[0],
+    )
+    if not pts:
+        return float(v_real)
+    if len(pts) == 1 or speed_cmd_cm_s <= pts[0][0]:
+        return pts[0][1]
+    if speed_cmd_cm_s >= pts[-1][0]:
+        return pts[-1][1]
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        if x0 <= speed_cmd_cm_s <= x1:
+            if abs(x1 - x0) < 1e-9:
+                return y1
+            t = (speed_cmd_cm_s - x0) / (x1 - x0)
+            return y0 + t * (y1 - y0)
+    return pts[-1][1]
+
+
+def has_v_real_curve(robot_id=None) -> bool:
+    """True si el robot tiene tabla multipunto [(v_cmd, v_real), ...] en ROBOT_V_REAL."""
+    entry = _lookup_robot_v_real_entry(robot_id)
+    return isinstance(entry, (list, tuple)) and len(entry) >= 2
+
+
+def get_v_real(robot_id=None, speed_cmd_cm_s=None) -> float:
+    """
+    Devuelve v_real [cm/s] para `robot_id`:
+      - Si ROBOT_V_REAL[robot_id] es una curva [(v_cmd, v_real), ...], interpola según `speed_cmd_cm_s`
+        (o usa el último punto si `speed_cmd_cm_s` es None).
+      - Si es un escalar float, devuelve ese valor directamente (compatibilidad hacia atrás).
+    """
+    entry = _lookup_robot_v_real_entry(robot_id)
+    if isinstance(entry, (list, tuple)):
+        if speed_cmd_cm_s is None:
+            pts = sorted([(float(c), float(r)) for c, r in entry if float(r) > 0.0], key=lambda p: p[0])
+            return pts[-1][1] if pts else float(v_real)
+        return _interpolate_v_real_curve(entry, float(speed_cmd_cm_s))
+    return float(entry)
 
 
 # ============================================================================
@@ -420,7 +465,7 @@ def move(
         measured_v_cm = ctrl_measured_v
     else:
         rob_id = getattr(rob, 'id', None) or getattr(rob, 'name', None) or getattr(rob, 'robot_id', None)
-        robot_v = get_v_real(rob_id)
+        robot_v = get_v_real(rob_id, abs_speed_d_cm_s)
         measured_v_cm = robot_v if robot_v > 0.0 else 0.0
 
     if not hasattr(rob, 'elapsed_ang_s'):
