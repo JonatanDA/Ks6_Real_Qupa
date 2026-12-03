@@ -51,23 +51,69 @@ ROBOT_V_REAL = {
 v_real = 15.3          # Respaldo por defecto si el robot_id no está en ROBOT_V_REAL
 
 
-def get_v_real(robot_id=None) -> float:
-    """Devuelve v_real [cm/s] para `robot_id` desde ROBOT_V_REAL, o el respaldo `v_real`."""
+def _lookup_robot_v_real_entry(robot_id=None):
+    """Busca la entrada de calibración (float o lista de pares (v_cmd, v_real)) en ROBOT_V_REAL."""
     if robot_id is not None:
         raw = str(robot_id).strip().lstrip("/")
         candidates = [raw, raw.lower(), raw.upper()]
         if not raw.lower().startswith("qupa"):
             candidates.extend([f"qupa_{raw}", f"qupa_{raw.lower()}", f"qupa_{raw.upper()}"])
-        lookup = {k.lower(): float(val) for k, val in ROBOT_V_REAL.items()}
+        lookup = {k.lower(): val for k, val in ROBOT_V_REAL.items()}
         for cand in candidates:
             if cand.lower() in lookup:
                 return lookup[cand.lower()]
     return float(v_real)
 
 
+def _interpolate_v_real_curve(curve, speed_cmd_cm_s: float) -> float:
+    """Interpolación lineal por tramos sobre una lista de tuplas (v_cmd_cm_s, v_real_cm_s)."""
+    pts = sorted(
+        [(float(c), float(r)) for c, r in curve if float(r) > 0.0],
+        key=lambda p: p[0],
+    )
+    if not pts:
+        return float(v_real)
+    if len(pts) == 1 or speed_cmd_cm_s <= pts[0][0]:
+        return pts[0][1]
+    if speed_cmd_cm_s >= pts[-1][0]:
+        return pts[-1][1]
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        if x0 <= speed_cmd_cm_s <= x1:
+            if abs(x1 - x0) < 1e-9:
+                return y1
+            t = (speed_cmd_cm_s - x0) / (x1 - x0)
+            return y0 + t * (y1 - y0)
+    return pts[-1][1]
+
+
+def has_v_real_curve(robot_id=None) -> bool:
+    """True si el robot tiene tabla multipunto [(v_cmd, v_real), ...] en ROBOT_V_REAL."""
+    entry = _lookup_robot_v_real_entry(robot_id)
+    return isinstance(entry, (list, tuple)) and len(entry) >= 2
+
+
+def get_v_real(robot_id=None, speed_cmd_cm_s=None) -> float:
+    """
+    Devuelve v_real [cm/s] para `robot_id`:
+      - Si ROBOT_V_REAL[robot_id] es una curva [(v_cmd, v_real), ...], interpola según `speed_cmd_cm_s`
+        (o usa el último punto si `speed_cmd_cm_s` es None).
+      - Si es un escalar float, devuelve ese valor directamente (compatibilidad hacia atrás).
+    """
+    entry = _lookup_robot_v_real_entry(robot_id)
+    if isinstance(entry, (list, tuple)):
+        if speed_cmd_cm_s is None:
+            pts = sorted([(float(c), float(r)) for c, r in entry if float(r) > 0.0], key=lambda p: p[0])
+            return pts[-1][1] if pts else float(v_real)
+        return _interpolate_v_real_curve(entry, float(speed_cmd_cm_s))
+    return float(entry)
+
+
 # ============================================================================
 # LÍMITES FÍSICOS DE SATURACIÓN DEL ROBOT QUPA (GAZEBO Y REAL)
 # ============================================================================
+MIN_LINEAR_SPEED_CM_S   = 3.0                   # 3.0 cm/s = 0.03 m/s (límite inferior útil sin deadband)
 MAX_LINEAR_SPEED_CM_S   = 8.0                   # 8.0 cm/s = 0.08 m/s
 MAX_LINEAR_SPEED_M_S    = 0.08                  # m/s
 MAX_ANGULAR_SPEED_RAD_S = 0.776                 # rad/s
@@ -95,6 +141,10 @@ ENABLE_IMU_STRAIGHT_HOLD       = True    # True: corrige desvíos laterales usan
 IMU_STRAIGHT_KP                = 2.5     # Ganancia proporcional [rad/s por rad de error de rumbo]
 IMU_STRAIGHT_MAX_W_RAD_S       = 0.5     # Límite de corrección angular [rad/s] (suave, sin invertir ruedas)
 IMU_STRAIGHT_DEADBAND_DEG      = 0.3     # Banda muerta [°] para ignorar ruido mínimo del giroscopio
+
+
+def _get_min_linear_cm_s() -> float:
+    return float(shared_config.get_controller_var("MIN_LINEAR_SPEED_CM_S", MIN_LINEAR_SPEED_CM_S))
 
 
 def _get_max_linear_cm_s() -> float:
@@ -602,7 +652,21 @@ def move(
                 move_distance, move_angle = rob.move_distance, rob.move_angle
                 return rob.c2, rob.c1, rob.move_distance, rob.move_angle
 
-            v_real_cm_s = measured_v_cm if measured_v_cm > 0.0 else abs_speed_d_cm_s
+            min_lin_cm_s = _get_min_linear_cm_s()
+            max_lin_cm_s = max_lin_m_s * 100.0
+            robot_id_cur = getattr(rob, 'id', None)
+            use_curve = (
+                float(shared_config.get_controller_var("IMU_MEASURED_LINEAR_SPEED_CM_S", IMU_MEASURED_LINEAR_SPEED_CM_S)) <= 0.0
+                and has_v_real_curve(robot_id_cur)
+            )
+            if use_curve:
+                cmd_lin_cm_s = max(min_lin_cm_s, min(max_lin_cm_s, abs_speed_d_cm_s))
+                v_real_cm_s = get_v_real(robot_id_cur, cmd_lin_cm_s)
+                cmd_lin_m_s = cmd_lin_cm_s / 100.0
+            else:
+                v_real_cm_s = measured_v_cm if measured_v_cm > 0.0 else abs_speed_d_cm_s
+                cmd_lin_m_s = max_lin_m_s
+
             dis_time_needed = target_dist_cm / v_real_cm_s
             time_needed = dis_time_needed
             ticks_needed = int(math.ceil(dis_time_needed * tps))
@@ -619,7 +683,7 @@ def move(
                 utils_mod.r_Temporizador_2(rob)
             else:
                 rem_time_s = dis_time_needed - rob.elapsed_dis_s
-                v_cmd = max_lin_m_s * float(rob.move_controller)
+                v_cmd = cmd_lin_m_s * float(rob.move_controller)
                 w_corr = 0.0
                 straight_enabled = bool(
                     shared_config.get_controller_var("ENABLE_IMU_STRAIGHT_HOLD", ENABLE_IMU_STRAIGHT_HOLD)
