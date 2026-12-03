@@ -31,7 +31,7 @@ DEFAULT_XMAX        = 1.5       # Límite máximo del eje X
 DEFAULT_YMIN        = -1.5      # Límite mínimo del eje Y
 DEFAULT_YMAX        = 1.5       # Límite máximo del eje Y
 
-DEAD_TIME_LIMIT     = 1.0         # Tiempo de inactividad permitido en segundos de simulación
+DEAD_TIME_LIMIT     = 5.0         # Tiempo de inactividad permitido en segundos de simulación
 DELETE_ON_TIMEOUT   = True     # Elimina la trayectoria tras inactividad: True/False
 
 # --- CONTROL DE VELOCIDADES Y TIEMPO (FPS) ---
@@ -47,7 +47,7 @@ NOMBRE_OBSERVADOR               = "Ra"  # Nombre mostrado para el robot observad
 MAX_ETIQUETAS_FIJAS             = 7     # Máximo número de etiquetas fijas; None = sin límite
 ELIMINAR_SUPERPUESTAS           = False # Evita etiquetas superpuestas: True/False
 MAX_HISTORICAS_TRANSPARENTES    = 3     # Cantidad máxima de posiciones históricas etiquetadas
-SEPARAR_CICLOS_MAESTROS         = False  # Si True, al reaparecer un MasterN tras finalizar/reiniciar ciclo, lo renombra como MasterN.2, MasterN.3, etc.
+SEPARAR_CICLOS_MAESTROS         = True  # Si True, al reaparecer un MasterN tras finalizar/reiniciar ciclo, lo renombra como MasterN.2, MasterN.3, etc.
 
 # Listas y reglas de nombres configurables
 PALABRAS_IGNORADAS       = []          # Palabras al inicio del nombre que hacen que se ignore el robot
