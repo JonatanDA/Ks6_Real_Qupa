@@ -126,13 +126,13 @@ LAUNCH_CONFIG = {
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --method winfield --imitation_angle -90",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 45",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "apprentice_48": {
         "ip": "192.168.0.114",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu --method jonatan_puro --imitation_angle 90",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu --imitation_angle 0",
         "delay_s": 0.0,
         "enabled": True,
     },
@@ -659,6 +659,35 @@ def main():
     if not selected:
         print("[RUN_ALL] No hay entradas habilitadas para lanzar.")
         return
+
+    # Detectar aprendices habilitados y si todos corren Caso 0 (winfield / jonatan_puro)
+    enabled_apprentices_ids = []
+    enabled_apprentice_cmds = []
+    for _n, _c in selected:
+        _cmd_s = str(_c.get("cmd", "") or "")
+        if "--role apprentice" in _cmd_s or "--role=apprentice" in _cmd_s:
+            _rid = _extract_robot_id(_c)
+            if _rid:
+                enabled_apprentices_ids.append(_rid)
+            enabled_apprentice_cmds.append(_cmd_s.lower())
+
+    all_single_shot = bool(enabled_apprentice_cmds) and all(
+        ("--method winfield" in c or "--method=winfield" in c or "--method jonatan_puro" in c or "--method=jonatan_puro" in c)
+        for c in enabled_apprentice_cmds
+    )
+
+    extra_p2_flags = []
+    if len(enabled_apprentices_ids) >= 2:
+        extra_p2_flags.append(f"--apprentices {','.join(enabled_apprentices_ids)}")
+    if all_single_shot:
+        extra_p2_flags.append("--no-patience")
+
+    if extra_p2_flags:
+        extra_str = " " + " ".join(extra_p2_flags)
+        selected = [
+            (n, (dict(c, cmd=str(c.get("cmd", "")).strip() + extra_str) if "run_sim_ros2_p2.py" in str(c.get("cmd", "")) else c))
+            for n, c in selected
+        ]
 
     do_pull = AUTO_GIT_PULL and (not args.no_pull)
     pull_local = GIT_PULL_ON_LOCAL or args.pull_local

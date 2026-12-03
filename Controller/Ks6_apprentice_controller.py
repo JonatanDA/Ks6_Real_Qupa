@@ -50,25 +50,25 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "estatico"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
-max_tracking_distance               = 25      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
+max_tracking_distance               = 20      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
 porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
 ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
 ALIGN_ANGLE_THRESHOLD               = 45.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
-ALIGN_STEP_ANGLE                    = 45.0    # (°) Giro máximo por paso de alineación
+ALIGN_STEP_ANGLE                    = 90.0    # (°) Giro máximo por paso de alineación
 AL_MIN_TURN_ANGLE_DEG               = 20.0    # (°) Si el giro en Active Learning es menor, ignora el giro y avanza/retrocede recto
 
 # Evasión y pausa de observación durante maniobras (apprentice_entries.py)
 AL_USE_IR_EVASION                   = False   # False: solo cámara para Active Learning; True: cámara + IR
 AL_EVASION_WAIT_SECONDS             = 2.0     # (s) Pausa antes de evadir para verificar si el maestro sigue cerca
 AL_EVASION_STRAIGHT_ONLY            = True    # True: retrocede/avanza recto (ang=0) sin girar
-PAUSE_OBS_DURING_MOTION             = False    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
-PAUSE_OBS_ONLY_ON_TURN              = False    # True: solo pausa en ticks de giro (c1 == 0)
+PAUSE_OBS_DURING_MOTION             = True    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
+PAUSE_OBS_ONLY_ON_TURN              = True    # True: solo pausa en ticks de giro (c1 == 0)
 AL_CAMERA_SETTLE_TICKS              = 2       # Ticks de estabilización de cámara al terminar un giro
 
 # Suavizado del centroide y supervivencia física (Fase 0 / Centroide_threshold)
@@ -77,7 +77,7 @@ AL_SMOOTH_METHOD                    = "median"# "median" | "mean"
 PAUSE_TICKS_ON_CHANGE               = 0       # Ticks de pausa al iniciar persecución del centroide
 PROX_CRITICAL_THRESHOLD             = 0.85    # Umbral IR crítico en Active Learning (si AL_USE_IR_EVASION=True)
 SP_OBS_CRITICAL_THRESHOLD           = 0.90    # Umbral IR en Fase 0 para frenar ante obstáculo físico
-MAX_WAIT_SECONDS                    = 3.0     # (s) Espera máxima ante obstáculo en Fase 0 antes de abortar
+MAX_WAIT_SECONDS                    = 2.0     # (s) Espera máxima ante obstáculo en Fase 0 antes de abortar
 
 # Parámetros de Campos Vectoriales (solo si ACTIVE_LEARNING_METHOD == "campos_vectoriales")
 CV_M_MAX_DIST                       = 65.0    # (cm) Alcance útil de cámara real (~60-68 cm)
@@ -103,8 +103,8 @@ PID_MIN_OUTPUT                      = 0.0     # (cm) Tope inferior de paso en Ce
 # 2. VELOCIDADES, FRECUENCIA DE CONTROL Y LÍMITES FÍSICOS
 # ----------------------------------------------------------------------------
 ticks_per_second                    = 5
-d_speed                             = 4.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
-g_speed                             = 41      # (°/s)  Velocidad angular del aprendiz
+d_speed                             = 8.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
+g_speed                             = 44      # (°/s)  Velocidad angular del aprendiz
 
 factor_vel                          = 1.3
 speed_dem                           = 3.75
@@ -895,14 +895,21 @@ class Ks6ApprenticeControllerNode(Node):
             1.0 / float(ticks_per_second), self.step
         )
 
+    def _tag_telemetry(self, text: str) -> str:
+        raw = str(text)
+        rid = str(getattr(self, "robot_id", "") or "").strip()
+        if not rid or raw.startswith("@"):
+            return raw
+        return f"@{rid}|{raw}"
+
     def _publish_telemetry_init(self, text: str):
         msg = String()
-        msg.data = str(text)
+        msg.data = self._tag_telemetry(text)
         self.telemetry_init_pub.publish(msg)
 
     def _publish_telemetry(self, text: str):
         msg = String()
-        msg.data = str(text)
+        msg.data = self._tag_telemetry(text)
         self.telemetry_pub.publish(msg)
 
     def _set_led(self, rob, color: str, force_topic_pub: bool = False):
@@ -935,7 +942,8 @@ class Ks6ApprenticeControllerNode(Node):
             shared_config.emit_telemetry(
                 f"[trajectory];[offset];{rob.x};{rob.y};{ang_deg}", is_init=True
             )
-        if self.tracker_printer.enable_print_paciencia:
+        is_single_shot = str(IMITATION_METHOD or "jonatan").strip().lower() in ("winfield", "jonatan_puro")
+        if self.tracker_printer.enable_print_paciencia and (not is_single_shot):
             shared_config.emit_telemetry(
                 f"[PACIENCIA]({apprentice_process.MAX_PATIENCE / apprentice_process.ticks_per_second})"
                 f"&{apprentice_process.ticks_per_second}",

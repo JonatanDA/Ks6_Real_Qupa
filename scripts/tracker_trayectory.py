@@ -479,7 +479,18 @@ def main():
     parser.add_argument('--from-csv', action='store_true')
     parser.add_argument('--csv-dir', type=str, default=None, help='Carpeta destino para guardar/leer los CSV de trayectoria.')
     parser.add_argument('--out-dir', type=str, default=None, help='Carpeta base del experimento (guarda CSV en <out-dir>/Data).')
+    parser.add_argument('--title', type=str, default=None, help='Título personalizado de la ventana y gráfica.')
+    parser.add_argument('--pos-x', type=int, default=None, help='Posición X inicial de la ventana en píxeles.')
+    parser.add_argument('--pos-y', type=int, default=None, help='Posición Y inicial de la ventana en píxeles.')
     args = parser.parse_args()
+
+    global TITULO_GRAFICA, VENTANA_POS_X, VENTANA_POS_Y
+    if args.title:
+        TITULO_GRAFICA = args.title
+    if args.pos_x is not None:
+        VENTANA_POS_X = args.pos_x
+    if args.pos_y is not None:
+        VENTANA_POS_Y = args.pos_y
 
     effective_csv_dir = args.csv_dir if args.csv_dir else (os.path.join(args.out_dir, "Data") if args.out_dir else CSV_DIR)
 

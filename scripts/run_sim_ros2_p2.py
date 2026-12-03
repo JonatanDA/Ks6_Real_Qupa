@@ -36,28 +36,49 @@ def print_log(msg):
     sys.stdout.write(msg + "\n")
     sys.stdout.flush()
 
-def _build_trackers_with_out_dir(out_dir):
-    if not out_dir:
-        return [dict(t, args=list(t.get("args", []) or [])) for t in TRACKERS]
-
-    base_dir = os.path.abspath(out_dir)
+def _build_trackers_for_owner(base_dir, owner=None, owner_idx=0, no_patience=False):
     subdir_map = {
-        "tracker_trayectory.py": ("--csv-dir", os.path.join(base_dir, "Data")),
-        "tracker_varianza.py": ("--out-dir", os.path.join(base_dir, "Varianza")),
-        "tracker_calidad_imitacion.py": ("--out-dir", os.path.join(base_dir, "Calidad_Imitacion")),
+        "tracker_trayectory.py": ("--csv-dir", os.path.join(base_dir, "Data") if base_dir else None),
+        "tracker_varianza.py": ("--out-dir", os.path.join(base_dir, "Varianza") if base_dir else None),
+        "tracker_calidad_imitacion.py": ("--out-dir", os.path.join(base_dir, "Calidad_Imitacion") if base_dir else None),
     }
     resolved = []
     for t in TRACKERS:
+        script_base = os.path.basename(t.get("script", ""))
+        if no_patience and script_base == "tracker_paciencia.py":
+            continue
         t_copy = dict(t)
         t_args = list(t.get("args", []) or [])
-        script_base = os.path.basename(t.get("script", ""))
         if script_base in subdir_map:
             flag, target_dir = subdir_map[script_base]
-            if flag not in t_args and "--out-dir" not in t_args:
+            if target_dir and flag not in t_args and "--out-dir" not in t_args:
                 t_args.extend([flag, target_dir])
+        if owner and script_base == "tracker_trayectory.py":
+            if "--title" not in t_args:
+                t_args.extend(["--title", f"Observación ({owner})"])
+            if "--pos-x" not in t_args:
+                t_args.extend(["--pos-x", str(80 + owner_idx * 680)])
+            if "--pos-y" not in t_args:
+                t_args.extend(["--pos-y", "180"])
         t_copy["args"] = t_args
+        if owner:
+            t_copy["owner"] = owner
         resolved.append(t_copy)
     return resolved
+
+
+def _build_trackers_with_out_dir(out_dir, apprentices=None, no_patience=False):
+    clean_apps = [a.strip() for a in (apprentices or []) if a and a.strip()]
+    base_root = os.path.abspath(out_dir) if out_dir else None
+
+    if len(clean_apps) >= 2:
+        all_resolved = []
+        for idx, rid in enumerate(clean_apps):
+            owner_dir = os.path.join(base_root, rid) if base_root else None
+            all_resolved.extend(_build_trackers_for_owner(owner_dir, owner=rid, owner_idx=idx, no_patience=no_patience))
+        return all_resolved
+
+    return _build_trackers_for_owner(base_root, owner=None, owner_idx=0, no_patience=no_patience)
 
 
 def main():
@@ -68,10 +89,22 @@ def main():
         default=None,
         help="Carpeta base del experimento para propagar Data/, Varianza/ y Calidad_Imitacion/ a los trackers.",
     )
+    parser.add_argument(
+        "--apprentices",
+        type=str,
+        default=None,
+        help="Lista separada por comas de IDs de aprendices (ej: qupa_AE,qupa_48) para abrir trackers separados por aprendiz.",
+    )
+    parser.add_argument(
+        "--no-patience",
+        action="store_true",
+        help="Omitir tracker_paciencia.py (útil en Caso 0 single-shot).",
+    )
     args, _ = parser.parse_known_args()
 
+    apprentices_list = [x.strip() for x in args.apprentices.split(",") if x.strip()] if args.apprentices else []
     os.chdir(PROJECT_ROOT_DIR)
-    resolved_trackers = _build_trackers_with_out_dir(args.out_dir)
+    resolved_trackers = _build_trackers_with_out_dir(args.out_dir, apprentices=apprentices_list, no_patience=args.no_patience)
 
     with open(CONFIG_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump({"trackers": resolved_trackers}, f, indent=2)
@@ -98,7 +131,7 @@ def main():
         ]
         
         print_log("[P2] Lanzando tracker_manager_node.py...")
-        print_log(f"[P2] Ejecutando {len(TRACKERS)} trackers.")
+        print_log(f"[P2] Ejecutando {len(resolved_trackers)} tracker(s)" + (f" para aprendices: {apprentices_list}" if len(apprentices_list) >= 2 else "") + ".")
         if NIVEL_LOG_P2 == 1:
             print_log("[P2] Modo Silencioso: Ocultando flujo de datos crudos (Eco ROS 2).")
         print_log("[P2] Escuchando red ROS 2 (/ks6/telemetry)...\n")

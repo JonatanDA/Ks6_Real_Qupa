@@ -52,6 +52,9 @@ class TrackerManagerNode(Node):
         self.print_lock = threading.Lock()
         self.stdin_lock = threading.Lock()
         self.tracker_procs = []
+        self.tracker_owners = {}          # pid -> owner robot_id (o None si modo único)
+        self.expected_owners = set()
+        self.ended_owners = set()
         self.tracker_activity = {}
         self.end_received = False
         self.shutdown_complete = False
@@ -140,6 +143,8 @@ class TrackerManagerNode(Node):
         for t_conf in trackers_cfg:
             script_rel = t_conf.get("script", "")
             script_args = t_conf.get("args", []) or []
+            owner = t_conf.get("owner", None)
+            owner_clean = str(owner).strip() if owner else None
             script_path = (
                 script_rel
                 if os.path.isabs(script_rel)
@@ -151,7 +156,8 @@ class TrackerManagerNode(Node):
 
             cmd = [sys.executable, "-u", script_path] + [str(a) for a in script_args]
             try:
-                self._log(f"[Gestor] Lanzando tracker: {script_rel}...", 1)
+                owner_tag = f" [{owner_clean}]" if owner_clean else ""
+                self._log(f"[Gestor] Lanzando tracker{owner_tag}: {script_rel}...", 1)
                 p = subprocess.Popen(
                     cmd,
                     stdin=subprocess.PIPE,
@@ -164,6 +170,9 @@ class TrackerManagerNode(Node):
                     start_new_session=True,
                 )
                 self.tracker_procs.append(p)
+                self.tracker_owners[p.pid] = owner_clean
+                if owner_clean:
+                    self.expected_owners.add(owner_clean)
                 self.tracker_activity[p.pid] = time.time()
 
                 t = threading.Thread(
@@ -188,37 +197,65 @@ class TrackerManagerNode(Node):
             return f"\033[1;91m{banner}\033[0m"
         return banner
 
+    @staticmethod
+    def _split_sender_prefix(line: str):
+        if line.startswith("@") and "|" in line:
+            head, body = line.split("|", 1)
+            sender = head[1:].strip()
+            if sender:
+                return sender, body
+        return None, line
+
     def _forward_line(self, raw_data: str):
         if raw_data is None:
             return
-        for subline in str(raw_data).splitlines():
+        for raw_subline in str(raw_data).splitlines():
+            sender_id, subline = self._split_sender_prefix(raw_subline)
             stripped = subline.strip()
             if stripped.startswith("Timer="):
                 self.last_timer_tick = stripped.split("=", 1)[1].strip()
 
             line_with_nl = subline + "\n"
+            display_line = f"[{sender_id}] {line_with_nl}" if (sender_id and len(self.expected_owners) > 1) else line_with_nl
             is_collision = "CHOQUE" in subline.upper()
 
             with self.print_lock:
                 if is_collision:
-                    sys.stdout.write(self._format_collision_banner(subline))
+                    banner_src = f"[{sender_id}] {subline}" if sender_id else subline
+                    sys.stdout.write(self._format_collision_banner(banner_src))
                 else:
-                    sys.stdout.write(line_with_nl)
+                    sys.stdout.write(display_line)
                 sys.stdout.flush()
 
             with self.stdin_lock:
                 for p in self.tracker_procs:
-                    if p.poll() is None and p.stdin and not p.stdin.closed:
-                        try:
-                            p.stdin.write(line_with_nl)
-                            p.stdin.flush()
-                        except OSError:
-                            pass
+                    if p.poll() is not None or not p.stdin or p.stdin.closed:
+                        continue
+                    p_owner = self.tracker_owners.get(p.pid)
+                    # Enrutamiento:
+                    # - Sin sender_id (maestro): broadcast a TODOS los trackers
+                    # - Con sender_id (aprendiz): solo a trackers de ese owner (o owner None en modo único)
+                    if sender_id is not None and p_owner is not None and p_owner.lower() != sender_id.lower():
+                        continue
+                    try:
+                        p.stdin.write(line_with_nl)
+                        p.stdin.flush()
+                    except OSError:
+                        pass
 
             if "End_simulation" in subline and not self.end_received:
-                self.end_received = True
-                if self.auto_stop_on_end:
-                    threading.Thread(target=self._finalize_trackers, daemon=True).start()
+                if self.expected_owners and sender_id:
+                    for exp_o in self.expected_owners:
+                        if exp_o.lower() == sender_id.lower():
+                            self.ended_owners.add(exp_o)
+                    all_done = self.ended_owners >= self.expected_owners
+                else:
+                    all_done = True
+
+                if all_done:
+                    self.end_received = True
+                    if self.auto_stop_on_end:
+                        threading.Thread(target=self._finalize_trackers, daemon=True).start()
 
     def _telemetry_init_cb(self, msg: String):
         self._forward_line(msg.data)

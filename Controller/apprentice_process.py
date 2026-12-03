@@ -279,8 +279,15 @@ def update_patience(restore_level, data_count, fragment_history_count):
             )
 
 
+def _is_single_shot_method() -> bool:
+    return str(IMITATION_METHOD or "jonatan").strip().lower() in ("winfield", "jonatan_puro")
+
+
 def check_patience_and_reconstruct(only_decrement=False):
     global current_patience, all_params, intentos_redundantes, current_winning_ids, c4
+
+    if _is_single_shot_method():
+        return
 
     if param_store.is_done():
         return
@@ -660,7 +667,7 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     # Si el aprendiz está girando/moviéndose o esperando asentamiento de cámara,
     # congelamos la grabación de blobs para evitar arcos/segmentos fantasma por latencia.
     if pause_recording:
-        if callable(Print_tracker_paciencia):
+        if callable(Print_tracker_paciencia) and not _is_single_shot_method():
             Print_tracker_paciencia(current_patience / float(ticks_per_second))
         if current_patience <= 0:
             for k_act in sorted(master_tracking.keys()):
@@ -820,7 +827,7 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
                 Print_tracker_trayectory_data("trajectory", k, x_original / 100.0, y_original / 100.0, False)
             process_master_segmentation(k, track, x_original, y_original, ty)
 
-    if callable(Print_tracker_paciencia):
+    if callable(Print_tracker_paciencia) and not _is_single_shot_method():
         Print_tracker_paciencia(current_patience / float(ticks_per_second))
 
     if current_patience <= 0:
