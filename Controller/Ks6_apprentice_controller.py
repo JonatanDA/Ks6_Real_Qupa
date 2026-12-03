@@ -67,8 +67,8 @@ AL_MIN_TURN_ANGLE_DEG               = 20.0    # (°) Si el giro en Active Learni
 AL_USE_IR_EVASION                   = False   # False: solo cámara para Active Learning; True: cámara + IR
 AL_EVASION_WAIT_SECONDS             = 2.0     # (s) Pausa antes de evadir para verificar si el maestro sigue cerca
 AL_EVASION_STRAIGHT_ONLY            = True    # True: retrocede/avanza recto (ang=0) sin girar
-PAUSE_OBS_DURING_MOTION             = True    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
-PAUSE_OBS_ONLY_ON_TURN              = True    # True: solo pausa en ticks de giro (c1 == 0)
+PAUSE_OBS_DURING_MOTION             = False    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
+PAUSE_OBS_ONLY_ON_TURN              = False    # True: solo pausa en ticks de giro (c1 == 0)
 AL_CAMERA_SETTLE_TICKS              = 2       # Ticks de estabilización de cámara al terminar un giro
 
 # Suavizado del centroide y supervivencia física (Fase 0 / Centroide_threshold)
