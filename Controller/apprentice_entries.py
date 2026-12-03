@@ -50,10 +50,15 @@ al_current_state      = "IDLE"
 al_evasion_queue      = []
 al_pause_timer        = 0
 srt_c1                = 0
-SP_CRITICAL_THRESHOLD   = 0.10
-PAUSE_OBS_DURING_MOTION = bool(shared_config.get_controller_var("PAUSE_OBS_DURING_MOTION", True))
-PAUSE_OBS_ONLY_ON_TURN  = bool(shared_config.get_controller_var("PAUSE_OBS_ONLY_ON_TURN", True))
-AL_CAMERA_SETTLE_TICKS  = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 1))
+SP_CRITICAL_THRESHOLD   = 0.90
+PAUSE_OBS_DURING_MOTION  = bool(shared_config.get_controller_var("PAUSE_OBS_DURING_MOTION", True))
+PAUSE_OBS_ONLY_ON_TURN   = bool(shared_config.get_controller_var("PAUSE_OBS_ONLY_ON_TURN", True))
+AL_CAMERA_SETTLE_TICKS   = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 2))
+
+# Control de sensores y evasión en Active Learning (Fase E)
+AL_USE_IR_EVASION        = bool(shared_config.get_controller_var("AL_USE_IR_EVASION", False))     # False: solo cámara para Active Learning (ignora IR)
+AL_EVASION_WAIT_SECONDS  = float(shared_config.get_controller_var("AL_EVASION_WAIT_SECONDS", 2.0)) # Pausa (s) antes de evadir para verificar si el maestro sigue cerca
+AL_EVASION_STRAIGHT_ONLY = bool(shared_config.get_controller_var("AL_EVASION_STRAIGHT_ONLY", True)) # True: retrocede/avanza recto (ang=0) sin girar
 
 
 def _norm_rad(a: float) -> float:
@@ -635,13 +640,19 @@ def store_relative_positions(
         )
 
         if al_result:
-            prox_det_al = Sensors.proximidad(app, True)
-            prox_data = [
-                float(prox_det_al['max_val']['valor']),
-                float(prox_det_al['max_val']['angulo']),
-            ]
-            is_prox_critical = (prox_data[0] > al_result['prox_threshold'])
-            is_cam_critical  = (al_result['closest_dist'] < al_result['front_threshold'])
+            use_ir_al = bool(shared_config.get_controller_var("AL_USE_IR_EVASION", AL_USE_IR_EVASION))
+            if use_ir_al:
+                prox_det_al = Sensors.proximidad(app, True)
+                prox_data = [
+                    float(prox_det_al['max_val']['valor']),
+                    float(prox_det_al['max_val']['angulo']),
+                ]
+                is_prox_critical = (prox_data[0] > al_result['prox_threshold'])
+            else:
+                prox_data = [0.0, 0.0]
+                is_prox_critical = False
+
+            is_cam_critical = (al_result['closest_dist'] < al_result['front_threshold'])
 
             is_evading = app.al_current_state in (
                 "EVASION_VISUAL",
@@ -649,6 +660,13 @@ def store_relative_positions(
                 "EVASION_LATERAL",
             )
             override_normal_move = False
+
+            # Si el peligro desapareció, cancelar cualquier cuenta regresiva de espera de evasión
+            if not (is_prox_critical or is_cam_critical):
+                if getattr(app, 'al_evasion_wait_ticks', 0) > 0:
+                    app.al_evasion_wait_ticks = 0
+                    if app.al_current_state == "ESPERANDO_EVASION":
+                        change_al_state(app, "IDLE", "", finish_reason="Maestro despejado durante espera")
 
             # 1. DETENER MOVIMIENTO SI HAY UNA EMERGENCIA NUEVA (Y no estamos ya evadiendo)
             if (is_prox_critical or is_cam_critical) and app.motion_active and not is_evading:
@@ -661,68 +679,101 @@ def store_relative_positions(
                 Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
                 app.al_evasion_queue.clear()
                 app.al_pause_timer = 0
+                app.al_evasion_wait_ticks = 0
 
             # 2. GENERACIÓN DE RUTAS DE ESCAPE (Si estamos detenidos y no hay nada encolado)
             if (is_prox_critical or is_cam_critical) and len(app.al_evasion_queue) == 0 and not app.motion_active:
                 override_normal_move = True
 
-                is_sandwich = False
-                if is_prox_critical and is_cam_critical:
-                    diff = abs(al_result['closest_angle'] - prox_data[1])
-                    if 90.0 < diff < 270.0:
-                        is_sandwich = True
+                ev_wait_s = float(shared_config.get_controller_var("AL_EVASION_WAIT_SECONDS", AL_EVASION_WAIT_SECONDS))
+                ev_wait_total = max(0, int(round(ev_wait_s * float(apprentice_process.ticks_per_second))))
+                ev_wait_rem = int(getattr(app, 'al_evasion_wait_ticks', 0))
 
-                if is_sandwich:
-                    # REGLA C: Sándwich -> Evasión Lateral (90° respecto a la cámara)
-                    escape_ang = al_result['closest_angle'] + 90.0
-                    app.al_evasion_queue.append({
-                        'dist': al_result['back_threshold'],
-                        'ang': escape_ang,
-                        'sp_d': float(apprentice_process.d_speed),
-                        'sp_g': float(apprentice_process.g_speed),
-                        'msg': "Evasión Lateral (Sándwich)",
-                        'state': "EVASION_LATERAL",
-                    })
-
-                elif is_cam_critical:
-                    # REGLA A: Solo Cámara o Mismo Lado -> Evasión Visual
-                    escape_ang = (
-                        (al_result['closest_angle'] - 180.0)
-                        if al_result['closest_angle'] > 0
-                        else (al_result['closest_angle'] + 180.0)
+                # Pausa de verificación antes de evadir (ej: 2.0 s)
+                if ev_wait_total > 0 and app.al_current_state != "ESPERANDO_EVASION":
+                    app.al_evasion_wait_ticks = ev_wait_total
+                    change_al_state(
+                        app,
+                        "ESPERANDO_EVASION",
+                        f"Esperando {ev_wait_s:.1f}s antes de evadir (Dist: {al_result['closest_dist']:.1f} cm)",
                     )
-                    app.al_evasion_queue.append({
-                        'dist': al_result['back_threshold'],
-                        'ang': escape_ang,
-                        'sp_d': float(apprentice_process.d_speed),
-                        'sp_g': float(apprentice_process.g_speed),
-                        'msg': "Evasión Visual (Cámara)",
-                        'state': "EVASION_VISUAL",
-                    })
+                elif ev_wait_rem > 1:
+                    app.al_evasion_wait_ticks = ev_wait_rem - 1
+                else:
+                    app.al_evasion_wait_ticks = 0
+                    straight_only = bool(shared_config.get_controller_var("AL_EVASION_STRAIGHT_ONLY", AL_EVASION_STRAIGHT_ONLY))
 
-                elif is_prox_critical:
-                    # REGLA B: Solo Proximidad -> Evasión Ciega en 2 Pasos
-                    sign_val = -1.0 if prox_data[1] >= 0.0 else 1.0
-                    ang_1 = 45.0 * sign_val
-                    ang_2 = -45.0 * sign_val
-                    base_escape = 180.0 if abs(prox_data[1]) <= 90.0 else 0.0
+                    is_sandwich = False
+                    if is_prox_critical and is_cam_critical:
+                        diff = abs(al_result['closest_angle'] - prox_data[1])
+                        if 90.0 < diff < 270.0:
+                            is_sandwich = True
 
-                    app.al_evasion_queue.append({
-                        'dist': al_result['back_threshold'],
-                        'ang': base_escape + ang_1,
-                        'sp_d': float(apprentice_process.d_speed),
-                        'sp_g': float(apprentice_process.g_speed),
-                        'msg': "Evasión Ciega P1",
-                        'state': "EVASION_CIEGA",
-                    })
-                    app.al_evasion_queue.append({
-                        'dist': al_result['back_threshold'],
-                        'ang': ang_2,
-                        'sp_d': float(apprentice_process.d_speed),
-                        'sp_g': float(apprentice_process.g_speed),
-                        'msg': "Evasión Ciega P2",
-                        'state': "EVASION_CIEGA",
-                    })
+                    if is_sandwich:
+                        # REGLA C: Sándwich -> Evasión Lateral (90° respecto a la cámara)
+                        escape_ang = al_result['closest_angle'] + 90.0
+                        app.al_evasion_queue.append({
+                            'dist': al_result['back_threshold'],
+                            'ang': escape_ang,
+                            'sp_d': float(apprentice_process.d_speed),
+                            'sp_g': float(apprentice_process.g_speed),
+                            'msg': "Evasión Lateral (Sándwich)",
+                            'state': "EVASION_LATERAL",
+                        })
+
+                    elif is_cam_critical:
+                        if straight_only:
+                            # Evasión recta sin girar: retrocede si el maestro está al frente, avanza si está atrás
+                            c_ang = float(al_result['closest_angle'])
+                            ev_dist = -abs(float(al_result['back_threshold'])) if abs(c_ang) <= 90.0 else abs(float(al_result['back_threshold']))
+                            dir_lbl = "Retrocediendo" if ev_dist < 0 else "Avanzando"
+                            app.al_evasion_queue.append({
+                                'dist': ev_dist,
+                                'ang': 0.0,
+                                'sp_d': float(apprentice_process.d_speed),
+                                'sp_g': float(apprentice_process.g_speed),
+                                'msg': f"Evasión Visual Recta ({dir_lbl}, sin giro)",
+                                'state': "EVASION_VISUAL",
+                            })
+                        else:
+                            # REGLA A clásica: Evasión Visual girando hacia el lado opuesto
+                            escape_ang = (
+                                (al_result['closest_angle'] - 180.0)
+                                if al_result['closest_angle'] > 0
+                                else (al_result['closest_angle'] + 180.0)
+                            )
+                            app.al_evasion_queue.append({
+                                'dist': al_result['back_threshold'],
+                                'ang': escape_ang,
+                                'sp_d': float(apprentice_process.d_speed),
+                                'sp_g': float(apprentice_process.g_speed),
+                                'msg': "Evasión Visual (Cámara)",
+                                'state': "EVASION_VISUAL",
+                            })
+
+                    elif is_prox_critical:
+                        # REGLA B: Solo Proximidad -> Evasión Ciega en 2 Pasos
+                        sign_val = -1.0 if prox_data[1] >= 0.0 else 1.0
+                        ang_1 = 45.0 * sign_val
+                        ang_2 = -45.0 * sign_val
+                        base_escape = 180.0 if abs(prox_data[1]) <= 90.0 else 0.0
+
+                        app.al_evasion_queue.append({
+                            'dist': al_result['back_threshold'],
+                            'ang': base_escape + ang_1,
+                            'sp_d': float(apprentice_process.d_speed),
+                            'sp_g': float(apprentice_process.g_speed),
+                            'msg': "Evasión Ciega P1",
+                            'state': "EVASION_CIEGA",
+                        })
+                        app.al_evasion_queue.append({
+                            'dist': al_result['back_threshold'],
+                            'ang': ang_2,
+                            'sp_d': float(apprentice_process.d_speed),
+                            'sp_g': float(apprentice_process.g_speed),
+                            'msg': "Evasión Ciega P2",
+                            'state': "EVASION_CIEGA",
+                        })
 
             # REGLA 4 / 3.a.2: Verificación de Solapamiento con el Centroide
             if not override_normal_move and al_result.get('is_centroid') and al_result.get('should_move'):
@@ -858,6 +909,7 @@ def resetOBS(app, set_led_fn=None):
     app.obs_stop_flag = False
     app.al_evasion_queue = []
     app.al_pause_timer = 0
+    app.al_evasion_wait_ticks = 0
     app.posiciones_guardadas = {}
     app.indice = 1
     app.PI_end = False
