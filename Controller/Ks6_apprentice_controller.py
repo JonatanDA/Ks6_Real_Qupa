@@ -50,7 +50,7 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "centroide_threshold"
+ACTIVE_LEARNING_METHOD              = "estatico"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
