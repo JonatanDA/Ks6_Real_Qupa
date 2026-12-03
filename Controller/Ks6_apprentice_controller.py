@@ -36,68 +36,132 @@ def _require_any(candidates):
 
 
 # ============================================================================
-#                               VARIABLES GLOBALES
+#          CONFIGURACIÓN CENTRALIZADA DEL APRENDIZ (ÚNICA FUENTE DE VERDAD)
+#   Ordenada de lo que más se modifica en pruebas hacia los parámetros fijos.
+#   Todos los submódulos (apprentice_entries, apprentice_process, ActiveLearning)
+#   toman estas variables automáticamente a través de Functions/shared_config.py.
 # ============================================================================
 random.seed(time.time())
 
-ticks_per_second                    = 5
-max_time                            = 5000 * ticks_per_second
-Distribucion_sensores_de_proximidad = [0, -45, 45, -90, 90, 180]
-Num_cantidad_leds                   = 2
-FOOTBOT_INTERWHEEL_DISTANCE         = 8.6
+# ----------------------------------------------------------------------------
+# 1. ACTIVE LEARNING, SEGUIMIENTO Y EVASIÓN (ajuste frecuente en pruebas)
+# ----------------------------------------------------------------------------
+ENABLE_ACTIVE_LEARNING              = True
+# Método de Active Learning:
+#   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
+#   "centroide_pid" (3) | "campos_vectoriales" (4)
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
+front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
+back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
+max_tracking_distance               = 20      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
+porcentaje                          = 1.0     # Fracción de la distancia al centroide que avanza
+
+# Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
+ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
+ALIGN_ANGLE_THRESHOLD               = 30.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
+ALIGN_STEP_ANGLE                    = 30.0    # (°) Giro máximo por paso de alineación
+
+# Evasión y pausa de observación durante maniobras (apprentice_entries.py)
+AL_USE_IR_EVASION                   = False   # False: solo cámara para Active Learning; True: cámara + IR
+AL_EVASION_WAIT_SECONDS             = 2.0     # (s) Pausa antes de evadir para verificar si el maestro sigue cerca
+AL_EVASION_STRAIGHT_ONLY            = True    # True: retrocede/avanza recto (ang=0) sin girar
+PAUSE_OBS_DURING_MOTION             = True    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
+PAUSE_OBS_ONLY_ON_TURN              = True    # True: solo pausa en ticks de giro (c1 == 0)
+AL_CAMERA_SETTLE_TICKS              = 2       # Ticks de estabilización de cámara al terminar un giro
+
+# Suavizado del centroide y supervivencia física (Fase 0 / Centroide_threshold)
+AL_SMOOTH_TICKS                     = 2       # Ventana de suavizado del centroide (ticks)
+AL_SMOOTH_METHOD                    = "median"# "median" | "mean"
+PAUSE_TICKS_ON_CHANGE               = 0       # Ticks de pausa al iniciar persecución del centroide
+PROX_CRITICAL_THRESHOLD             = 0.85    # Umbral IR crítico en Active Learning (si AL_USE_IR_EVASION=True)
+SP_OBS_CRITICAL_THRESHOLD           = 0.90    # Umbral IR en Fase 0 para frenar ante obstáculo físico
+MAX_WAIT_SECONDS                    = 2.0     # (s) Espera máxima ante obstáculo en Fase 0 antes de abortar
+
+# Parámetros de Campos Vectoriales (solo si ACTIVE_LEARNING_METHOD == "campos_vectoriales")
+CV_M_MAX_DIST                       = 65.0    # (cm) Alcance útil de cámara real (~60-68 cm)
+CV_PUSH_LIMIT                       = 32.0    # (cm) Distancia ideal de equilibrio al maestro
+CV_NEUTRAL_ZONE                     = 8.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
+CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repulsión máxima
+CV_K_FORCE                          = 0.65    # Ganancia de repulsión suave sin rebotes
+CV_MIN_FORCE_IGNORE                 = 10.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
+CV_MAX_STEP_CM                      = 20.0    # (cm) Paso máximo por maniobra
+CV_VECTOR_CHANGE_TOL                = 15.0    # Cambio mínimo de fuerza para disparar pausa
+
+# Parámetros de Centroide Básico / PID (solo si se selecciona ese método)
+TARGET_REACH_TOLERANCE              = 15.0    # (cm) Histéresis de meta en Centroide_basic
+PID_KP                              = 0.8     # Ganancia proporcional en Centroide_PID
+PID_KI                              = 0.01    # Ganancia integral en Centroide_PID
+PID_KD                              = 0.1     # Ganancia derivativa en Centroide_PID
+PID_TARGET_DIST                     = 0.0     # (cm) Distancia objetivo del centroide en Centroide_PID
+PID_TOLERANCE                       = 10.0    # (cm) Zona muerta de error en Centroide_PID
+PID_MAX_OUTPUT                      = 25.0    # (cm) Tope superior de paso en Centroide_PID
+PID_MIN_OUTPUT                      = 0.0     # (cm) Tope inferior de paso en Centroide_PID
+
+# ----------------------------------------------------------------------------
+# 2. VELOCIDADES, FRECUENCIA DE CONTROL Y LÍMITES FÍSICOS
+# ----------------------------------------------------------------------------
+ticks_per_second                    = 5
+d_speed                             = 8.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
+g_speed                             = 44      # (°/s)  Velocidad angular del aprendiz
 factor_vel                          = 1.3
 speed_dem                           = 3.75
 speed_dem_g                         = 40.0
 
-d_speed                             = 8.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
-g_speed                             = 44
+MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (0.08 m/s)
+MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)
+max_time                            = 5000 * ticks_per_second
+# Nota: la calibración de IMU y v_real por robot (ROBOT_V_REAL) sigue centralizada en Functions/move.py
 
-# Métricas del modelo de observación y paciencia
-# Límites físicos de saturación del robot Qupa (Gazebo y Hardware Real) y configuración IMU (MPU6050)
-MAX_LINEAR_SPEED_CM_S               = 8.0     # Velocidad lineal máxima: 8.0 cm/s (0.08 m/s)
-MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Velocidad angular máxima: 0.776 rad/s (~44.46 °/s)
+# ----------------------------------------------------------------------------
+# 3. MÉTODO DE IMITACIÓN, PACIENCIA Y EXPLORACIÓN (apprentice_process.py)
+# ----------------------------------------------------------------------------
+# Método de imitación: "jonatan" | "jonatan_puro" | "winfield"
+IMITATION_METHOD                    = "jonatan"
+IMITATION_START_ANGLE_DEG           = 0.0     # (°) Orientación inicial antes de imitar (0.0 = desactivado)
+MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distancia para aceptar un comportamiento
+distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 
-# Configuración de IMU y v_real por robot (ROBOT_V_REAL) centralizada en Functions/move.py
-
-distance_treshold                   = 20
-
-# Parámetros completos del modelo de paciencia y exploración (propagados a apprentice_process.py)
-MAX_PATIENCE                        = 40  * ticks_per_second  # Techo de paciencia en ticks (antes 120s)
-BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1 (antes 30s)
-PATIENCE_LVL2_MULTIPLIER            = 2.0                     # Multiplicador de BASE_RESTORE en Nivel 2
+MAX_PATIENCE                        = 40 * ticks_per_second  # Techo de paciencia en ticks
+BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1
+PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
-    1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1 (antes 0.15)
-    2: 0.25,  # 25% de pérdida por cada vez que ESE fragmento hace Nivel 2 (antes 0.10)
+    1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1
+    2: 0.25,  # 25% de pérdida por cada vez que ESE fragmento hace Nivel 2
     3: 0.0,   # 0% de pérdida para Nivel 3 (fragmento nuevo, restaura full)
 }
-ENABLE_RANDOM_WALK                  = False                   # False: espera quieto TIEMPO_RW_SEG s; True: ejecuta RandomWalking
-TIEMPO_RW_SEG                       = 30                      # Duración de espera / Random Walk en segundos (antes 60s)
-N_MAX_INTENTOS                      = 0                       # 0 = 1 solo ciclo (aprenda o no); >=1 = intentos extra de exploración
+K_UMBRAL_SIMILITUD                  = 0.85    # Umbral de similitud para considerar un patrón ya conocido
+ENABLE_RANDOM_WALK                  = False   # False: espera quieto TIEMPO_RW_SEG s; True: ejecuta RandomWalking
+TIEMPO_RW_SEG                       = 30      # (s) Duración de espera / Random Walk entre ciclos
+N_MAX_INTENTOS                      = 0       # 0 = 1 solo ciclo; >=1 = intentos extra de exploración
 
-# Métricas del modelo de ActiveLearning
-# Selector del método de Active Learning:
-#   "estatico"            (o 0) -> Estatico.py (observación pura, no se mueve)
-#   "centroide_basic"     (o 1) -> Centroide_basic.py (centroide básico)
-#   "centroide_threshold" (o 2) -> Centroide_threshold.py (centroide con umbral)
-#   "centroide_pid"       (o 3) -> Centroide_PID.py (centroide con PID)
-#   "campos_vectoriales"  (o 4) -> CamposVectoriales.py (campos vectoriales / fuerzas físicas)
-ACTIVE_LEARNING_METHOD              = "centroide_threshold"
-# Selector del método de reconstrucción/imitación (por defecto "jonatan" = todo igual que antes):
-#   "jonatan"      -> Pipeline completo (Otsu + paciencia + ParameterStorage + GlobalTrajectoryReconstructor)
-#   "jonatan_puro" -> Caso 0: Otsu + SegmentParameterizer en 1 sola pasada (sin paciencia ni reconstrucción global)
-#   "winfield"     -> Caso 0: WinfieldSegmenter + SegmentParameterizer(enable_merge=False) en 1 sola pasada
-IMITATION_METHOD                    = "jonatan"
-# Ángulo de orientación inicial (grados) antes de ejecutar el patrón aprendido (0.0 = desactivado / sin giro previo)
-IMITATION_START_ANGLE_DEG           = 0.0
-# Mínimo de segmentos de distancia para aceptar un comportamiento reconstruido (2 permite figuras parciales de 2 lados)
-MIN_SEGMENTS_BEHAVIOR               = 2
-back_threshold                      = 20
-front_threshold                     = 20
-max_tracking_distance               = 20
-porcentaje                          = 1.0
+# ----------------------------------------------------------------------------
+# 4. LOGS Y DEPURACIÓN
+# ----------------------------------------------------------------------------
+SRP_LOG_MODE                        = 0       # Observación: 0=off, 1=maestro perdido/procesado + ciclos, 2=solo ciclos/cfg, 3=todo
+UP_LOG_MODE                         = 2       # Paciencia: 0=off, 1=ciclos, 2=ciclos + [PACIENCIA] + similitud, 3=sin similitud
+AL_LOG_MODE                         = 3       # Active Learning: 0=off, 2=distancias tick a tick, 3=solo alertas/cambios de estado
+DEBUG_EVASION                       = 0       # Evasión move_to_coordinate: 0=off, 1=cambios de modo, 2=tick a tick
 
-# Métricas del módulo de ruido en cámara de blobs del aprendiz
+# ----------------------------------------------------------------------------
+# 5. SEGMENTACIÓN, RECONSTRUCCIÓN Y RUIDO
+# ----------------------------------------------------------------------------
+CONFIG = {
+    'TOL_DIST': 7.5,
+    'TOL_ANG' : 15,
+}
+seg_cfg = {
+    'distance_treshold'     : 7.5,
+    'limite_maximo_ventana' : (30) / factor_vel,
+    'tamano_subsampling'    : 15,
+    'use_subsampling'       : False,
+}
+winfield_cfg = {
+    'max_displacement'      : 8.0,
+    'sensitivity'           : 1.5,
+    'min_puntos'            : 4,
+    'max_ruido'             : 5.0,
+}
 noise_cfg = {
     'ENABLE_NOISE'           : False,
     'USE_DISTANCE_DEPENDENT' : True,
@@ -110,33 +174,18 @@ noise_cfg = {
     'BIAS_OFFSET'            : 0.0,
 }
 
-# Métricas del módulo: Point_Cloud_Segmenter.py y Segment_Parameterizer.py
-seg_cfg = {
-    'distance_treshold'     : 7.5,
-    'limite_maximo_ventana' : (30) / factor_vel,
-    'tamano_subsampling'    : 15,
-    'use_subsampling'       : False,
-}
-
-# Métricas del módulo: Winfield_Segmenter.py (calibradas con Qupa real a 4-5 Hz)
-winfield_cfg = {
-    'max_displacement'      : 8.0,
-    'sensitivity'           : 1.5,
-    'min_puntos'            : 4,
-    'max_ruido'             : 5.0,
-}
-
-# Métricas del módulo de reconstrucción: Global_Trajectory_Reconstructor.py y Parameter_Storage.py
-CONFIG = {
-    'TOL_DIST': 7.5,
-    'TOL_ANG' : 15,
-}
-
-# Banderas de loggeo
-SRP_LOG_MODE        = 0  # Observación de maestros: 0=off, 1=maestro perdido/procesado + ciclos, 2=solo ciclos/cfg reconstructor, 3=todo (1+2)
-UP_LOG_MODE         = 2  # Paciencia y aprendizaje: 0=off, 1=inicio/fin de ciclo, 2=ciclos + [PACIENCIA] + similitud (recomendado), 3=ciclos + [PACIENCIA] sin similitud
-AL_LOG_MODE         = 3  # Active Learning: 0=off, 1=(sin uso), 2=distancias tick a tick ([ACTIVE LEARNING]), 3=solo alertas/cambios de estado (EVASION_*, PERSIGUIENDO_*)
-DEBUG_EVASION       = 0  # Evasión en move_to_coordinate: 0=off, 1=cambios de modo (NORMAL/GIRANDO/ARCO), 2=cambios + proximidad y ángulo tick a tick
+# ----------------------------------------------------------------------------
+# 6. GEOMETRÍA DEL ROBOT Y CÁMARA (rara vez se modifica)
+# ----------------------------------------------------------------------------
+Distribucion_sensores_de_proximidad = [0, -45, 45, -90, 90, 180]
+Num_cantidad_leds                   = 2
+FOOTBOT_INTERWHEEL_DISTANCE         = 8.6
+CAM_CALIB_MODE                      = "table" # "optical" | "polynomial" | "table" | "linear"
+CAM_MIN_DISTANCE_CM                 = 8.0     # (cm) Distancia mínima física entre centros de Qupa
+CAM_MAX_DISTANCE_CM                 = 80.0    # (cm) Distancia máxima admisible en la arena
+CAMERA_ANGLE_SIGN                   = -1.0    # Signo angular cámara -> marco ROS 2
+CAMERA_ANGLE_OFFSET_DEG             = 0.0     # Offset angular adicional (°)
+CAM_TABLE_USE_RAW_DET_ANGLE         = True    # True: usa det.angle_deg directo en ROBOT_CAM_CALIB_TABLES
 
 # Importación de módulos compartidos y submódulos del aprendiz (reciben automáticamente las variables de arriba)
 shared_config      = _require_any(["Functions.shared_config", "shared_config"])
@@ -815,6 +864,7 @@ class Ks6ApprenticeControllerNode(Node):
         apprentice_process.is_master = 0
 
         al_mod = load_active_learning_module(ACTIVE_LEARNING_METHOD)
+        shared_config.sync_from_controller(sys.modules[__name__], extra_targets=[al_mod])
         self.active_learning = al_mod.ActiveLearning()
         apprentice_entries.ActiveLearning = al_mod
         self.get_logger().info(
@@ -982,7 +1032,7 @@ def _push_globals_to_process():
     apprentice_process.IMITATION_START_ANGLE_DEG = float(IMITATION_START_ANGLE_DEG)
     apprentice_process.MIN_SEGMENTS_BEHAVIOR = int(MIN_SEGMENTS_BEHAVIOR)
     apprentice_process.winfield_cfg = dict(winfield_cfg)
-    apprentice_entries.MAX_WAIT_TICKS = int(2 * ticks_per_second)
+    apprentice_entries.MAX_WAIT_TICKS = int(float(MAX_WAIT_SECONDS) * float(ticks_per_second))
 
 
 def _sync_globals_from_process():

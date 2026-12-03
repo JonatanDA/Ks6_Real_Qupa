@@ -1,59 +1,44 @@
 # ============================================================================
-# VARIABLES DEL MÓDULO: CENTROIDE PID
+# MÓDULO: CENTROIDE PID (ACTIVE LEARNING)
+# Todas las variables se leen desde shared_config (definidas en
+# Controller/Ks6_apprentice_controller.py), con valores de respaldo por seguridad.
 # ============================================================================
-# AL_LOG_MODE              = 2
-AL_SMOOTH_TICKS          = 3
-AL_SMOOTH_METHOD         = "median"
-
-Kp = 0.8
-Ki = 0.01
-Kd = 0.1
-target_centroid_distance = 0.0
-pid_tolerance            = 10.0
-max_pid_output           = 100.0
-min_pid_output           = 0.0
-PAUSE_TICKS_ON_CHANGE    = 1
-
-# Umbrales de Supervivencia
-FRONT_THRESHOLD          = 25.0
-BACK_THRESHOLD           = 10.0
-PROX_CRITICAL_THRESHOLD  = 0.90
-
-pid_error_integral = 0.0
-pid_last_error     = 0.0
 
 import math
 from Controller import apprentice_process
-from Functions import math_helper
+from Functions import math_helper, shared_config
 
 history_x = []
 history_y = []
+pid_error_integral = 0.0
+pid_last_error     = 0.0
 last_do_move_state = False
 
 
-def _get_ctrl_num(attr_name: str, default_val: float) -> float:
-    val = getattr(apprentice_process, attr_name, None)
-    return float(val) if val is not None else float(default_val)
+def _cfg(name: str, fallback):
+    val = getattr(shared_config, name, None)
+    return fallback if val is None else val
 
 
 def get_smoothed_values(new_x: float, new_y: float):
+    smooth_ticks = max(1, int(_cfg("AL_SMOOTH_TICKS", 2)))
+    smooth_method = str(_cfg("AL_SMOOTH_METHOD", "median"))
+
     history_x.append(new_x)
     history_y.append(new_y)
-    while len(history_x) > AL_SMOOTH_TICKS:
+    while len(history_x) > smooth_ticks:
         history_x.pop(0)
         history_y.pop(0)
-    if AL_SMOOTH_TICKS == 1:
+    if smooth_ticks == 1:
         return new_x, new_y
-    if AL_SMOOTH_METHOD == "mean":
+    if smooth_method == "mean":
         return sum(history_x) / len(history_x), sum(history_y) / len(history_y)
-    else:
-        tx = sorted(history_x)
-        ty = sorted(history_y)
-        mid = len(tx) // 2
-        if len(tx) % 2 == 0:
-            return (tx[mid - 1] + tx[mid]) / 2.0, (ty[mid - 1] + ty[mid]) / 2.0
-        else:
-            return tx[mid], ty[mid]
+    tx = sorted(history_x)
+    ty = sorted(history_y)
+    mid = len(tx) // 2
+    if len(tx) % 2 == 0:
+        return (tx[mid - 1] + tx[mid]) / 2.0, (ty[mid - 1] + ty[mid]) / 2.0
+    return tx[mid], ty[mid]
 
 
 def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_m: float = 0.0, app_y_m: float = 0.0):
@@ -74,9 +59,7 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
                 closest_master_dist = float(data['distance'])
                 angle_of_closest = float(data['angle'])
 
-    enable_active_learning = getattr(apprentice_process, 'ENABLE_ACTIVE_LEARNING', True)
-
-    if active_count > 0 and enable_active_learning:
+    if active_count > 0 and bool(_cfg("ENABLE_ACTIVE_LEARNING", True)):
         if active_count == 1:
             active_count = 2
 
@@ -84,32 +67,40 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
         centroid_dist, centroid_angle_rad = math_helper.cartesianoAPolarPAR(smooth_x, smooth_y)
         centroid_angle = centroid_angle_rad * (180.0 / math.pi)
 
+        kp             = float(_cfg("PID_KP", 0.8))
+        ki             = float(_cfg("PID_KI", 0.01))
+        kd             = float(_cfg("PID_KD", 0.1))
+        target_c_dist  = float(_cfg("PID_TARGET_DIST", 0.0))
+        pid_tol        = float(_cfg("PID_TOLERANCE", 10.0))
+        max_pid_out    = float(_cfg("PID_MAX_OUTPUT", 25.0))
+        min_pid_out    = float(_cfg("PID_MIN_OUTPUT", 0.0))
+
         out_pid_dist, out_speed_d, out_speed_g = 0.0, 0.0, 0.0
         do_move = False
 
-        front_thr = _get_ctrl_num('front_threshold', FRONT_THRESHOLD)
-        back_thr = _get_ctrl_num('back_threshold', BACK_THRESHOLD)
+        front_thr = float(_cfg("front_threshold", 20.0))
+        back_thr  = float(_cfg("back_threshold", 20.0))
 
         if closest_master_dist < front_thr:
             pid_error_integral = 0.0
 
-        error_dist = centroid_dist - target_centroid_distance
+        error_dist = centroid_dist - target_c_dist
 
-        if abs(error_dist) > pid_tolerance:
-            p_term = Kp * error_dist
+        if abs(error_dist) > pid_tol:
+            p_term = kp * error_dist
             pid_error_integral += error_dist
-            i_term = Ki * pid_error_integral
-            d_term = Kd * (error_dist - pid_last_error)
+            i_term = ki * pid_error_integral
+            d_term = kd * (error_dist - pid_last_error)
             pid_last_error = error_dist
 
             out_pid_dist = p_term + i_term + d_term
-            if out_pid_dist > max_pid_output:
-                out_pid_dist = max_pid_output
-            elif out_pid_dist < min_pid_output:
-                out_pid_dist = min_pid_output
+            if out_pid_dist > max_pid_out:
+                out_pid_dist = max_pid_out
+            elif out_pid_dist < min_pid_out:
+                out_pid_dist = min_pid_out
 
-            global_d = _get_ctrl_num('d_speed', 8.0)
-            global_g = _get_ctrl_num('g_speed', 44.46)
+            global_d = float(_cfg("d_speed", 8.0))
+            global_g = float(_cfg("g_speed", 44.0))
             out_speed_d = global_d if global_d > 0.0 else 0.0
             out_speed_g = global_g if global_g > 0.0 else 0.0
             do_move = True
@@ -127,12 +118,12 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             cgx, cgy = math_helper.polarACartesianoPAR(centroid_dist, ang_total_cent)
             tracker_tray_fn("Active_learning", 3, "Qupa4", app_x_m, app_y_m, cgx / 100.0, cgy / 100.0, out_pid_dist)
 
-        if getattr(apprentice_process, 'AL_LOG_MODE', 0) == 2:
-            apprentice_process.log_py(f"[ACTIVE LEARNING] PID | Dist: {centroid_dist:.1f} cm")
+        if int(_cfg("AL_LOG_MODE", 0)) == 2:
+            apprentice_process.log_py(f"[ACTIVE LEARNING] PID | Dist: {centroid_dist:.1f} cm | Out: {out_pid_dist:.1f} cm")
 
         return {
             'should_move'     : do_move,
-            'pause_ticks'     : PAUSE_TICKS_ON_CHANGE if trigger_pause else 0,
+            'pause_ticks'     : int(_cfg("PAUSE_TICKS_ON_CHANGE", 0)) if trigger_pause else 0,
             'target_x'        : smooth_x,
             'target_y'        : smooth_y,
             'target_dist'     : out_pid_dist,
@@ -143,7 +134,7 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             'closest_angle'   : angle_of_closest,
             'front_threshold' : front_thr,
             'back_threshold'  : back_thr,
-            'prox_threshold'  : PROX_CRITICAL_THRESHOLD,
+            'prox_threshold'  : float(_cfg("PROX_CRITICAL_THRESHOLD", 0.85)),
             'state_name'      : "PERSIGUIENDO_CENTROIDE",
             'state_msg'       : "PID ACTIVO",
             'is_centroid'     : True,

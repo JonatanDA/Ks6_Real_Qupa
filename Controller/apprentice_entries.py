@@ -32,11 +32,22 @@ from Functions.Observer.noise_manager import NoiseManager
 import Functions.Observer.Active_learning.CamposVectoriales as ActiveLearning
 apprentice_process = _require_any(["Controller.apprentice_process", "apprentice_process"])
 
-ENABLE_ACTIVE_LEARNING = shared_config.get_controller_var("ENABLE_ACTIVE_LEARNING", True)
+# ============================================================================
+# 1. CONFIGURACIÓN (TOMADA DE shared_config) Y ESTADO FÍSICO DEL APRENDIZ
+#    Todas las variables editables viven en Controller/Ks6_apprentice_controller.py
+# ============================================================================
+ENABLE_ACTIVE_LEARNING    = shared_config.ENABLE_ACTIVE_LEARNING
+PAUSE_OBS_DURING_MOTION   = shared_config.PAUSE_OBS_DURING_MOTION
+PAUSE_OBS_ONLY_ON_TURN    = shared_config.PAUSE_OBS_ONLY_ON_TURN
+AL_CAMERA_SETTLE_TICKS    = shared_config.AL_CAMERA_SETTLE_TICKS
+AL_USE_IR_EVASION         = shared_config.AL_USE_IR_EVASION
+AL_EVASION_WAIT_SECONDS   = shared_config.AL_EVASION_WAIT_SECONDS
+AL_EVASION_STRAIGHT_ONLY  = shared_config.AL_EVASION_STRAIGHT_ONLY
+SP_OBS_CRITICAL_THRESHOLD = shared_config.SP_OBS_CRITICAL_THRESHOLD
+MAX_WAIT_SECONDS          = shared_config.MAX_WAIT_SECONDS
+MAX_WAIT_TICKS            = int(float(shared_config.MAX_WAIT_SECONDS) * float(shared_config.ticks_per_second))
 
-# ============================================================================
-# 1. VARIABLES DE ESTADO FÍSICO Y ACTIVE LEARNING DEL APRENDIZ
-# ============================================================================
+# Variables de estado interno en ejecución (no de configuración)
 motion_active         = False
 last_motion_marker    = [0.0, 0.0]
 srt_ang_mark_ant      = 0.0
@@ -44,21 +55,10 @@ x_mark, y_mark        = 0.0, 0.0
 x_ant_r, y_ant_r      = 0.0, 0.0
 current_wait_ticks    = 0
 obs_stop_flag         = False
-MAX_WAIT_TICKS        = 2 * int(shared_config.get_controller_var("ticks_per_second", 4))
-
 al_current_state      = "IDLE"
 al_evasion_queue      = []
 al_pause_timer        = 0
 srt_c1                = 0
-SP_CRITICAL_THRESHOLD   = 0.90
-PAUSE_OBS_DURING_MOTION  = bool(shared_config.get_controller_var("PAUSE_OBS_DURING_MOTION", True))
-PAUSE_OBS_ONLY_ON_TURN   = bool(shared_config.get_controller_var("PAUSE_OBS_ONLY_ON_TURN", True))
-AL_CAMERA_SETTLE_TICKS   = int(shared_config.get_controller_var("AL_CAMERA_SETTLE_TICKS", 2))
-
-# Control de sensores y evasión en Active Learning (Fase E)
-AL_USE_IR_EVASION        = bool(shared_config.get_controller_var("AL_USE_IR_EVASION", False))     # False: solo cámara para Active Learning (ignora IR)
-AL_EVASION_WAIT_SECONDS  = float(shared_config.get_controller_var("AL_EVASION_WAIT_SECONDS", 2.0)) # Pausa (s) antes de evadir para verificar si el maestro sigue cerca
-AL_EVASION_STRAIGHT_ONLY = bool(shared_config.get_controller_var("AL_EVASION_STRAIGHT_ONLY", True)) # True: retrocede/avanza recto (ang=0) sin girar
 
 
 def _norm_rad(a: float) -> float:
@@ -91,7 +91,7 @@ def change_al_state(app, new_state: str, log_msg: str = "", finish_reason: str =
 #   - "table"     : Interpolación lineal por tramos sobre puntos medidos (px, cm)
 #   - "linear"    : Escala lineal directa (px * CAM_PX_TO_CM_LINEAR + CAM_RADIAL_OFFSET_CM)
 # ----------------------------------------------------------------------------
-CAM_CALIB_MODE              = "table"  # "optical" | "polynomial" | "table" | "linear"
+CAM_CALIB_MODE              = shared_config.CAM_CALIB_MODE
 
 # Geometría de imagen y anillo en píxeles (acorde a camera_sim.yaml / mirror.xacro)
 CAM_IMG_WIDTH_PX            = 640.0
@@ -117,8 +117,8 @@ CAM_EFFECTIVE_DELTA_H_CM    = 4.88
 CAM_RADIAL_SCALE_FACTOR     = 1.0     # Multiplicador global de escala en cm
 CAM_RADIAL_OFFSET_CM        = 0.0     # Offset aditivo en cm tras la conversión
 CAM_PX_TO_CM_LINEAR         = 0.35    # Equivalente directo cm/px (usado si CAM_CALIB_MODE == "linear")
-CAM_MIN_DISTANCE_CM         = 8.0     # Distancia mínima física entre centros de Qupa (cm)
-CAM_MAX_DISTANCE_CM         = 80.0   # Distancia máxima admisible en la arena (cm)
+CAM_MIN_DISTANCE_CM         = shared_config.CAM_MIN_DISTANCE_CM
+CAM_MAX_DISTANCE_CM         = shared_config.CAM_MAX_DISTANCE_CM
 
 # Coeficientes para ajuste polinomial [a3, a2, a1, a0] -> d_cm = a3*px^3 + a2*px^2 + a1*px + a0
 CAM_POLY_COEFFS             = [0.0, 0.0022, -0.15, 5.0]
@@ -153,7 +153,7 @@ CAM_CALIB_POINTS_PX_CM = [
 # Convención de ángulo usada en las claves de ROBOT_CAM_CALIB_TABLES:
 #   True  -> usa det.angle_deg directo de /camera/detections (tal cual sale en `ros2 topic echo`)
 #   False -> usa raw_angle_deg ya convertido al marco ROS 2 del robot
-CAM_TABLE_USE_RAW_DET_ANGLE = True
+CAM_TABLE_USE_RAW_DET_ANGLE = shared_config.CAM_TABLE_USE_RAW_DET_ANGLE
 
 # Mapas de calibración por robot (soporta 1 solo ángulo o mapa polar cada 45°):
 #   - Si un robot tiene 1 solo ángulo con datos (ej. {0: [...]}) o una lista directa [(px, cm), ...],
@@ -216,8 +216,8 @@ ROBOT_CAM_CALIB_TABLES = {
 }
 
 # Convención angular entre camera_sim_node (atan2(vx, -vy), horario+) y marco ROS 2 del robot (antihorario+)
-CAMERA_ANGLE_SIGN           = -1.0
-CAMERA_ANGLE_OFFSET_DEG     = 0.0
+CAMERA_ANGLE_SIGN           = shared_config.CAMERA_ANGLE_SIGN
+CAMERA_ANGLE_OFFSET_DEG     = shared_config.CAMERA_ANGLE_OFFSET_DEG
 
 latest_detections           = []
 
@@ -433,7 +433,7 @@ def store_relative_positions(
     global x_mark, y_mark, x_ant_r, y_ant_r, current_wait_ticks, obs_stop_flag
     global al_evasion_queue, al_pause_timer, srt_c1, MAX_WAIT_TICKS
 
-    MAX_WAIT_TICKS = int(2 * apprentice_process.ticks_per_second)
+    MAX_WAIT_TICKS = int(float(shared_config.MAX_WAIT_SECONDS) * float(shared_config.ticks_per_second))
 
     if apprentice_process.AP_1 == 1:
         if apprentice_process.UP_LOG_MODE >= 1 or apprentice_process.SRP_LOG_MODE >= 1:
@@ -483,7 +483,7 @@ def store_relative_positions(
                 dir_max_ang = s_ang
 
         prox_data = [dir_max_val, dir_max_ang]
-        is_object_critical = (dir_max_val > 0.9)
+        is_object_critical = (dir_max_val > float(shared_config.SP_OBS_CRITICAL_THRESHOLD))
 
         if is_object_critical:
             app.obs_stop_flag = True
@@ -584,19 +584,19 @@ def store_relative_positions(
         srt_ang_mark_ant = obs_ang_offset_global
         app.motion_active = False
         app.current_wait_ticks = 0
-        if not PAUSE_OBS_ONLY_ON_TURN or turn_just_finished:
-            app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
+        if not shared_config.PAUSE_OBS_ONLY_ON_TURN or turn_just_finished:
+            app.al_camera_settle_ticks = max(0, int(shared_config.AL_CAMERA_SETTLE_TICKS))
         Move.r_move(app)
         Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
         change_al_state(app, "IDLE", "")
-    elif PAUSE_OBS_ONLY_ON_TURN and turn_just_finished:
-        app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
+    elif shared_config.PAUSE_OBS_ONLY_ON_TURN and turn_just_finished:
+        app.al_camera_settle_ticks = max(0, int(shared_config.AL_CAMERA_SETTLE_TICKS))
 
     settle_ticks = int(getattr(app, 'al_camera_settle_ticks', 0))
-    active_pause_cond = was_turning_this_tick if PAUSE_OBS_ONLY_ON_TURN else (was_moving_this_tick or app.motion_active)
+    active_pause_cond = was_turning_this_tick if shared_config.PAUSE_OBS_ONLY_ON_TURN else (was_moving_this_tick or app.motion_active)
     prev_paused = bool(getattr(app, '_al_was_paused_prev_tick', False))
 
-    if PAUSE_OBS_DURING_MOTION and (active_pause_cond or settle_ticks > 0):
+    if shared_config.PAUSE_OBS_DURING_MOTION and (active_pause_cond or settle_ticks > 0):
         pause_recording = True
         if not active_pause_cond and settle_ticks > 0:
             app.al_camera_settle_ticks = settle_ticks - 1
@@ -640,7 +640,7 @@ def store_relative_positions(
         )
 
         if al_result:
-            use_ir_al = bool(shared_config.get_controller_var("AL_USE_IR_EVASION", AL_USE_IR_EVASION))
+            use_ir_al = bool(shared_config.AL_USE_IR_EVASION)
             if use_ir_al:
                 prox_det_al = Sensors.proximidad(app, True)
                 prox_data = [
@@ -674,7 +674,7 @@ def store_relative_positions(
                 y_ant_r = app.y_mark
                 srt_ang_mark_ant = obs_ang_offset_global
                 app.motion_active = False
-                app.al_camera_settle_ticks = max(0, int(AL_CAMERA_SETTLE_TICKS))
+                app.al_camera_settle_ticks = max(0, int(shared_config.AL_CAMERA_SETTLE_TICKS))
                 Move.r_move(app)
                 Move.set_wheels_cm_s(app, 0.0, 0.0, apprentice_process.FOOTBOT_INTERWHEEL_DISTANCE)
                 app.al_evasion_queue.clear()
@@ -685,7 +685,7 @@ def store_relative_positions(
             if (is_prox_critical or is_cam_critical) and len(app.al_evasion_queue) == 0 and not app.motion_active:
                 override_normal_move = True
 
-                ev_wait_s = float(shared_config.get_controller_var("AL_EVASION_WAIT_SECONDS", AL_EVASION_WAIT_SECONDS))
+                ev_wait_s = float(shared_config.AL_EVASION_WAIT_SECONDS)
                 ev_wait_total = max(0, int(round(ev_wait_s * float(apprentice_process.ticks_per_second))))
                 ev_wait_rem = int(getattr(app, 'al_evasion_wait_ticks', 0))
 
@@ -701,7 +701,7 @@ def store_relative_positions(
                     app.al_evasion_wait_ticks = ev_wait_rem - 1
                 else:
                     app.al_evasion_wait_ticks = 0
-                    straight_only = bool(shared_config.get_controller_var("AL_EVASION_STRAIGHT_ONLY", AL_EVASION_STRAIGHT_ONLY))
+                    straight_only = bool(shared_config.AL_EVASION_STRAIGHT_ONLY)
 
                     is_sandwich = False
                     if is_prox_critical and is_cam_critical:

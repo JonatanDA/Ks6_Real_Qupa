@@ -30,97 +30,63 @@ import Functions.Observer.BehaviorSimilarity as BehaviorSimilarity
 param_store = ParameterStorage()
 
 # ============================================================================
-# [SECCIÓN 2] VARIABLES GLOBALES DE ESTADO Y MEMORIA
-# (Heredadas del controlador principal Ks6_apprentice_controller si existe)
+# [SECCIÓN 2] CONFIGURACIÓN (TOMADA DE shared_config) Y ESTADO EN MEMORIA
+# Todas las variables editables viven en Controller/Ks6_apprentice_controller.py
 # ============================================================================
-ticks_per_second                    = shared_config.get_controller_var("ticks_per_second", 4)
-max_time                            = shared_config.get_controller_var("max_time", 5000 * ticks_per_second)
-Distribucion_sensores_de_proximidad = shared_config.get_controller_var("Distribucion_sensores_de_proximidad", [0, -45, 45, -90, 90, 180])
-Num_cantidad_leds                   = shared_config.get_controller_var("Num_cantidad_leds", 2)
-FOOTBOT_INTERWHEEL_DISTANCE         = shared_config.get_controller_var("FOOTBOT_INTERWHEEL_DISTANCE", 8.6)
+ticks_per_second                    = shared_config.ticks_per_second
+max_time                            = shared_config.max_time
+Distribucion_sensores_de_proximidad = shared_config.Distribucion_sensores_de_proximidad
+Num_cantidad_leds                   = shared_config.Num_cantidad_leds
+FOOTBOT_INTERWHEEL_DISTANCE         = shared_config.FOOTBOT_INTERWHEEL_DISTANCE
 
-factor_vel                          = shared_config.get_controller_var("factor_vel", 1)
-speed_dem                           = shared_config.get_controller_var("speed_dem", 6.0 * factor_vel)
-speed_dem_g                         = shared_config.get_controller_var("speed_dem_g", 40.0)
+factor_vel                          = shared_config.factor_vel
+speed_dem                           = shared_config.speed_dem
+speed_dem_g                         = shared_config.speed_dem_g
+d_speed                             = shared_config.d_speed
+g_speed                             = shared_config.g_speed
 
-d_speed                             = shared_config.get_controller_var("d_speed", 8.0)
-g_speed                             = shared_config.get_controller_var("g_speed", 44.46)
+distance_treshold                   = shared_config.distance_treshold
+MAX_PATIENCE                        = shared_config.MAX_PATIENCE
+BASE_RESTORE                        = shared_config.BASE_RESTORE
+PATIENCE_LVL2_MULTIPLIER            = shared_config.PATIENCE_LVL2_MULTIPLIER
+DECAY_RATES                         = dict(shared_config.DECAY_RATES)
+K_UMBRAL_SIMILITUD                  = shared_config.K_UMBRAL_SIMILITUD
 
-distance_treshold                   = shared_config.get_controller_var("distance_treshold", 20)
-MAX_PATIENCE                        = shared_config.get_controller_var("MAX_PATIENCE", 60 * ticks_per_second)
-BASE_RESTORE                        = shared_config.get_controller_var("BASE_RESTORE", 12 * ticks_per_second)
-PATIENCE_LVL2_MULTIPLIER            = float(shared_config.get_controller_var("PATIENCE_LVL2_MULTIPLIER", 2.0))
-DECAY_RATES                         = dict(shared_config.get_controller_var("DECAY_RATES", {
-    1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1
-    2: 0.25,  # 25% de pérdida por cada vez que ESE fragmento hace Nivel 2
-    3: 0.0,   # 0% de pérdida para Nivel 3 (Totalmente nuevo, restaura full)
-}))
+ENABLE_ACTIVE_LEARNING              = shared_config.ENABLE_ACTIVE_LEARNING
+back_threshold                      = shared_config.back_threshold
+front_threshold                     = shared_config.front_threshold
+max_tracking_distance               = shared_config.max_tracking_distance
+porcentaje                          = shared_config.porcentaje
 
-back_threshold                      = shared_config.get_controller_var("back_threshold", 10)
-front_threshold                     = shared_config.get_controller_var("front_threshold", 30)
-max_tracking_distance               = shared_config.get_controller_var("max_tracking_distance", 10)
-porcentaje                          = shared_config.get_controller_var("porcentaje", 0.75)
+noise_cfg                           = dict(shared_config.noise_cfg)
+seg_cfg                             = dict(shared_config.seg_cfg)
+CONFIG                              = dict(shared_config.CONFIG)
+winfield_cfg                        = dict(shared_config.winfield_cfg)
 
-noise_cfg = shared_config.get_controller_var("noise_cfg", {
-    'ENABLE_NOISE'           : False,
-    'USE_DISTANCE_DEPENDENT' : True,
-    'USE_OUTLIERS'           : False,
-    'USE_BIAS'               : True,
-    'NOISE_BASE_RADIUS'      : 0.000,
-    'NOISE_SIGMAS'           : 2.0,
-    'NOISE_FACTOR'           : 0.1,
-    'OUTLIER_PROB'           : 0.01,
-    'BIAS_OFFSET'            : 0.0,
-})
+IMITATION_METHOD                    = shared_config.IMITATION_METHOD
+IMITATION_START_ANGLE_DEG           = shared_config.IMITATION_START_ANGLE_DEG
+MIN_SEGMENTS_BEHAVIOR               = shared_config.MIN_SEGMENTS_BEHAVIOR
 
-seg_cfg = shared_config.get_controller_var("seg_cfg", {
-    'distance_treshold'     : 15,
-    'limite_maximo_ventana' : (30) / factor_vel,
-    'tamano_subsampling'    : 15,
-    'use_subsampling'       : False,
-})
+SRP_LOG_MODE                        = shared_config.SRP_LOG_MODE
+UP_LOG_MODE                         = shared_config.UP_LOG_MODE
+AL_LOG_MODE                         = shared_config.AL_LOG_MODE
+DEBUG_EVASION                       = shared_config.DEBUG_EVASION
 
-CONFIG = shared_config.get_controller_var("CONFIG", {
-    'TOL_DIST': 15,
-    'TOL_ANG' : 15,
-})
+ENABLE_RANDOM_WALK                  = shared_config.ENABLE_RANDOM_WALK
+N_MAX_INTENTOS                      = shared_config.N_MAX_INTENTOS
+TIEMPO_RW_SEG                       = shared_config.TIEMPO_RW_SEG
+TIEMPO_RW_TICKS                     = int(TIEMPO_RW_SEG * ticks_per_second)
 
-# Selector de método de imitación (por defecto "jonatan" = comportamiento original intacto):
-#   "jonatan"      -> Pipeline completo (Otsu + paciencia + ParameterStorage + GlobalTrajectoryReconstructor)
-#   "jonatan_puro" -> Caso 0: Otsu + SegmentParameterizer en 1 sola pasada (sin paciencia ni reconstrucción global)
-#   "winfield"     -> Caso 0: WinfieldSegmenter + SegmentParameterizer(enable_merge=False) en 1 sola pasada
-IMITATION_METHOD = str(shared_config.get_controller_var("IMITATION_METHOD", "jonatan")).strip().lower()
-IMITATION_START_ANGLE_DEG = float(shared_config.get_controller_var("IMITATION_START_ANGLE_DEG", 0.0))
-MIN_SEGMENTS_BEHAVIOR = int(shared_config.get_controller_var("MIN_SEGMENTS_BEHAVIOR", 2))
-winfield_cfg = dict(shared_config.get_controller_var("winfield_cfg", {
-    'max_displacement': 8.0,
-    'sensitivity'     : 1.5,
-    'min_puntos'      : 4,
-    'max_ruido'       : 5.0,
-}))
-
-SRP_LOG_MODE  = shared_config.get_controller_var("SRP_LOG_MODE", 0)
-UP_LOG_MODE   = shared_config.get_controller_var("UP_LOG_MODE", 2)
-AL_LOG_MODE   = shared_config.get_controller_var("AL_LOG_MODE", 0)
-DEBUG_EVASION = shared_config.get_controller_var("DEBUG_EVASION", 0)
-
+# Variables de estado interno en ejecución (no de configuración)
 all_params           = []
 parametros_elegidos  = []
 c4                   = 0
 AP_1                 = 1
-
-N_MAX_INTENTOS       = int(shared_config.get_controller_var("N_MAX_INTENTOS", 3))
 intentos_redundantes = N_MAX_INTENTOS
-TIEMPO_RW_SEG        = float(shared_config.get_controller_var("TIEMPO_RW_SEG", 30))
-TIEMPO_RW_TICKS      = int(TIEMPO_RW_SEG * ticks_per_second)
 rw_timer             = 0
-K_UMBRAL_SIMILITUD   = 0.85
-
 current_patience     = MAX_PATIENCE
 master_tracking      = {}
 srt_anterior_data    = {}
-
-ENABLE_ACTIVE_LEARNING               = True
 is_master                            = 0
 Print_tracker_python                 = None
 Print_tracker_paciencia              = None
@@ -193,6 +159,8 @@ def apply_injected_vars(vars_dict: dict):
     sdem_per_fvel = float(speed_dem) / base_fvel
 
     for k, v in vars_dict.items():
+        if hasattr(shared_config, k):
+            setattr(shared_config, k, v)
         if hasattr(this_mod, k):
             setattr(this_mod, k, v)
         if ctrl_mod is not None and hasattr(ctrl_mod, k):

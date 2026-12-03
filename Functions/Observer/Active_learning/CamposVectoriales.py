@@ -1,29 +1,19 @@
 # ============================================================================
-# VARIABLES DEL MÓDULO: CAMPOS VECTORIALES (FUERZAS FÍSICAS - QUPA REAL)
+# MÓDULO: CAMPOS VECTORIALES (FUERZAS FÍSICAS - AJUSTADO PARA QUPA REAL)
+# Todas las variables se leen desde shared_config (definidas en
+# Controller/Ks6_apprentice_controller.py), con valores de respaldo por seguridad.
+#
+# Mejoras aplicadas para Caso 3 (Qupa real, FOV ~60-68 cm, triángulo 50 cm):
+#   1. Zona neutra calibrada [24, 40] cm (CV_PUSH_LIMIT=32, CV_NEUTRAL_ZONE=8):
+#      - Repulsión suave arranca ~22.6 cm (justo antes de front_threshold=20 cm).
+#      - Atracción suave arranca ~42.5 cm (mucho antes de perder FOV en ~60 cm).
+#   2. Paso máximo acotado a CV_MAX_STEP_CM (20 cm) para evitar saltos largos.
+#   3. Corrección activa de ángulo en pasos cortos dentro de la zona neutra
+#      (ENABLE_ANGLE_ALIGN / ALIGN_ANGLE_THRESHOLD / ALIGN_STEP_ANGLE) para
+#      mantener al maestro dentro del cono sin giros bruscos.
+#   4. Repulsión recta sin girar cuando AL_EVASION_STRAIGHT_ONLY=True y el
+#      vector resultante es netamente repulsivo (evita pausas largas por giro).
 # ============================================================================
-# AL_LOG_MODE              = 3
-AL_SMOOTH_TICKS          = 3
-AL_SMOOTH_METHOD         = "median"
-
-# Parámetros ajustados al FOV útil real (~60-70 cm) para minimizar giros y rebotes:
-# - Zona neutra pura:  [PUSH_LIMIT - NEUTRAL_ZONE, PUSH_LIMIT + NEUTRAL_ZONE] = [20, 40] cm
-# - Zona quieta real (con MIN_FORCE_IGNORE=12): ~17.9 cm a ~43.6 cm (con 1 maestro)
-# - Tope de desplazamiento: target_dist se acota a MAX_STEP_CM (con porcentaje=0.5 -> máx 14 cm por paso)
-M_MAX_DIST               = 70.0
-PUSH_LIMIT               = 30.0
-NEUTRAL_ZONE             = 10.0
-N_CRIT_DIST              = 12.0
-K_FORCE                  = 0.45   # Escala suave de REPULSIÓN (antes 1.2 provocaba rebotes de 30-60 cm)
-MIN_FORCE_IGNORE         = 12.0
-MAX_STEP_CM              = 28.0   # Tope superior de target_dist enviado a apprentice_entries (antes sin tope)
-
-VECTOR_CHANGE_TOL        = 12.0
-PAUSE_TICKS_ON_CHANGE    = 1
-
-# Umbrales de Supervivencia (valores de respaldo si no se definen en el controlador)
-FRONT_THRESHOLD          = 15.0
-BACK_THRESHOLD           = 10.0
-PROX_CRITICAL_THRESHOLD  = 0.90
 
 import math
 import sys
@@ -31,69 +21,86 @@ import sys
 sys.modules["Functions.Observer.Active_learning.CamposVectoriales"] = sys.modules[__name__]
 
 from Controller import apprentice_process
-from Functions import math_helper
+from Functions import math_helper, shared_config
 
 history_x = []
 history_y = []
 last_vector_mag = 0.0
 
 
-def _get_ctrl_num(attr_name: str, default_val: float) -> float:
-    val = getattr(apprentice_process, attr_name, None)
-    return float(val) if val is not None else float(default_val)
+def _cfg(name: str, fallback):
+    val = getattr(shared_config, name, None)
+    return fallback if val is None else val
 
 
 def get_smoothed_values(new_x: float, new_y: float):
+    smooth_ticks = max(1, int(_cfg("AL_SMOOTH_TICKS", 2)))
+    smooth_method = str(_cfg("AL_SMOOTH_METHOD", "median"))
+
     history_x.append(new_x)
     history_y.append(new_y)
-    while len(history_x) > AL_SMOOTH_TICKS:
+    while len(history_x) > smooth_ticks:
         history_x.pop(0)
         history_y.pop(0)
 
-    if AL_SMOOTH_TICKS == 1:
+    if smooth_ticks == 1:
         return new_x, new_y
 
-    if AL_SMOOTH_METHOD == "mean":
+    if smooth_method == "mean":
         return sum(history_x) / len(history_x), sum(history_y) / len(history_y)
-    else:
-        tx = sorted(history_x)
-        ty = sorted(history_y)
-        n = len(tx)
-        mid = n // 2
-        if n % 2 == 0:
-            return (tx[mid - 1] + tx[mid]) / 2.0, (ty[mid - 1] + ty[mid]) / 2.0
-        else:
-            return tx[mid], ty[mid]
+
+    tx = sorted(history_x)
+    ty = sorted(history_y)
+    n = len(tx)
+    mid = n // 2
+    if n % 2 == 0:
+        return (tx[mid - 1] + tx[mid]) / 2.0, (ty[mid - 1] + ty[mid]) / 2.0
+    return tx[mid], ty[mid]
 
 
 def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_m: float = 0.0, app_y_m: float = 0.0):
     global last_vector_mag
 
+    m_max_dist       = float(_cfg("CV_M_MAX_DIST", 65.0))
+    push_limit       = float(_cfg("CV_PUSH_LIMIT", 32.0))
+    neutral_zone     = float(_cfg("CV_NEUTRAL_ZONE", 8.0))
+    n_crit_dist      = float(_cfg("CV_N_CRIT_DIST", 15.0))
+    k_force          = float(_cfg("CV_K_FORCE", 0.65))
+    min_force_ignore = float(_cfg("CV_MIN_FORCE_IGNORE", 10.0))
+    max_step_cm      = float(_cfg("CV_MAX_STEP_CM", 20.0))
+    vector_chg_tol   = float(_cfg("CV_VECTOR_CHANGE_TOL", 15.0))
+
     active_count = 0
     sum_fx, sum_fy = 0.0, 0.0
+    sum_mx, sum_my = 0.0, 0.0
+    net_repulsive = False
     closest_master_dist = 999999.0
     angle_of_closest = 0.0
 
-    upper_neutral = PUSH_LIMIT + NEUTRAL_ZONE
-    lower_neutral = PUSH_LIMIT - NEUTRAL_ZONE
-    attract_span = max(1.0, M_MAX_DIST - upper_neutral)
-    repulse_span = max(1.0, lower_neutral - N_CRIT_DIST)
+    upper_neutral = push_limit + neutral_zone
+    lower_neutral = push_limit - neutral_zone
+    attract_span = max(1.0, m_max_dist - upper_neutral)
+    repulse_span = max(1.0, lower_neutral - n_crit_dist)
 
     for k, data in apprentice_process.srt_anterior_data.items():
         if updated_anterior_indices.get(k) and data.get('angle') is not None and data.get('distance') is not None:
             active_count += 1
             d = float(data['distance'])
             ang_rad = float(data['angle']) * (math.pi / 180.0)
+            mx, my = math_helper.polarACartesianoPAR(d, ang_rad)
+            sum_mx += mx
+            sum_my += my
 
             force_mag = 0.0
             if d >= upper_neutral:
-                effective_d = min(d, M_MAX_DIST)
+                effective_d = min(d, m_max_dist)
                 f_ratio = (effective_d - upper_neutral) / attract_span
                 force_mag = f_ratio * 100.0
             elif d <= lower_neutral:
-                effective_d = max(d, N_CRIT_DIST)
+                effective_d = max(d, n_crit_dist)
                 f_ratio = (lower_neutral - effective_d) / repulse_span
-                force_mag = -(f_ratio * 100.0 * K_FORCE)
+                force_mag = -(f_ratio * 100.0 * k_force)
+                net_repulsive = True
 
             sum_fx += force_mag * math.cos(ang_rad)
             sum_fy += force_mag * math.sin(ang_rad)
@@ -102,15 +109,13 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
                 closest_master_dist = d
                 angle_of_closest = float(data['angle'])
 
-    enable_active_learning = getattr(apprentice_process, 'ENABLE_ACTIVE_LEARNING', True)
-
-    if active_count > 0 and enable_active_learning:
+    if active_count > 0 and bool(_cfg("ENABLE_ACTIVE_LEARNING", True)):
         smooth_fx, smooth_fy = get_smoothed_values(sum_fx, sum_fy)
         resultant_force, resultant_angle_rad = math_helper.cartesianoAPolarPAR(smooth_fx, smooth_fy)
         resultant_angle = resultant_angle_rad * (180.0 / math.pi)
 
-        # Acotar la magnitud para evitar pasos largos y rebotes en robot real
-        effective_step = min(abs(resultant_force), MAX_STEP_CM)
+        # Escala suave de magnitud de fuerza -> paso en cm acotado a max_step_cm
+        effective_step = min(abs(resultant_force), max_step_cm)
 
         tracker_tray_fn = getattr(apprentice_process, 'Print_tracker_trayectory_data', None)
         if callable(tracker_tray_fn):
@@ -118,43 +123,84 @@ def process(obs_ang_offset_global: float, updated_anterior_indices: dict, app_x_
             res_gx, res_gy = math_helper.polarACartesianoPAR(effective_step, ang_total_res)
             tracker_tray_fn("Active_learning", 4, "Qupa4", app_x_m, app_y_m, res_gx / 100.0, res_gy / 100.0)
 
-        should_move = abs(resultant_force) > MIN_FORCE_IGNORE
+        do_force_move = abs(resultant_force) > min_force_ignore
 
         trigger_pause = False
-        if abs(resultant_force - last_vector_mag) > VECTOR_CHANGE_TOL:
+        if abs(resultant_force - last_vector_mag) > vector_chg_tol:
             trigger_pause = True
         last_vector_mag = resultant_force
 
-        # Usa directamente d_speed y g_speed del controlador del aprendiz sin recortarlos por resultant_force/angle
-        d_spd = _get_ctrl_num('d_speed', 7.0)
-        g_spd = _get_ctrl_num('g_speed', 44.46)
-        front_thr = _get_ctrl_num('front_threshold', FRONT_THRESHOLD)
-        back_thr = _get_ctrl_num('back_threshold', BACK_THRESHOLD)
+        # Ángulo medio hacia los maestros activos (para alineación en zona neutra)
+        _, mean_ang_rad = math_helper.cartesianoAPolarPAR(sum_mx / active_count, sum_my / active_count)
+        mean_ang_deg = mean_ang_rad * (180.0 / math.pi)
+        eff_angle = mean_ang_deg
+        if eff_angle > 90.0:
+            eff_angle -= 180.0
+        elif eff_angle < -90.0:
+            eff_angle += 180.0
 
-        dyn_speed_d = d_spd if d_spd > 0.0 else 0.0
-        dyn_speed_g = g_spd if g_spd > 0.0 else 0.0
+        enable_align = bool(_cfg("ENABLE_ANGLE_ALIGN", True))
+        align_thresh = float(_cfg("ALIGN_ANGLE_THRESHOLD", 30.0))
+        align_step   = float(_cfg("ALIGN_STEP_ANGLE", 30.0))
 
-        if getattr(apprentice_process, 'AL_LOG_MODE', 0) == 2:
+        do_align = (
+            (not do_force_move)
+            and enable_align
+            and (abs(eff_angle) > align_thresh)
+        )
+
+        if do_align:
+            step_ang = math.copysign(min(abs(eff_angle), align_step), eff_angle)
+            out_should_move = True
+            out_pause_ticks = 0
+            out_target_dist = 0.0
+            out_target_ang  = step_ang
+            out_state_name  = "ALINEANDO_ANGULO"
+            out_state_msg   = f"CAMPOS ALINEANDO | Giro: {step_ang:+.1f}° (err: {eff_angle:+.1f}°)"
+        elif do_force_move and net_repulsive and bool(_cfg("AL_EVASION_STRAIGHT_ONLY", True)):
+            # En repulsión con modo recto activo, retrocede/avanza sin girar para no cegar la cámara
+            ev_sign = -1.0 if abs(angle_of_closest) <= 90.0 else 1.0
+            dir_lbl = "Retrocediendo" if ev_sign < 0 else "Avanzando"
+            out_should_move = True
+            out_pause_ticks = int(_cfg("PAUSE_TICKS_ON_CHANGE", 0)) if trigger_pause else 0
+            out_target_dist = ev_sign * effective_step
+            out_target_ang  = 0.0
+            out_state_name  = "REPULSION_CAMPOS"
+            out_state_msg   = f"CAMPOS REPULSIÓN | {dir_lbl} {effective_step:.1f} cm (Cerca: {closest_master_dist:.1f} cm)"
+        else:
+            out_should_move = do_force_move
+            out_pause_ticks = int(_cfg("PAUSE_TICKS_ON_CHANGE", 0)) if trigger_pause else 0
+            out_target_dist = effective_step
+            out_target_ang  = resultant_angle
+            out_state_name  = "SIGUIENDO_FUERZAS"
+            out_state_msg   = f"FUERZA | Mag: {resultant_force:.1f} (Step: {effective_step:.1f} cm) | Ang: {resultant_angle:+.1f}°"
+
+        d_spd     = float(_cfg("d_speed", 8.0))
+        g_spd     = float(_cfg("g_speed", 44.0))
+        front_thr = float(_cfg("front_threshold", 20.0))
+        back_thr  = float(_cfg("back_threshold", 20.0))
+
+        if int(_cfg("AL_LOG_MODE", 0)) == 2:
             apprentice_process.log_py(
-                f"[ACTIVE LEARNING] Campos | Mag: {resultant_force:.1f} -> Step: {effective_step:.1f} cm | Ang: {resultant_angle:.1f}°"
+                f"[ACTIVE LEARNING] Campos | Mag: {resultant_force:.1f} -> Step: {effective_step:.1f} cm | Ang: {resultant_angle:+.1f}° | Cerca: {closest_master_dist:.1f} cm"
             )
 
         return {
-            'should_move'     : should_move,
-            'pause_ticks'     : PAUSE_TICKS_ON_CHANGE if trigger_pause else 0,
+            'should_move'     : out_should_move,
+            'pause_ticks'     : out_pause_ticks,
             'target_x'        : smooth_fx,
             'target_y'        : smooth_fy,
-            'target_dist'     : effective_step,
-            'target_angle'    : resultant_angle,
-            'speed_d'         : dyn_speed_d,
-            'speed_g'         : dyn_speed_g,
+            'target_dist'     : out_target_dist,
+            'target_angle'    : out_target_ang,
+            'speed_d'         : d_spd if d_spd > 0.0 else 0.0,
+            'speed_g'         : g_spd if g_spd > 0.0 else 0.0,
             'closest_dist'    : closest_master_dist,
             'closest_angle'   : angle_of_closest,
             'front_threshold' : front_thr,
             'back_threshold'  : back_thr,
-            'prox_threshold'  : PROX_CRITICAL_THRESHOLD,
-            'state_name'      : "SIGUIENDO_FUERZAS",
-            'state_msg'       : f"FUERZA | Mag: {resultant_force:.1f} (Step: {effective_step:.1f} cm) | Ang: {resultant_angle:.1f}°",
+            'prox_threshold'  : float(_cfg("PROX_CRITICAL_THRESHOLD", 0.85)),
+            'state_name'      : out_state_name,
+            'state_msg'       : out_state_msg,
             'is_centroid'     : False,
         }
     else:
@@ -171,21 +217,6 @@ def reset_history():
 
 
 class CamposVectoriales:
-    AL_SMOOTH_TICKS = AL_SMOOTH_TICKS
-    AL_SMOOTH_METHOD = AL_SMOOTH_METHOD
-    M_MAX_DIST = M_MAX_DIST
-    PUSH_LIMIT = PUSH_LIMIT
-    NEUTRAL_ZONE = NEUTRAL_ZONE
-    N_CRIT_DIST = N_CRIT_DIST
-    K_FORCE = K_FORCE
-    MIN_FORCE_IGNORE = MIN_FORCE_IGNORE
-    MAX_STEP_CM = MAX_STEP_CM
-    VECTOR_CHANGE_TOL = VECTOR_CHANGE_TOL
-    PAUSE_TICKS_ON_CHANGE = PAUSE_TICKS_ON_CHANGE
-    FRONT_THRESHOLD = FRONT_THRESHOLD
-    BACK_THRESHOLD = BACK_THRESHOLD
-    PROX_CRITICAL_THRESHOLD = PROX_CRITICAL_THRESHOLD
-
     def __init__(self):
         pass
 
