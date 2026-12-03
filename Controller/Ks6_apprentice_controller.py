@@ -46,8 +46,8 @@ Distribucion_sensores_de_proximidad = [0, -45, 45, -90, 90, 180]
 Num_cantidad_leds                   = 2
 FOOTBOT_INTERWHEEL_DISTANCE         = 8.6
 
-factor_vel                          = 2.186
-speed_dem                           = 7.0
+factor_vel                          = 1.3
+speed_dem                           = 3.75
 speed_dem_g                         = 40.0
 
 d_speed                             = 8.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
