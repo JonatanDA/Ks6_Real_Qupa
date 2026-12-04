@@ -103,12 +103,12 @@ PID_MIN_OUTPUT                      = 0.0     # (cm) Tope inferior de paso en Ce
 # 2. VELOCIDADES, FRECUENCIA DE CONTROL Y LÍMITES FÍSICOS
 # ----------------------------------------------------------------------------
 ticks_per_second                    = 5
-d_speed                             = 8.0     # (cm/s) Velocidad lineal del aprendiz (Active Learning e imitación)
-g_speed                             = 44      # (°/s)  Velocidad angular del aprendiz
+d_speed                             = 8.0     # qupa_AE (aprendiz): rápido para seguir sin atrasarse
+g_speed                             = 44      # qupa_AE (aprendiz): cómodo sobre el deadband (~40 °/s)
 
-factor_vel                          = 1.3
-speed_dem                           = 3.75
-speed_dem_g                         = 40.0
+factor_vel                          = 1.3     # limite_maximo_ventana = 23.1 s (sobra para lado de 50 cm)
+speed_dem                           = 3.75    # qupa_48 (maestro): 8.75 cm/s reales en tu nueva tabla
+speed_dem_g                         = 42.0    # qupa_48 (maestro): justo la vel. que probaste y cerró en -4°
 
 MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (0.08 m/s)
 MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)

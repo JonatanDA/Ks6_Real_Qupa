@@ -40,12 +40,12 @@ Distribucion_sensores_de_proximidad = [0, -45, 45, -90, 90, 180]
 Num_cantidad_leds                   = 2
 FOOTBOT_INTERWHEEL_DISTANCE         = 8.6
 
-factor_vel                          = 1.3
-speed_dem                           = 3.75
-speed_dem_g                         = 40.0
+d_speed                             = 8.0     # qupa_AE (aprendiz): rápido para seguir sin atrasarse
+g_speed                             = 44      # qupa_AE (aprendiz): cómodo sobre el deadband (~40 °/s)
 
-d_speed                             = 8.0     # cm/s (7.0 coincide con v_real calibrado en qupa_48; en modo 'estatico' no se mueve)
-g_speed                             = 44
+factor_vel                          = 1.3     # limite_maximo_ventana = 23.1 s (sobra para lado de 50 cm)
+speed_dem                           = 3.75    # qupa_48 (maestro): 8.75 cm/s reales en tu nueva tabla
+speed_dem_g                         = 42.0    # qupa_48 (maestro): justo la vel. que probaste y cerró en -4°
 
 # Límites físicos y configuración del IMU (MPU6050) — fuente única de verdad
 MAX_LINEAR_SPEED_CM_S               = 16.0     # Velocidad lineal máxima: 16.0 cm/s (0.16 m/s)
