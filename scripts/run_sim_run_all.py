@@ -125,7 +125,7 @@ LAUNCH_CONFIG = {
         "use_qupa_env": False,
     },
     "apprentice_48": {
-        "ip": "192.168.0.1174",
+        "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --method winfield --imitation_angle -90",
         "delay_s": 0.0,
         "enabled": True,
