@@ -616,8 +616,9 @@ def process_single_observation(k, track, allow_patience_update=True):
             valid_flags = list(track['segmentos']['valid']) if track['segmentos']['valid'] else [True] * len(track['segmentos']['movement'])
             if method == "jonatan_puro" and not any(valid_flags):
                 valid_flags = [True] * len(track['segmentos']['movement'])
+            min_pts_param = 2 if (method == "winfield" and not bool(winfield_cfg.get('use_noise_filter_helper', False))) else 4
             track['params'] = SegmentParameterizer.process_segments(
-                track['segmentos']['movement'], valid_flags, enable_merge=enable_merge
+                track['segmentos']['movement'], valid_flags, enable_merge=enable_merge, min_points=min_pts_param
             )
         else:
             track['params'] = {}
@@ -688,6 +689,9 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     fallos_maestros = {}
     count = 0
 
+    method_actual = str(IMITATION_METHOD or "jonatan").strip().lower()
+    winfield_wait_green = (method_actual == "winfield" and bool(winfield_cfg.get('finish_only_on_green', True)))
+
     # =========================================================================
     # FASE B: ACTUALIZACIÓN DE MAESTROS EXISTENTES
     # =========================================================================
@@ -744,10 +748,38 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
                 msg_razon = msg_razon + " No se detectaron blobs sobrantes."
             fallos_maestros[k] = msg_razon
 
+    # En Winfield puro (espera LED verde): si Master 1 sigue abierto y el maestro reapareció
+    # tras una oclusión fuera de distance_treshold, re-asociar el blob más cercano al mismo
+    # Master 1 en vez de crear Master 2 (filtrar_ruido se encarga de saltos grandes).
+    if winfield_wait_green and 1 in master_tracking and not master_tracking[1].get('processed') and 1 not in updated_anterior_indices:
+        best_j = None
+        best_err = float('inf')
+        if len(master_tracking[1]['raw_x']) > 0:
+            mx_g = master_tracking[1]['raw_x'][-1]
+            my_g = master_tracking[1]['raw_y'][-1]
+            for j, new_data in enumerate(yellow_blobs):
+                if j not in matched_new_indices:
+                    ang_t = (new_data['angle'] * (math.pi / 180.0)) + obs_ang_offset_global
+                    bx_r, by_r = math_helper.polarACartesianoPAR(new_data['distance'], ang_t)
+                    err = math.hypot((bx_r + xm) - mx_g, (by_r + ym) - my_g)
+                    if err < best_err:
+                        best_err = err
+                        best_j = j
+        if best_j is not None:
+            srt_anterior_data[1]['angle'] = yellow_blobs[best_j]['angle']
+            srt_anterior_data[1]['distance'] = yellow_blobs[best_j]['distance']
+            srt_anterior_data[1]['type'] = yellow_blobs[best_j]['type']
+            fallos_maestros.pop(1, None)
+            updated_anterior_indices[1] = True
+            matched_new_indices[best_j] = True
+            count = count + 1
+
     # =========================================================================
     # FASE C: CREAR NUEVOS MAESTROS
     # =========================================================================
     for j, new_data in enumerate(yellow_blobs):
+        if winfield_wait_green and 1 in master_tracking and not master_tracking[1].get('processed'):
+            break
         if j not in matched_new_indices:
             new_k = len(srt_anterior_data) + 1
             srt_anterior_data[new_k] = {
@@ -769,6 +801,11 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     # =========================================================================
     # FASE D: PROCESAR BLOBS VERDES
     # =========================================================================
+    if winfield_wait_green and green_blobs and 1 in master_tracking and not master_tracking[1].get('processed'):
+        # En Winfield puro, cualquier blob verde cierra inmediatamente la observación única
+        srt_anterior_data[1]['type'] = 3
+        updated_anterior_indices[1] = True
+        master_tracking[1]['End_of_pattern_detected'] = True
     for green_blob in green_blobs:
         ang_total_green = (green_blob['angle'] * (math.pi / 180.0)) + obs_ang_offset_global
         gbx_rel, gby_rel = math_helper.polarACartesianoPAR(green_blob['distance'], ang_total_green)
@@ -798,7 +835,8 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
             if SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3:
                 razon = fallos_maestros.get(k) or "Sin blobs amarillos cerca."
                 log(f"\n[!] Maestro {k} PERDIDO. Razón: {razon}")
-        if (is_lost or is_finished) and track and not track['processed']:
+        should_close = is_finished if winfield_wait_green else (is_lost or is_finished)
+        if should_close and track and not track['processed']:
             process_single_observation(k, track)
             track['processed'] = True
             srt_anterior_data[k]['angle'] = None

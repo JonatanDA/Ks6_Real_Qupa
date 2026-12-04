@@ -46,11 +46,11 @@ random.seed(time.time())
 # ----------------------------------------------------------------------------
 # 1. ACTIVE LEARNING, SEGUIMIENTO Y EVASIÓN (ajuste frecuente en pruebas)
 # ----------------------------------------------------------------------------
-ENABLE_ACTIVE_LEARNING              = False
+ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "estatico"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
@@ -165,10 +165,12 @@ seg_cfg = {
     'use_subsampling'       : False,
 }
 winfield_cfg = {
-    'max_displacement'      : 8.0,
-    'sensitivity'           : 1.5,
-    'min_puntos'            : 4,
-    'max_ruido'             : 5.0,
+    'max_displacement'        : 8.0,   # (cm/frame) Winfield Alg. 1: filtro de saltos bruscos entre frames
+    'sensitivity'             : 1.5,   # (cm/frame) Winfield Alg. 2 (DetectTurns): umbral giro vs recta
+    'finish_only_on_green'    : True,  # True: Winfield puro (no cierra si pierde al maestro; espera LED verde)
+    'use_noise_filter_helper' : False, # False: Winfield puro (sin min_puntos/max_ruido extra); True: activa ayuda anti-ruido
+    'min_puntos'              : 4,     # Solo activo si use_noise_filter_helper=True (en puro usa mínimo geométrico=2)
+    'max_ruido'               : 5.0,   # (cm) Solo activo si use_noise_filter_helper=True (en puro=0.0)
 }
 noise_cfg = {
     'ENABLE_NOISE'           : False,

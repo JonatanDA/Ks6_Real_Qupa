@@ -24,10 +24,12 @@ class WinfieldSegmenter:
     LOG_MODE = 0  # 1 para activar trazas detalladas de filtrado y segmentación
 
     DEFAULT_CFG = {
-        'max_displacement': 8.0,   # cm/frame máx. aceptado (calibrado con Qupa real a 4-5 Hz)
-        'sensitivity':      1.5,   # cm/frame umbral giro vs. avance recto (DetectTurns)
-        'min_puntos':       4,     # mínimo de puntos por segmento (compatible con SegmentParameterizer.apply)
-        'max_ruido':        5.0,   # cm de longitud mínima punta-a-punta para descartar micro-ruido
+        'max_displacement':        8.0,   # cm/frame máx. aceptado (Winfield 2015, Algorithm 1)
+        'sensitivity':             1.5,   # cm/frame umbral giro vs. avance recto (DetectTurns, Algorithm 2)
+        'finish_only_on_green':    True,  # True: no cierra por pérdida; espera LED verde de fin de patrón
+        'use_noise_filter_helper': False, # False: Winfield puro (min_puntos=2, max_ruido=0.0); True: ayuda anti-ruido
+        'min_puntos':              4,     # solo usado si use_noise_filter_helper=True
+        'max_ruido':               5.0,   # cm, solo usado si use_noise_filter_helper=True
     }
 
     @classmethod
@@ -125,10 +127,17 @@ class WinfieldSegmenter:
         Retorna: (clean_mov, clean_type, clean_valid, pattern_start, pattern_end)
         """
         cfg = cfg or {}
-        max_displacement = float(cfg.get('max_displacement', cls.DEFAULT_CFG['max_displacement']))
-        sensitivity      = float(cfg.get('sensitivity',      cls.DEFAULT_CFG['sensitivity']))
-        min_puntos       = int(cfg.get('min_puntos',         cls.DEFAULT_CFG['min_puntos']))
-        max_ruido        = float(cfg.get('max_ruido',        cls.DEFAULT_CFG['max_ruido']))
+        max_displacement        = float(cfg.get('max_displacement', cls.DEFAULT_CFG['max_displacement']))
+        sensitivity             = float(cfg.get('sensitivity',      cls.DEFAULT_CFG['sensitivity']))
+        use_noise_filter_helper = bool(cfg.get('use_noise_filter_helper', cls.DEFAULT_CFG['use_noise_filter_helper']))
+
+        if use_noise_filter_helper:
+            min_puntos = int(cfg.get('min_puntos', cls.DEFAULT_CFG['min_puntos']))
+            max_ruido  = float(cfg.get('max_ruido', cls.DEFAULT_CFG['max_ruido']))
+        else:
+            # Winfield puro: sin filtros extra no documentados en el paper (solo >=2 puntos para definir segmento)
+            min_puntos = 2
+            max_ruido  = 0.0
 
         clean_x, clean_y = cls.filtrar_ruido(raw_x, raw_y, max_displacement)
         clean_mov, clean_type, clean_valid = cls.detect_seg(

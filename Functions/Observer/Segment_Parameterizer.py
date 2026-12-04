@@ -89,7 +89,7 @@ class SegmentParameterizer:
     # 1. APPLY: Calcula regresiones ortogonales dinámicas (Normal o Invertida)
     # ============================================================================
     @classmethod
-    def apply(cls, segmentos):
+    def apply(cls, segmentos, min_points=4):
         equations = {}
         valid_cols = []
 
@@ -103,7 +103,7 @@ class SegmentParameterizer:
 
         for col in ordered_keys:
             points = segmentos[col]
-            if len(points) > 3:
+            if len(points) >= int(min_points):
                 equations[col] = cls.compute_regression(points)
                 valid_cols.append(col)
 
@@ -354,8 +354,8 @@ class SegmentParameterizer:
     # FUNCIÓN PRINCIPAL EXPORTADA: Ejecuta toda la cadena geométrica
     # ============================================================================
     @classmethod
-    def process_segments(cls, segmentos_movement, valid_segments, enable_merge=True):
-        equations, valid_cols = cls.apply(segmentos_movement)
+    def process_segments(cls, segmentos_movement, valid_segments, enable_merge=True, min_points=4):
+        equations, valid_cols = cls.apply(segmentos_movement, min_points=min_points)
         if enable_merge:
             equations, valid_cols = cls.merge_collinear_segments(equations, segmentos_movement, valid_cols, valid_segments)
         intersections = cls.calcular_intersecciones_con_extremos(equations, segmentos_movement, valid_cols)
