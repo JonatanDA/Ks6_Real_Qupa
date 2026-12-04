@@ -616,10 +616,17 @@ def process_single_observation(k, track, allow_patience_update=True):
             valid_flags = list(track['segmentos']['valid']) if track['segmentos']['valid'] else [True] * len(track['segmentos']['movement'])
             if method == "jonatan_puro" and not any(valid_flags):
                 valid_flags = [True] * len(track['segmentos']['movement'])
-            min_pts_param = 2 if (method == "winfield" and not bool(winfield_cfg.get('use_noise_filter_helper', False))) else 4
-            track['params'] = SegmentParameterizer.process_segments(
-                track['segmentos']['movement'], valid_flags, enable_merge=enable_merge, min_points=min_pts_param
-            )
+            if method == "winfield" and not WinfieldSegmenter.use_improvements(winfield_cfg):
+                # Winfield puro (Erbas, Bull & Winfield 2015, Alg. 2):
+                # regresión y = mx + b y desplazamiento directo por segmento, sin intersecciones
+                track['params'] = WinfieldSegmenter.parameterize_pure(
+                    track['segmentos']['movement'], valid_flags
+                )
+            else:
+                min_pts_param = int(winfield_cfg.get('min_puntos', 4)) if method == "winfield" else 4
+                track['params'] = SegmentParameterizer.process_segments(
+                    track['segmentos']['movement'], valid_flags, enable_merge=enable_merge, min_points=min_pts_param
+                )
         else:
             track['params'] = {}
         _finalizar_single_shot(k, track, method)

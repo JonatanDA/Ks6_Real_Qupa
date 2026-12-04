@@ -144,12 +144,12 @@ seg_cfg = dict(get_controller_var("seg_cfg", {
     'use_subsampling'       : False,
 }))
 winfield_cfg = dict(get_controller_var("winfield_cfg", {
-    'max_displacement'        : 8.0,
-    'sensitivity'             : 1.5,
-    'finish_only_on_green'    : True,
-    'use_noise_filter_helper' : False,
-    'min_puntos'              : 4,
-    'max_ruido'               : 5.0,
+    'max_displacement'     : 8.0,
+    'sensitivity'          : 1.5,
+    'finish_only_on_green' : True,
+    'use_improvements'     : False,
+    'min_puntos'           : 4,
+    'max_ruido'            : 5.0,
 }))
 noise_cfg = dict(get_controller_var("noise_cfg", {
     'ENABLE_NOISE'           : False,

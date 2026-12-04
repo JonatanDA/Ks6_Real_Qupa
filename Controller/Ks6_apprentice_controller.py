@@ -165,12 +165,13 @@ seg_cfg = {
     'use_subsampling'       : False,
 }
 winfield_cfg = {
-    'max_displacement'        : 8.0,   # (cm/frame) Winfield Alg. 1: filtro de saltos bruscos entre frames
-    'sensitivity'             : 1.5,   # (cm/frame) Winfield Alg. 2 (DetectTurns): umbral giro vs recta
-    'finish_only_on_green'    : True,  # True: Winfield puro (no cierra si pierde al maestro; espera LED verde)
-    'use_noise_filter_helper' : False, # False: Winfield puro (sin min_puntos/max_ruido extra); True: activa ayuda anti-ruido
-    'min_puntos'              : 4,     # Solo activo si use_noise_filter_helper=True (en puro usa mínimo geométrico=2)
-    'max_ruido'               : 5.0,   # (cm) Solo activo si use_noise_filter_helper=True (en puro=0.0)
+    'max_displacement'     : 8.0,   # (cm/frame) Winfield Sec. IV paso 3: filtro de saltos bruscos entre frames
+    'sensitivity'          : 1.5,   # (cm/frame) Winfield Alg. 2 (DetectTurns): umbral giro vs recta
+    'finish_only_on_green' : True,  # True: no cierra si pierde al maestro; espera LED verde de fin de patrón
+    'use_improvements'     : False, # False: Winfield puro del paper (regresión directa y=mx+b sin intersecciones ni filtros extra)
+                                    # True:  aplica pequeñas mejoras (min_puntos, max_ruido, regresión ortogonal + intersecciones)
+    'min_puntos'           : 4,     # Solo activo si use_improvements=True (en puro usa mínimo geométrico=2)
+    'max_ruido'            : 5.0,   # (cm) Solo activo si use_improvements=True (en puro=0.0)
 }
 noise_cfg = {
     'ENABLE_NOISE'           : False,
