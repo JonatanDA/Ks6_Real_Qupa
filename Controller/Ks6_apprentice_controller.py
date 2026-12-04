@@ -58,7 +58,7 @@ max_tracking_distance               = 20      # (cm) Radio del centroide (con 1 
 porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
-ENABLE_ANGLE_ALIGN                  = True    # True: gira en pasos cortos si el maestro sale del cono
+ENABLE_ANGLE_ALIGN                  = False    # True: gira en pasos cortos si el maestro sale del cono
 ALIGN_ANGLE_THRESHOLD               = 45.0    # (°) Semi-apertura del cono frontal/trasero antes de alinear
 ALIGN_STEP_ANGLE                    = 90.0    # (°) Giro máximo por paso de alineación
 AL_MIN_TURN_ANGLE_DEG               = 20.0    # (°) Si el giro en Active Learning es menor, ignora el giro y avanza/retrocede recto
