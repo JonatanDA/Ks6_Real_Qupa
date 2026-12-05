@@ -238,7 +238,7 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
                 # [distance_factor * 00.0,-20.0],
             ],
         }
-    if figura == "cuadrado_!":
+    if figura == "cuadrado_1":
         return {
             'name': "cuadrado",
             'params': [
