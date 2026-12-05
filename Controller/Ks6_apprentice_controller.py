@@ -129,6 +129,7 @@ IMITATION_START_ANGLE_DEG           = 0.0     # (°) Orientación inicial antes 
 RETURN_TO_ORIGIN_BEFORE_IMITATION   = False   # False: imita donde quedó; True: vuelve a (0, 0) antes de imitar
 MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distancia para aceptar un comportamiento
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
+MASTER_LOST_TIMEOUT_S               = 2.5     # (s) Tiempo de gracia antes de cerrar un maestro perdido (0.0 = cierre inmediato)
 
 MAX_PATIENCE                        = 80 * ticks_per_second  # Techo de paciencia en ticks
 BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1

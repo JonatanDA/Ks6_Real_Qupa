@@ -113,6 +113,7 @@ IMITATION_START_ANGLE_DEG           = float(get_controller_var("IMITATION_START_
 RETURN_TO_ORIGIN_BEFORE_IMITATION   = bool(get_controller_var("RETURN_TO_ORIGIN_BEFORE_IMITATION", False))
 MIN_SEGMENTS_BEHAVIOR               = int(get_controller_var("MIN_SEGMENTS_BEHAVIOR", 2))
 distance_treshold                   = get_controller_var("distance_treshold", 20)
+MASTER_LOST_TIMEOUT_S               = float(get_controller_var("MASTER_LOST_TIMEOUT_S", 2.5))
 MAX_PATIENCE                        = get_controller_var("MAX_PATIENCE", 40 * ticks_per_second)
 BASE_RESTORE                        = get_controller_var("BASE_RESTORE", 8 * ticks_per_second)
 PATIENCE_LVL2_MULTIPLIER            = float(get_controller_var("PATIENCE_LVL2_MULTIPLIER", 2.0))
@@ -261,6 +262,7 @@ _SHARED_VAR_NAMES = (
     "IMITATION_START_ANGLE_DEG",
     "MIN_SEGMENTS_BEHAVIOR",
     "distance_treshold",
+    "MASTER_LOST_TIMEOUT_S",
     "MAX_PATIENCE",
     "BASE_RESTORE",
     "PATIENCE_LVL2_MULTIPLIER",

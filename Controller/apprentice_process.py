@@ -46,6 +46,8 @@ d_speed                             = shared_config.d_speed
 g_speed                             = shared_config.g_speed
 
 distance_treshold                   = shared_config.distance_treshold
+MASTER_LOST_TIMEOUT_S               = float(getattr(shared_config, 'MASTER_LOST_TIMEOUT_S', 2.5))
+MASTER_LOST_TIMEOUT_TICKS           = max(0, int(math.ceil(MASTER_LOST_TIMEOUT_S * ticks_per_second)))
 MAX_PATIENCE                        = shared_config.MAX_PATIENCE
 BASE_RESTORE                        = shared_config.BASE_RESTORE
 PATIENCE_LVL2_MULTIPLIER            = shared_config.PATIENCE_LVL2_MULTIPLIER
@@ -506,6 +508,7 @@ def initialize_master_tracking(k, angle_deg, distance, ty, obs_ang_offset_in=Non
         'Pattern_start_detected': (ty == 1),
         'End_of_pattern_detected': (ty == 3),
         'processed': False,
+        'lost_ticks': 0,
         'segmentos': {'movement': [], 'type': [], 'valid': []},
         'params': {},
     }
@@ -715,7 +718,17 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
                 mx_global = master_tracking[k]['raw_x'][num_pts - 1]
                 my_global = master_tracking[k]['raw_y'][num_pts - 1]
                 error_dist = math.sqrt((bx_global - mx_global) ** 2 + (by_global - my_global) ** 2)
-                match_thresh = max(float(distance_treshold) * 2.5, 40.0) if just_resumed_from_pause else float(distance_treshold)
+
+                lost_ticks_k = int(master_tracking[k].get('lost_ticks', 0))
+                if just_resumed_from_pause:
+                    match_thresh = max(float(distance_treshold) * 2.5, 40.0)
+                elif lost_ticks_k > 0:
+                    dt_lost = lost_ticks_k / float(max(ticks_per_second, 1))
+                    v_est = float(getattr(shared_config, 'MAX_LINEAR_SPEED_CM_S', 8.0))
+                    match_thresh = min(float(distance_treshold) + dt_lost * v_est, max(float(distance_treshold) * 2.0, 40.0))
+                else:
+                    match_thresh = float(distance_treshold)
+
                 if error_dist <= match_thresh:
                     candidatos.append({'blob_idx': j, 'master_idx': k, 'error': error_dist})
 
@@ -728,6 +741,7 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
             srt_anterior_data[k]['angle'] = yellow_blobs[j]['angle']
             srt_anterior_data[k]['distance'] = yellow_blobs[j]['distance']
             srt_anterior_data[k]['type'] = yellow_blobs[j]['type']
+            master_tracking[k]['lost_ticks'] = 0
             fallos_maestros.pop(k, None)
             updated_anterior_indices[k] = True
             matched_new_indices[j] = True
@@ -825,8 +839,17 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
                 mx = master_tracking[k]['raw_x'][num_pts - 1]
                 my = master_tracking[k]['raw_y'][num_pts - 1]
                 dist_error = math.sqrt((gbx - mx) ** 2 + (gby - my) ** 2)
-                if dist_error <= distance_treshold:
+
+                lost_ticks_k = int(master_tracking[k].get('lost_ticks', 0))
+                dt_lost = lost_ticks_k / float(max(ticks_per_second, 1))
+                v_est = float(getattr(shared_config, 'MAX_LINEAR_SPEED_CM_S', 8.0))
+                green_thresh = (
+                    min(float(distance_treshold) + dt_lost * v_est, max(float(distance_treshold) * 2.0, 40.0))
+                    if lost_ticks_k > 0 else float(distance_treshold)
+                )
+                if dist_error <= green_thresh:
                     srt_anterior_data[k]['type'] = 3
+                    master_tracking[k]['lost_ticks'] = 0
                     updated_anterior_indices[k] = True
                     master_tracking[k]['End_of_pattern_detected'] = True
                     break
@@ -837,12 +860,17 @@ def procesar_datos_logicos_y_reconstruccion(datos_fisicos):
     for k in range(1, len(srt_anterior_data) + 1):
         track = master_tracking.get(k)
         is_lost = (k in srt_anterior_data and srt_anterior_data[k].get('angle') is not None and k not in updated_anterior_indices)
-        is_finished = track and track['End_of_pattern_detected']
-        if is_lost:
-            if SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3:
+        is_finished = bool(track and track['End_of_pattern_detected'])
+
+        lost_expired = False
+        if is_lost and track and not track['processed']:
+            track['lost_ticks'] = int(track.get('lost_ticks', 0)) + 1
+            lost_expired = (track['lost_ticks'] >= MASTER_LOST_TIMEOUT_TICKS)
+            if lost_expired and (SRP_LOG_MODE == 1 or SRP_LOG_MODE == 3):
                 razon = fallos_maestros.get(k) or "Sin blobs amarillos cerca."
-                log(f"\n[!] Maestro {k} PERDIDO. Razón: {razon}")
-        should_close = is_finished if winfield_wait_green else (is_lost or is_finished)
+                log(f"\n[!] Maestro {k} PERDIDO tras {MASTER_LOST_TIMEOUT_S:.1f}s ({track['lost_ticks']} ticks). Razón: {razon}")
+
+        should_close = is_finished if winfield_wait_green else (lost_expired or is_finished)
         if should_close and track and not track['processed']:
             process_single_observation(k, track)
             track['processed'] = True
