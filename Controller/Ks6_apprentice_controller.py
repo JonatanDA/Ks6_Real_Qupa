@@ -130,7 +130,7 @@ RETURN_TO_ORIGIN_BEFORE_IMITATION   = False   # False: imita donde quedó; True:
 MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distancia para aceptar un comportamiento
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 
-MAX_PATIENCE                        = 40 * ticks_per_second  # Techo de paciencia en ticks
+MAX_PATIENCE                        = 80 * ticks_per_second  # Techo de paciencia en ticks
 BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1
 PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
