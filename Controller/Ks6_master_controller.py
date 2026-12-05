@@ -221,7 +221,7 @@ def Ejecutar_comportamiento(
 
     # LÓGICA DE PAUSA INTELIGENTE (usando exclusivamente el sensor /scan local)
     if smart_masters :
-        if prox[0] >= 0.95 and abs(prox[1]) <= 30.0:
+        if prox[0] >= 0.9 and abs(prox[1]) <= 45.0:
             master_paused = True
 
     if not rob.PI_end:
