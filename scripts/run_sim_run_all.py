@@ -126,34 +126,34 @@ LAUNCH_CONFIG = {
     },
     "apprentice_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role master --figura triangulo_regular --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     "master_48": {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_D2": {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_F7": {
         "ip": "192.168.0.111",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id F7 --role master --figura triangulo_regular --no_imu",
-        "delay_s": 0.0,
-        "enabled": False,
-    },
-    "master_7E": {
-        "ip": "192.168.0.112",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id F7 --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
+    # "master_7E": {
+    #     "ip": "192.168.0.112",
+    #     "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado --no_imu",
+    #     "delay_s": 0.0,
+    #     "enabled": True,
+    # },
 
     # --method jonatan_puro --imitation_angle 90 
     # --method winfield --imitation_angle -90 
