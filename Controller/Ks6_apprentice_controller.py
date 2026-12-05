@@ -81,12 +81,12 @@ MAX_WAIT_SECONDS                    = 2.0     # (s) Espera máxima ante obstácu
 
 # Parámetros de Campos Vectoriales (solo si ACTIVE_LEARNING_METHOD == "campos_vectoriales")
 CV_M_MAX_DIST                       = 65.0    # (cm) Alcance útil de cámara real (~60-68 cm)
-CV_PUSH_LIMIT                       = 32.0    # (cm) Distancia ideal de equilibrio al maestro
-CV_NEUTRAL_ZONE                     = 8.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
+CV_PUSH_LIMIT                       = 34.0    # (cm) Distancia ideal de equilibrio al maestro
+CV_NEUTRAL_ZONE                     = 12.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
 CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repulsión máxima
-CV_K_FORCE                          = 0.65    # Ganancia de repulsión suave sin rebotes
-CV_MIN_FORCE_IGNORE                 = 10.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
-CV_MAX_STEP_CM                      = 20.0    # (cm) Paso máximo por maniobra
+CV_K_FORCE                          = 0.50    # Ganancia de repulsión suave sin rebotes
+CV_MIN_FORCE_IGNORE                 = 20.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
+CV_MAX_STEP_CM                      = 12.0    # (cm) Paso máximo por maniobra
 CV_VECTOR_CHANGE_TOL                = 15.0    # Cambio mínimo de fuerza para disparar pausa
 
 # Parámetros de Centroide Básico / PID (solo si se selecciona ese método)
