@@ -50,7 +50,7 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
+ACTIVE_LEARNING_METHOD              = "centroide_threshold"
 
 front_threshold                     = 13      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 13      # (cm) Distancia de retroceso/avance al evadir
@@ -131,7 +131,7 @@ MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distanci
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 MASTER_LOST_TIMEOUT_S               = 2.5     # (s) Tiempo de gracia antes de cerrar un maestro perdido (0.0 = cierre inmediato)
 
-MAX_PATIENCE                        = 60 * ticks_per_second  # Techo de paciencia en ticks
+MAX_PATIENCE                        = 80 * ticks_per_second  # Techo de paciencia en ticks
 BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1
 PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
