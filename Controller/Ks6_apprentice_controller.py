@@ -87,7 +87,7 @@ CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repul
 CV_K_FORCE                          = 0.50    # Ganancia de repulsión suave sin rebotes
 CV_MIN_FORCE_IGNORE                 = 20.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
 CV_MAX_STEP_CM                      = 12.0    # (cm) Paso máximo por maniobra
-CV_VECTOR_CHANGE_TOL                = 15.0    # Cambio mínimo de fuerza para disparar pausa
+CV_VECTOR_CHANGE_TOL                = 20.0    # Cambio mínimo de fuerza para disparar pausa
 
 # Parámetros de Centroide Básico / PID (solo si se selecciona ese método)
 TARGET_REACH_TOLERANCE              = 15.0    # (cm) Histéresis de meta en Centroide_basic
@@ -131,7 +131,7 @@ MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distanci
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 MASTER_LOST_TIMEOUT_S               = 2.5     # (s) Tiempo de gracia antes de cerrar un maestro perdido (0.0 = cierre inmediato)
 
-MAX_PATIENCE                        = 80 * ticks_per_second  # Techo de paciencia en ticks
+MAX_PATIENCE                        = 60 * ticks_per_second  # Techo de paciencia en ticks
 BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1
 PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
