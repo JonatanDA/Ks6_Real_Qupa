@@ -54,7 +54,7 @@ ACTIVE_LEARNING_METHOD              = "centroide_basic"
 
 front_threshold                     = 20      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 20      # (cm) Distancia de retroceso/avance al evadir
-max_tracking_distance               = 20      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
+max_tracking_distance               = 15      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
 porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
@@ -114,7 +114,7 @@ MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (
 MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)
 max_time                            = 5000 * ticks_per_second
 # Tare rápido del IMU en el aprendiz (solo se ejecuta antes de giros reales >= 0.5°, nunca en avances rectos)
-IMU_RETARE_EACH_SEGMENT_APPRENTICE  = True    # True: re-encera IMU antes de cada giro del aprendiz
+IMU_RETARE_EACH_SEGMENT_APPRENTICE  = False    # True: re-encera IMU antes de cada giro del aprendiz
 IMU_SETTLE_S_APPRENTICE             = 0.10    # (s) Estabilización corta tras /tare
 IMU_TURN_PAUSE_S_APPRENTICE         = 0.15    # (s) Pausa corta de frenado al terminar el giro
 IMU_TARE_TIMEOUT_S_APPRENTICE       = 1.5     # (s) Timeout máximo del servicio /tare en el aprendiz
