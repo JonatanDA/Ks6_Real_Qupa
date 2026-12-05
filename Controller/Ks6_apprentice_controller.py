@@ -55,7 +55,7 @@ ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
 front_threshold                     = 18      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 18      # (cm) Distancia de retroceso/avance al evadir
 max_tracking_distance               = 15      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
-porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
+porcentaje                          = 0.5     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
 ENABLE_ANGLE_ALIGN                  = False    # True: gira en pasos cortos si el maestro sale del cono
