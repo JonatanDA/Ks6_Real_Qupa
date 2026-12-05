@@ -46,7 +46,7 @@ random.seed(time.time())
 # ----------------------------------------------------------------------------
 # 1. ACTIVE LEARNING, SEGUIMIENTO Y EVASIÓN (ajuste frecuente en pruebas)
 # ----------------------------------------------------------------------------
-ENABLE_ACTIVE_LEARNING              = False
+ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
