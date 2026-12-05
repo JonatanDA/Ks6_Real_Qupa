@@ -54,7 +54,7 @@ MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Velocidad angular máxima: 0.776
 
 # Pausa con LEDs apagados al finalizar cada repetición del comportamiento (en segundos)
 LED_VERDE_FIN_PATRON_SEG            = 0.0  # (s) LEDs verdes al terminar la figura (señal fin de patrón) # 0.0 = sin verde, apaga directo el azul -> 1.5 verde
-PAUSA_FIN_PATRON_SEG                = 3.0  # (s) Pausa adicional con LEDs apagados tras la señal verde
+PAUSA_FIN_PATRON_SEG                = 5.0  # (s) Pausa adicional con LEDs apagados tras la señal verde
 
 # Asignación de figura según ID del robot Maestro
 distance_factor = 1
