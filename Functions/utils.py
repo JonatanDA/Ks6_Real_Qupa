@@ -230,10 +230,10 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
         return {
             'name': "cuadrado",
             'params': [
-                [distance_factor * 50.0, 90.0],
-                [distance_factor * 50.0, 90.0],
-                [distance_factor * 50.0, 90.0],
-                [distance_factor * 50.0, 90.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
+                [distance_factor * 20.0, 90.0],
                 # [distance_factor * 00.0, 20.0],
                 # [distance_factor * 00.0,-20.0],
             ],
