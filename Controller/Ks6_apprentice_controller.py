@@ -50,7 +50,7 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "centroide_threshold"
+ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
 
 front_threshold                     = 18      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 18      # (cm) Distancia de retroceso/avance al evadir
@@ -85,7 +85,7 @@ CV_PUSH_LIMIT                       = 30.0    # (cm) Distancia ideal de equilibr
 CV_NEUTRAL_ZONE                     = 12.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
 CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repulsión máxima
 CV_K_FORCE                          = 0.50    # Ganancia de repulsión suave sin rebotes
-CV_MIN_FORCE_IGNORE                 = 20.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
+CV_MIN_FORCE_IGNORE                 = 12.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
 CV_MAX_STEP_CM                      = 12.0    # (cm) Paso máximo por maniobra
 CV_VECTOR_CHANGE_TOL                = 20.0    # Cambio mínimo de fuerza para disparar pausa
 
