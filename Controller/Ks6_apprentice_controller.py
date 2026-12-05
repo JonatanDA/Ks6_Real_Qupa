@@ -52,8 +52,8 @@ ENABLE_ACTIVE_LEARNING              = True
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
 ACTIVE_LEARNING_METHOD              = "centroide_basic"
 
-front_threshold                     = 15      # (cm) Umbral de cercanía visual para activar evasión
-back_threshold                      = 15      # (cm) Distancia de retroceso/avance al evadir
+front_threshold                     = 18      # (cm) Umbral de cercanía visual para activar evasión
+back_threshold                      = 18      # (cm) Distancia de retroceso/avance al evadir
 max_tracking_distance               = 15      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
 porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
