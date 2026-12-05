@@ -50,10 +50,10 @@ ENABLE_ACTIVE_LEARNING              = True
 # Método de Active Learning:
 #   "estatico" (0) | "centroide_basic" (1) | "centroide_threshold" (2)
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
-ACTIVE_LEARNING_METHOD              = "centroide_threshold"
+ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
 
-front_threshold                     = 18      # (cm) Umbral de cercanía visual para activar evasión
-back_threshold                      = 18      # (cm) Distancia de retroceso/avance al evadir
+front_threshold                     = 13      # (cm) Umbral de cercanía visual para activar evasión
+back_threshold                      = 13      # (cm) Distancia de retroceso/avance al evadir
 max_tracking_distance               = 15      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
 porcentaje                          = 0.7     # Fracción de la distancia al centroide que avanza
 
@@ -81,7 +81,7 @@ MAX_WAIT_SECONDS                    = 2.0     # (s) Espera máxima ante obstácu
 
 # Parámetros de Campos Vectoriales (solo si ACTIVE_LEARNING_METHOD == "campos_vectoriales")
 CV_M_MAX_DIST                       = 65.0    # (cm) Alcance útil de cámara real (~60-68 cm)
-CV_PUSH_LIMIT                       = 34.0    # (cm) Distancia ideal de equilibrio al maestro
+CV_PUSH_LIMIT                       = 30.0    # (cm) Distancia ideal de equilibrio al maestro
 CV_NEUTRAL_ZONE                     = 12.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
 CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repulsión máxima
 CV_K_FORCE                          = 0.50    # Ganancia de repulsión suave sin rebotes
