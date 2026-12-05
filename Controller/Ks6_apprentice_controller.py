@@ -112,7 +112,7 @@ speed_dem_g                         = 42.0    # qupa_48 (maestro): justo la vel.
 
 MAX_LINEAR_SPEED_CM_S               = 8.0     # Límite físico Qupa: 8.0 cm/s (0.08 m/s)
 MAX_ANGULAR_SPEED_RAD_S             = 0.776   # Límite físico Qupa: 0.776 rad/s (~44.46 °/s)
-max_time                            = 5000 * ticks_per_second
+max_time                            = 3000 * ticks_per_second
 # Tare rápido del IMU en el aprendiz (solo se ejecuta antes de giros reales >= 0.5°, nunca en avances rectos)
 IMU_RETARE_EACH_SEGMENT_APPRENTICE  = False    # True: re-encera IMU antes de cada giro del aprendiz
 IMU_SETTLE_S_APPRENTICE             = 0.10    # (s) Estabilización corta tras /tare
@@ -131,7 +131,7 @@ MIN_SEGMENTS_BEHAVIOR               = 2       # Mínimo de segmentos de distanci
 distance_treshold                   = 20      # (cm) Radio de asociación de blobs a maestros (Fase B)
 MASTER_LOST_TIMEOUT_S               = 2.5     # (s) Tiempo de gracia antes de cerrar un maestro perdido (0.0 = cierre inmediato)
 
-MAX_PATIENCE                        = 80 * ticks_per_second  # Techo de paciencia en ticks
+MAX_PATIENCE                        = 60 * ticks_per_second  # Techo de paciencia en ticks
 BASE_RESTORE                        = 8  * ticks_per_second  # Restauración base Nivel 1
 PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de BASE_RESTORE en Nivel 2
 DECAY_RATES = {
