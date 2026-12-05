@@ -485,71 +485,8 @@ def _extract_robot_id(cfg: dict) -> str:
             return _normalize_robot_id(tok.split("=", 1)[1])
     return ""
 
+
 def _clear_robot_leds_ssh(running_entries: list, logger: _ConsoleLogger):
-    if not CLEAR_LEDS_ON_SHUTDOWN:
-        return
-    targets = []
-    seen = set()
-    for entry in running_entries:
-        if entry.get("is_local"):
-            continue
-        cfg = entry.get("cfg") or {}
-        ssh_host = str(cfg.get("ip", "")).strip()
-        if not ssh_host:
-            continue
-        robot_id = _extract_robot_id(cfg)
-        if not robot_id:
-            continue
-        key = (ssh_host, robot_id)
-        if key in seen:
-            continue
-        seen.add(key)
-        targets.append((entry["name"], cfg, ssh_host, robot_id))
-
-    if not targets:
-        return
-
-    logger.log(f"[RUN_ALL] Apagando LEDs en {len(targets)} robot(s)...")
-
-    def _clear_one(name, cfg, ssh_host, robot_id):
-        ssh_user = cfg.get("user", DEFAULT_SSH_USER)
-        led_payload = "{command: '{\"mode\": \"clear\"}'}"
-        remote_script = (
-            f"{REMOTE_ENV_BOOTSTRAP}; "
-            f"ros2 service call /{robot_id}/set qupa_msgs/srv/LEDCommand {shlex.quote(led_payload)}"
-        )
-        argv = [
-            "ssh",
-            "-o", "BatchMode=yes",
-            "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT}",
-            f"{ssh_user}@{ssh_host}",
-            f"bash -lc {shlex.quote(remote_script)}",
-        ]
-        try:
-            res = subprocess.run(
-                argv,
-                capture_output=True,
-                text=True,
-                timeout=CLEAR_LEDS_TIMEOUT_SEC,
-            )
-            if res.returncode == 0:
-                logger.log(f"  [OK] LEDs apagados en {robot_id} ({ssh_host})")
-            else:
-                err = (res.stderr or res.stdout or "").strip().splitlines()
-                tail = err[-1] if err else f"código {res.returncode}"
-                logger.log(f"  [AVISO] No se pudieron apagar LEDs en {robot_id} ({ssh_host}): {tail}")
-        except Exception as exc:
-            logger.log(f"  [AVISO] Timeout/error apagando LEDs en {robot_id} ({ssh_host}): {exc}")
-
-    threads = []
-    for name, cfg, ssh_host, robot_id in targets:
-        t = threading.Thread(target=_clear_one, args=(name, cfg, ssh_host, robot_id), daemon=True)
-        t.start()
-        threads.append(t)
-    for t in threads:
-        t.join(timeout=CLEAR_LEDS_TIMEOUT_SEC + 1.0)
-
-
     if not CLEAR_LEDS_ON_SHUTDOWN:
         return
     targets = []
