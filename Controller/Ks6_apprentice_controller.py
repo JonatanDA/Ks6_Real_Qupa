@@ -52,9 +52,9 @@ ENABLE_ACTIVE_LEARNING              = True
 #   "centroide_pid" (3) | "campos_vectoriales" (4)
 ACTIVE_LEARNING_METHOD              = "campos_vectoriales"
 
-front_threshold                     = 13      # (cm) Umbral de cercanía visual para activar evasión
+front_threshold                     = 16      # (cm) Umbral de cercanía visual para activar evasión
 back_threshold                      = 13      # (cm) Distancia de retroceso/avance al evadir
-max_tracking_distance               = 15      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
+max_tracking_distance               = 13      # (cm) Radio del centroide (con 1 maestro se activa a > 2*valor)
 porcentaje                          = 0.5     # Fracción de la distancia al centroide que avanza
 
 # Corrección activa de ángulo (cono [-ALIGN_ANGLE_THRESHOLD, +ALIGN_ANGLE_THRESHOLD])
@@ -68,7 +68,7 @@ AL_USE_IR_EVASION                   = False   # False: solo cámara para Active 
 AL_EVASION_WAIT_SECONDS             = 2.0     # (s) Pausa antes de evadir para verificar si el maestro sigue cerca
 AL_EVASION_STRAIGHT_ONLY            = True    # True: retrocede/avanza recto (ang=0) sin girar
 PAUSE_OBS_DURING_MOTION             = True    # Pausar grabación de blobs mientras el aprendiz se mueve/gira
-PAUSE_OBS_ONLY_ON_TURN              = True    # True: solo pausa en ticks de giro (c1 == 0)
+PAUSE_OBS_ONLY_ON_TURN              = False    # True: solo pausa en ticks de giro (c1 == 0)
 AL_CAMERA_SETTLE_TICKS              = 2       # Ticks de estabilización de cámara al terminar un giro
 
 # Suavizado del centroide y supervivencia física (Fase 0 / Centroide_threshold)
@@ -81,11 +81,11 @@ MAX_WAIT_SECONDS                    = 2.0     # (s) Espera máxima ante obstácu
 
 # Parámetros de Campos Vectoriales (solo si ACTIVE_LEARNING_METHOD == "campos_vectoriales")
 CV_M_MAX_DIST                       = 65.0    # (cm) Alcance útil de cámara real (~60-68 cm)
-CV_PUSH_LIMIT                       = 30.0    # (cm) Distancia ideal de equilibrio al maestro
+CV_PUSH_LIMIT                       = 34.0    # (cm) Distancia ideal de equilibrio al maestro
 CV_NEUTRAL_ZONE                     = 12.0     # (cm) Semi-ancho zona neutra pura -> [24, 40] cm
-CV_N_CRIT_DIST                      = 15.0    # (cm) Distancia crítica de repulsión máxima
+CV_N_CRIT_DIST                      = 18.0    # (cm) Distancia crítica de repulsión máxima
 CV_K_FORCE                          = 0.50    # Ganancia de repulsión suave sin rebotes
-CV_MIN_FORCE_IGNORE                 = 10.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
+CV_MIN_FORCE_IGNORE                 = 20.0    # Umbral muerto de fuerza (atracción ~42.5 cm, repulsión ~22.6 cm)
 CV_MAX_STEP_CM                      = 12.0    # (cm) Paso máximo por maniobra
 CV_VECTOR_CHANGE_TOL                = 20.0    # Cambio mínimo de fuerza para disparar pausa
 

@@ -220,9 +220,9 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
         return {
             'name': "triangulo",
             'params': [
-                [distance_factor * 38.0, -60.0],
-                [distance_factor * 38.0, -120.0],
-                [distance_factor * 38.0, -120.0],
+                [distance_factor * 35.0, -60.0],
+                [distance_factor * 35.0, -120.0],
+                [distance_factor * 35.0, -120.0],
                 [0.0, -60.0],
             ],
         }
@@ -230,10 +230,10 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
         return {
             'name': "cuadrado",
             'params': [
-                [distance_factor * 25.0, 90.0],
-                [distance_factor * 25.0, 90.0],
-                [distance_factor * 25.0, 90.0],
-                [distance_factor * 25.0, 90.0],
+                [distance_factor * 23.0, 90.0],
+                [distance_factor * 23.0, 90.0],
+                [distance_factor * 23.0, 90.0],
+                [distance_factor * 23.0, 90.0],
                 # [distance_factor * 00.0, 20.0],
                 # [distance_factor * 00.0,-20.0],
             ],
@@ -242,10 +242,10 @@ def original_params(figura: str, distance_factor: float = 1.0) -> dict:
         return {
             'name': "cuadrado",
             'params': [
-                [distance_factor * 50.0, -90.0],
-                [distance_factor * 50.0, -90.0],
-                [distance_factor * 50.0, -90.0],
-                [distance_factor * 50.0, -90.0],
+                [distance_factor * 25.0, -90.0],
+                [distance_factor * 25.0, -90.0],
+                [distance_factor * 25.0, -90.0],
+                [distance_factor * 25.0, -90.0],
                 # [distance_factor * 00.0, -30.0],
                 # [distance_factor * 00.0,  30.0],
             ],
