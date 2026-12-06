@@ -137,7 +137,7 @@ PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de 
 DECAY_RATES = {
     1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1
     2: 0.25,  # 25% de pérdida por cada vez que ESE fragmento hace Nivel 2
-    3: 0.0,   # 0% de pérdida para Nivel 3 (fragmento nuevo, restaura full)
+    3: 0.25,   # 0% de pérdida para Nivel 3 (fragmento nuevo, restaura full)
 }
 K_UMBRAL_SIMILITUD                  = 0.85    # Umbral de similitud para considerar un patrón ya conocido
 ENABLE_RANDOM_WALK                  = False   # False: espera quieto TIEMPO_RW_SEG s; True: ejecuta RandomWalking
