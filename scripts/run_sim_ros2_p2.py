@@ -28,9 +28,10 @@ TRACKERS = [
     {"script": "scripts/tracker_varianza.py", "args": []},
 ]
 
+# 0 = Silencio total (solo errores graves)
 # 1 = Solo errores y avisos de trackers
 # 2 = Muestra también qué datos crudos está pasando a los trackers (el eco de la telemetría)
-NIVEL_LOG_P2 = 1
+NIVEL_LOG_P2 = 0
 
 def print_log(msg):
     sys.stdout.write(msg + "\n")
