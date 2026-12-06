@@ -87,6 +87,7 @@ AP_1                 = 1
 intentos_redundantes = N_MAX_INTENTOS
 rw_timer             = 0
 current_patience     = MAX_PATIENCE
+lvl3_restore_count   = 0
 master_tracking      = {}
 srt_anterior_data    = {}
 is_master                            = 0
@@ -114,7 +115,7 @@ def apply_injected_vars(vars_dict: dict):
     Sincroniza primero las variables desde Ks6_apprentice_controller y aplica encima
     únicamente las variables explícitamente recibidas en `--vars` (vars_dict).
     """
-    global speed_dem, speed_dem_g, MAX_PATIENCE, BASE_RESTORE, TIEMPO_RW_SEG, TIEMPO_RW_TICKS, current_patience
+    global speed_dem, speed_dem_g, MAX_PATIENCE, BASE_RESTORE, TIEMPO_RW_SEG, TIEMPO_RW_TICKS, current_patience, lvl3_restore_count
     global PATIENCE_LVL2_MULTIPLIER, DECAY_RATES, N_MAX_INTENTOS, intentos_redundantes
     global ENABLE_ACTIVE_LEARNING
     global IMITATION_METHOD, IMITATION_START_ANGLE_DEG, MIN_SEGMENTS_BEHAVIOR, winfield_cfg
@@ -145,6 +146,7 @@ def apply_injected_vars(vars_dict: dict):
     if not vars_dict:
         TIEMPO_RW_TICKS = int(TIEMPO_RW_SEG * ticks_per_second)
         current_patience = int(MAX_PATIENCE)
+        lvl3_restore_count = 0
         return
 
     try:
@@ -206,6 +208,7 @@ def apply_injected_vars(vars_dict: dict):
     TIEMPO_RW_TICKS = int(TIEMPO_RW_SEG * ticks_per_second)
     intentos_redundantes = int(N_MAX_INTENTOS)
     current_patience = int(MAX_PATIENCE)
+    lvl3_restore_count = 0
 
     if ctrl_mod is not None:
         ctrl_mod.speed_dem = speed_dem
@@ -221,8 +224,9 @@ def apply_injected_vars(vars_dict: dict):
 
 
 def soft_reset_observer_logic():
-    global current_patience, master_tracking, srt_anterior_data, AP_1
-    current_patience  = MAX_PATIENCE
+    global current_patience, lvl3_restore_count, master_tracking, srt_anterior_data, AP_1
+    current_patience   = MAX_PATIENCE
+    lvl3_restore_count = 0
     master_tracking.clear()
     srt_anterior_data.clear()
     AP_1              = 1
@@ -245,19 +249,22 @@ current_winning_ids = {}
 
 
 def update_patience(restore_level, data_count, fragment_history_count):
-    global current_patience
+    global current_patience, lvl3_restore_count
     if restore_level == 0:
         return
 
     if restore_level == 3:
-        decay_factor = 1.0
+        decay_rate_lvl3 = float(DECAY_RATES.get(3, 0.0))
+        decay_factor = max(0.0, 1.0 - (lvl3_restore_count * decay_rate_lvl3))
+        lvl3_restore_count += 1
         restore_amount = math.floor(MAX_PATIENCE * decay_factor)
 
         current_patience = min(MAX_PATIENCE, current_patience + restore_amount)
 
         if UP_LOG_MODE == 2 or UP_LOG_MODE == 3:
             log(
-                f"[PACIENCIA] Restaurada (NIVEL 3). Eficacia 100%. "
+                f"[PACIENCIA] Restaurada (NIVEL 3 #{lvl3_restore_count}). "
+                f"Eficacia {decay_factor * 100:.0f}%. "
                 f"+{fmt_f(restore_amount / ticks_per_second, 2)} seg. "
                 f"Actual: {fmt_f(current_patience / ticks_per_second, 2)} seg."
             )

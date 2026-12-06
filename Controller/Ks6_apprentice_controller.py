@@ -137,7 +137,7 @@ PATIENCE_LVL2_MULTIPLIER            = 2.0                    # Multiplicador de 
 DECAY_RATES = {
     1: 0.30,  # 30% de pérdida por cada vez que ESE fragmento hace Nivel 1
     2: 0.25,  # 25% de pérdida por cada vez que ESE fragmento hace Nivel 2
-    3: 0.25,   # 0% de pérdida para Nivel 3 (fragmento nuevo, restaura full)
+    3: 0.20,  # 20% de pérdida acumulada por cada fragmento nuevo (Nivel 3) en el ciclo (100%, 80%, 60%, 40%, 20%, 0%)
 }
 K_UMBRAL_SIMILITUD                  = 0.85    # Umbral de similitud para considerar un patrón ya conocido
 ENABLE_RANDOM_WALK                  = False   # False: espera quieto TIEMPO_RW_SEG s; True: ejecuta RandomWalking
@@ -1054,6 +1054,7 @@ def _push_globals_to_process():
     apprentice_process.N_MAX_INTENTOS = int(N_MAX_INTENTOS)
     apprentice_process.intentos_redundantes = int(N_MAX_INTENTOS)
     apprentice_process.current_patience = int(MAX_PATIENCE)
+    apprentice_process.lvl3_restore_count = 0
     apprentice_process.IMITATION_METHOD = str(IMITATION_METHOD or "jonatan").strip().lower()
     apprentice_process.IMITATION_START_ANGLE_DEG = float(IMITATION_START_ANGLE_DEG)
     apprentice_process.MIN_SEGMENTS_BEHAVIOR = int(MIN_SEGMENTS_BEHAVIOR)
