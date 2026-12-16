@@ -36,7 +36,7 @@ PROJECT_ROOT_DIR = os.path.dirname(_THIS_DIR) if os.path.basename(_THIS_DIR) == 
 # =============================================================================
 # 1. CONFIGURACIÓN GENERAL
 # =============================================================================
-LOCAL_PC_IP          = "192.168.0.105"
+LOCAL_PC_IP          = "192.168.0.100"
 DEFAULT_SSH_USER     = "qupa"
 DEFAULT_REMOTE_DIR   = "~/sim_ws_qupa/Ks6_Real_Qupa"
 SSH_CONNECT_TIMEOUT  = 5
@@ -95,35 +95,34 @@ REMOTE_ENV_BOOTSTRAP = (
 #   Placeholders   : `{exp_name}` (ID único de corrida) y `{out_dir}` (carpeta absoluta de salida de --out-dir) en cmd/stop_cmd
 LAUNCH_CONFIG = {
     "tracker_p2": {
-        "ip": "192.168.0.105",
+        "ip": "192.168.0.100",
         "cmd": "python3 scripts/run_sim_ros2_p2.py --out-dir {tracker_out_dir}",
         "delay_s": 2.0,
         "enabled": True,
     },
     # --- Cámara global + AprilTags en ESTA PC (Docker qupa_gpu_camara) ---
-    # NO abras camera_node ni tracking.launch.py en otra terminal: record_experiment.py arranca el pipeline calibrado solo.
     "camara_global_local": {
-        "ip": "192.168.0.105",
-        "workdir": "/root/apriltag_tracking",
-        "cmd": "env -u CYCLONEDDS_URI ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /root/apriltag_tracking/scripts/record_experiment.py start {exp_name}",
-        "stop_cmd": "env -u CYCLONEDDS_URI ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /root/apriltag_tracking/scripts/record_experiment.py stop",
+        "ip": "192.168.0.100",
+        "workdir": "/home/coral/apriltag_tracking",
+        "cmd": "env -u CYCLONEDDS_URI -u RMW_IMPLEMENTATION ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /home/coral/apriltag_tracking/scripts/record_experiment.py start {exp_name}",
+        "stop_cmd": "env -u CYCLONEDDS_URI -u RMW_IMPLEMENTATION ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /home/coral/apriltag_tracking/scripts/record_experiment.py stop",
         "delay_s": 2.0,
         "enabled": True,
     },
     # --- Laptop de cámara global + AprilTags remota (Byron) ---
     # Una sola vez desde esta PC: ssh-copy-id byron@192.168.0.67
     # Cambia "enabled": True cuando quieras grabar en la laptop de Byron.
-    "camara_global": {
-        "ip": "192.168.0.67",
-        "user": "byron",
-        "workdir": "",
-        "cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py start {exp_name}",
-        "stop_cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py stop",
-        "delay_s": 2.0,
-        "enabled": False,
-        "git_pull": False,
-        "use_qupa_env": False,
-    },
+    # "camara_global": {
+    #     "ip": "192.168.0.67",
+    #     "user": "byron",
+    #     "workdir": "",
+    #     "cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py start {exp_name}",
+    #     "stop_cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py stop",
+    #     "delay_s": 2.0,
+    #     "enabled": False,
+    #     "git_pull": False,
+    #     "use_qupa_env": False,
+    # },
     "apprentice_48": {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
@@ -132,27 +131,27 @@ LAUNCH_CONFIG = {
     },
     "master_D2": {
         "ip": "192.168.0.116",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura triangulo_regular --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
     "master_AE": {
         "ip": "192.168.0.117",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role master --figura triangulo_regular --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
         "enabled": False,
     },
     "master_F7": {
-        "ip": "192.168.0.112",
+        "ip": "192.168.0.111",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id F7 --role master --figura cuadrado --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_7E": {
-        "ip": "192.168.0.111",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado --no_imu",
+        "ip": "192.168.0.112",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura Pentágono_irregular --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
 
     # --method jonatan_puro --imitation_angle 90 

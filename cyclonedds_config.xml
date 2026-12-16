@@ -15,16 +15,16 @@
       <MaxAutoParticipantIndex>100</MaxAutoParticipantIndex>
       <Peers>
 
-        <Peer address="192.168.0.105" />
+        <Peer address="192.168.0.100" />
 
         <!--  CO -->
         <!-- <Peer address="192.168.0.110" />  -->
 
         <!-- 7E -->
-        <Peer address="192.168.0.111" /> 
+        <!-- <Peer address="192.168.0.112" />  -->
 
         <!-- F7 -->
-        <Peer address="192.168.0.112" /> 
+        <!-- <Peer address="192.168.0.111" />  -->
 
         <!-- 48 -->
         <Peer address="192.168.0.114" /> 
@@ -36,7 +36,7 @@
         <Peer address="192.168.0.116" /> 
 
         <!-- AE -->
-        <Peer address="192.168.0.117" /> 
+        <!-- <Peer address="192.168.0.117" />  -->
 
         <!-- 3A - AF -->
         <!-- <Peer address="192.168.0.118" />  -->
