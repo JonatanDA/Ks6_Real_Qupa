@@ -44,7 +44,7 @@ d_speed                             = 8.0     # qupa_AE (aprendiz): rápido para
 g_speed                             = 44      # qupa_AE (aprendiz): cómodo sobre el deadband (~40 °/s)
 
 factor_vel                          = 1.3     # limite_maximo_ventana = 23.1 s (sobra para lado de 50 cm)
-speed_dem                           = 3.75    # qupa_48 (maestro): 8.75 cm/s reales en tu nueva tabla
+speed_dem                           = 4.25    # qupa_48 (maestro): 8.75 cm/s reales en tu nueva tabla
 speed_dem_g                         = 42.0    # qupa_48 (maestro): justo la vel. que probaste y cerró en -4°
 
 # Límites físicos y configuración del IMU (MPU6050) — fuente única de verdad
