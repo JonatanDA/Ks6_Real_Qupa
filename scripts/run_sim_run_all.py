@@ -107,23 +107,23 @@ LAUNCH_CONFIG = {
         "cmd": "env -u CYCLONEDDS_URI -u RMW_IMPLEMENTATION ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /home/coral/apriltag_tracking/scripts/record_experiment.py start {exp_name}",
         "stop_cmd": "env -u CYCLONEDDS_URI -u RMW_IMPLEMENTATION ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /home/coral/apriltag_tracking/scripts/record_experiment.py stop",
         "delay_s": 2.0,
-        "enabled": True,
+        "enabled": False,
         "git_pull": False,
     },
     # --- Laptop de cámara global + AprilTags remota (Byron) ---
     # Una sola vez desde esta PC: ssh-copy-id byron@192.168.0.67
     # Cambia "enabled": True cuando quieras grabar en la laptop de Byron.
-    # "camara_global": {
-    #     "ip": "192.168.0.67",
-    #     "user": "byron",
-    #     "workdir": "",
-    #     "cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py start {exp_name}",
-    #     "stop_cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py stop",
-    #     "delay_s": 2.0,
-    #     "enabled": False,
-    #     "git_pull": False,
-    #     "use_qupa_env": False,
-    # },
+    "camara_global": {
+        "ip": "192.168.0.67",
+        "user": "byron",
+        "workdir": "",
+        "cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py start {exp_name}",
+        "stop_cmd": "python3 /home/byron/apriltag_lab_ws/scripts/record_experiment.py stop",
+        "delay_s": 2.0,
+        "enabled": True,
+        "git_pull": False,
+        "use_qupa_env": False,
+    },
     "apprentice_48": {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
@@ -134,13 +134,13 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura Pentágono_irregular --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_AE": {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_F7": {
         "ip": "192.168.0.111",
