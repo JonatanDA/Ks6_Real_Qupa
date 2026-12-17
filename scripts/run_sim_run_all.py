@@ -44,7 +44,7 @@ SHUTDOWN_TIMEOUT_SEC        = 20.0   # Margen amplio para que trackers (PNG/CSV)
 AUTO_STOP_ON_END_SIMULATION = True   # True: al recibir "End_simulation", cierra todo automáticamente (como Ctrl+C)
 END_SIM_TRACKER_GRACE_SEC   = 20.0   # Espera máx. a que tracker_p2 guarde sus gráficas/CSVs antes de cerrar todo (0 = inmediato)
 CLEAR_LEDS_ON_SHUTDOWN      = True   # True = al detener o finalizar run_all, envía LEDCommand clear a cada robot SSH
-CLEAR_LEDS_TIMEOUT_SEC      = 6.0    # Timeout por robot para el servicio ros2 service call /<robot_id>/set
+CLEAR_LEDS_TIMEOUT_SEC      = 12.0   # Timeout por robot para el servicio ros2 service call /<robot_id>/set
 
 # Guardado automático de toda la salida de esta terminal
 SAVE_LOGS              = True
@@ -59,7 +59,7 @@ ADD_TIMESTAMPS_TO_TXT  = True                  # True: antepone [HH:MM:SS.mmm] a
 AUTO_GIT_PULL        = True    # True: hace `git pull origin main` en cada robot remoto habilitado antes de lanzar
 GIT_PULL_REMOTE      = "origin"
 GIT_PULL_BRANCH      = "main"
-GIT_PULL_ON_LOCAL    = False   # False: no hace pull en la PC (donde normalmente editas/haces push)
+GIT_PULL_ON_LOCAL    = True    # True: hace pull también en la PC donde se ejecuta run_all (False para omitirlo)
 GIT_PULL_TIMEOUT_SEC = 25
 ABORT_ON_PULL_ERROR  = True    # True: si algún robot da error en git pull, avisa y cancela el lanzamiento
 # Carpetas/archivos del repo que NO se descargan en los Qupa (sparse-checkout antes de cada git pull)
@@ -108,6 +108,7 @@ LAUNCH_CONFIG = {
         "stop_cmd": "env -u CYCLONEDDS_URI -u RMW_IMPLEMENTATION ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST APRILTAG_RECORDINGS_DIR={out_dir}/apriltag_recordings python3 /home/coral/apriltag_tracking/scripts/record_experiment.py stop",
         "delay_s": 2.0,
         "enabled": True,
+        "git_pull": False,
     },
     # --- Laptop de cámara global + AprilTags remota (Byron) ---
     # Una sola vez desde esta PC: ssh-copy-id byron@192.168.0.67
@@ -127,11 +128,11 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_D2": {
         "ip": "192.168.0.116",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura cuadrado --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura Pentágono_irregular --no_imu",
         "delay_s": 0.0,
         "enabled": True,
     },
@@ -139,7 +140,7 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     "master_F7": {
         "ip": "192.168.0.111",
@@ -491,30 +492,31 @@ def _clear_robot_leds_ssh(running_entries: list, logger: _ConsoleLogger):
     targets = []
     seen = set()
     for entry in running_entries:
+        if entry.get("is_local"):
+            continue
         cfg = entry.get("cfg") or {}
-        if not cfg.get("ssh_host"):
+        ssh_host = str(cfg.get("ip", "")).strip()
+        if not ssh_host or _is_local_ip(ssh_host):
             continue
         robot_id = _extract_robot_id(cfg)
         if not robot_id:
             continue
-        key = (cfg["ssh_host"], robot_id)
+        key = (ssh_host, robot_id)
         if key in seen:
             continue
         seen.add(key)
-        targets.append((entry["name"], cfg, robot_id))
+        targets.append((entry["name"], cfg, ssh_host, robot_id))
 
     if not targets:
         return
 
     logger.log(f"[RUN_ALL] Apagando LEDs en {len(targets)} robot(s)...")
 
-    def _clear_one(name, cfg, robot_id):
-        ssh_host = cfg["ssh_host"]
-        ssh_user = cfg.get("ssh_user", DEFAULT_SSH_USER)
+    def _clear_one(name, cfg, ssh_host, robot_id):
+        ssh_user = str(cfg.get("user", DEFAULT_SSH_USER)).strip()
         led_payload = "{command: '{\"mode\": \"clear\"}'}"
         remote_script = (
-            "source /opt/ros/jazzy/setup.bash 2>/dev/null; "
-            "[ -f ~/qupa_ws/install/setup.bash ] && source ~/qupa_ws/install/setup.bash 2>/dev/null; "
+            f"{REMOTE_ENV_BOOTSTRAP}; "
             f"ros2 service call /{robot_id}/set qupa_msgs/srv/LEDCommand {shlex.quote(led_payload)}"
         )
         argv = [
@@ -541,8 +543,8 @@ def _clear_robot_leds_ssh(running_entries: list, logger: _ConsoleLogger):
             logger.log(f"  [AVISO] Timeout/error apagando LEDs en {robot_id} ({ssh_host}): {exc}")
 
     threads = []
-    for name, cfg, robot_id in targets:
-        t = threading.Thread(target=_clear_one, args=(name, cfg, robot_id), daemon=True)
+    for name, cfg, ssh_host, robot_id in targets:
+        t = threading.Thread(target=_clear_one, args=(name, cfg, ssh_host, robot_id), daemon=True)
         t.start()
         threads.append(t)
     for t in threads:
@@ -637,6 +639,7 @@ def main():
     parser.add_argument("--only", type=str, default=None, help="Lista separada por comas de entradas a lanzar (ej: tracker_p2,master_D2).")
     parser.add_argument("--no-pull", action="store_true", help="Omitir el `git pull origin main` automático en esta corrida.")
     parser.add_argument("--pull-local", action="store_true", help="Ejecutar también `git pull origin main` en la PC local.")
+    parser.add_argument("--no-pull-local", action="store_true", help="Omitir `git pull` en la PC local.")
     parser.add_argument("--no-logs", action="store_true", help="No guardar archivos de log en disco.")
     parser.add_argument("--out-dir", "--log-dir", dest="out_dir", type=str, default=None, help=f"Carpeta de salida del experimento (ej. Resultados/Case_1/Exp1; se crea si no existe; default: {DEFAULT_OUT_DIR}).")
     parser.add_argument("--exp-name", type=str, default=None, help="Etiqueta opcional para la subcarpeta de la corrida (ej: etapa2_p1).")
@@ -689,7 +692,7 @@ def main():
         ]
 
     do_pull = AUTO_GIT_PULL and (not args.no_pull)
-    pull_local = GIT_PULL_ON_LOCAL or args.pull_local
+    pull_local = (GIT_PULL_ON_LOCAL or args.pull_local) and (not args.no_pull_local)
     use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)())
 
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
