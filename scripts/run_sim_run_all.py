@@ -128,19 +128,19 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_D2": {
         "ip": "192.168.0.116",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id D2 --role master --figura Pentágono_irregular --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_AE": {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     "master_F7": {
         "ip": "192.168.0.111",
@@ -152,7 +152,7 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.112",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura Pentágono_irregular --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
 
     # --method jonatan_puro --imitation_angle 90 
