@@ -136,7 +136,7 @@ LAUNCH_CONFIG = {
         "delay_s": 0.0,
         "enabled": True,
     },
-    "master_AE": {
+    "apprentice_AE": {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 130",
         "delay_s": 0.0,
@@ -144,15 +144,15 @@ LAUNCH_CONFIG = {
     },
     "master_F7": {
         "ip": "192.168.0.111",
-        "cmd": "python3 scripts/run_sim_ros2_p0.py --id F7 --role master --figura cuadrado --no_imu",
+        "cmd": "python3 scripts/run_sim_ros2_p0.py --id F7 --role master --figura cuadrado_1 --no_imu",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     "master_7E": {
         "ip": "192.168.0.112",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 7E --role master --figura cuadrado_1 --no_imu",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
 
     # --method jonatan_puro --imitation_angle 90 
