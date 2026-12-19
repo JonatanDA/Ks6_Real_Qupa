@@ -128,7 +128,7 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.114",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id 48 --role apprentice --no_camera --no_imu --imitation_angle 90",
         "delay_s": 0.0,
-        "enabled": False,
+        "enabled": True,
     },
     "master_D2": {
         "ip": "192.168.0.116",
@@ -140,7 +140,7 @@ LAUNCH_CONFIG = {
         "ip": "192.168.0.117",
         "cmd": "python3 scripts/run_sim_ros2_p0.py --id AE --role apprentice --no_camera --no_imu --imitation_angle 130",
         "delay_s": 0.0,
-        "enabled": True,
+        "enabled": False,
     },
     "master_F7": {
         "ip": "192.168.0.111",
